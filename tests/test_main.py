@@ -1,7 +1,7 @@
 ﻿from pathlib import Path
 from types import SimpleNamespace
 
-from videoinspector import cli as app
+from media_quality_lab import cli as app
 
 
 def sample_metadata():

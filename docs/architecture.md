@@ -10,9 +10,9 @@
 ## 2. 目录分层
 
 ```
-src/videoinspector/
+src/media_quality_lab/
 ├── __init__.py          # 公共 API 出口（对外唯一 import 面）
-├── __main__.py          # 支持 python -m videoinspector
+├── __main__.py          # 支持 python -m media_quality_lab
 ├── cli.py               # 批量质检入口：编排三条处理线 + 导出报告 + 汇总统计
 ├── paths.py             # 仓库级路径常量（全部由本文件位置推导）
 ├── py.typed             # PEP 561 类型标记

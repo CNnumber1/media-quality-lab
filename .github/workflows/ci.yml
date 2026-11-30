@@ -40,7 +40,7 @@ jobs:
         run: python -m pytest -q
 
       - name: Smoke test the package import surface
-        run: python -c "import videoinspector; print(sorted(videoinspector.__all__))"
+        run: python -c "import media_quality_lab; print(sorted(media_quality_lab.__all__))"
 
   lint:
     name: ruff

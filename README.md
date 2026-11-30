@@ -1,4 +1,4 @@
-# VideoInspector
+# Media Quality Lab
 
 **面向"短视频平台上传质检"的本地视频体检工具 + 可复现的 HEVC 码率梯度质量实验。**
 
@@ -38,7 +38,7 @@ Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另
 # 1. 安装（在仓库根目录执行）
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-#    或安装为可编辑包并注册 videoinspector 命令：
+#    或安装为可编辑包并注册 media-quality-lab 命令：
 #    .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 
 # 2. 配置工具链（本机路径不入库）
@@ -58,7 +58,7 @@ Copy-Item config\toolchain.example.json config\toolchain.local.json
 ### 直接调用包
 
 ```python
-from videoinspector import probe_video, analyze_quality, analyze_video
+from media_quality_lab import probe_video, analyze_quality, analyze_video
 
 metadata = probe_video("clips/demo.mp4")
 quality = analyze_quality(metadata)                    # 用 config/quality_rules.json
@@ -71,9 +71,9 @@ print(quality["overall_status"], quality["fail_count"], anomaly["black_screen"])
 ## 目录结构
 
 ```
-VideoInspector/
-├── main.py                     # 轻量启动器：注入 src/ 后转调 videoinspector.cli
-├── src/videoinspector/         # 包本体（src 布局）
+MediaQualityLab/
+├── main.py                     # 轻量启动器：注入 src/ 后转调 media_quality_lab.cli
+├── src/media_quality_lab/      # 包本体（src 布局）
 │   ├── cli.py                  # 批量质检编排入口
 │   ├── paths.py                # 仓库级路径常量
 │   ├── core/                   # toolchain / scanner / probe / quality_analyzer

@@ -1,6 +1,6 @@
 # Examples
 
-Three runnable entry points that use the `videoinspector` package directly
+Three runnable entry points that use the `media_quality_lab` package directly
 instead of the CLI. All of them need a working FFmpeg/FFprobe pair — either
 install the package (`pip install -e ".[dev]"`) or just run them from a
 checkout, in which case `src/` is added to `sys.path` automatically.

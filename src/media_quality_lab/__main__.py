@@ -1,4 +1,4 @@
-"""Allow ``python -m videoinspector`` to run the batch inspection."""
+"""Allow ``python -m media_quality_lab`` to run the batch inspection."""
 
 from __future__ import annotations
 

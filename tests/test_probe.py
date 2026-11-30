@@ -4,12 +4,12 @@ import subprocess
 
 import pytest
 
-from videoinspector.core.probe import (
+from media_quality_lab.core.probe import (
     ProbeExecutionError,
     parse_frame_rate,
     probe_video,
 )
-from videoinspector.core.toolchain import ToolchainError, load_toolchain
+from media_quality_lab.core.toolchain import ToolchainError, load_toolchain
 
 
 @pytest.mark.parametrize(
