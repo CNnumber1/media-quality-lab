@@ -1,0 +1,47 @@
+
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'data/experiments/hevc_250k.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2mp41
+    encoder         : Lavf62.0.102
+  Duration: 00:00:32.30, start: 0.000000, bitrate: 240 kb/s
+  Stream #0:0[0x1](und): Video: hevc (Main) (hvc1 / 0x31637668), yuv420p(tv, bt709, progressive), 1280x720 [SAR 1:1 DAR 16:9], 236 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      vendor_id       : [0][0][0][0]
+      encoder         : Lavc62.3.101 libx265
+Input #1, matroska,webm, from 'data/reference/reference_720p_ffv1.mkv':
+  Metadata:
+    MAXRATE         : 0
+    MAJOR_BRAND     : isom
+    MINOR_VERSION   : 512
+    COMPATIBLE_BRANDS: isomiso2avc1mp41
+    TE_IS_REENCODE  : 1
+    HW              : 1
+    BITRATE         : 18000000
+    ENCODER         : Lavf62.0.102
+  Duration: 00:00:32.30, start: 0.000000, bitrate: 54943 kb/s
+  Stream #1:0: Video: ffv1 (FFV1 / 0x31564646), yuv420p(tv, bt709, progressive), 1280x720, SAR 1:1 DAR 16:9, 30 fps, 30 tbr, 1k tbn (default)
+    Metadata:
+      ENCODER         : Lavc62.3.101 ffv1
+      HANDLER_NAME    : VideoHandler
+      VENDOR_ID       : [0][0][0][0]
+      DURATION        : 00:00:32.300000000
+Stream mapping:
+  Stream #0:0 (hevc) -> settb:default
+  Stream #1:0 (ffv1) -> settb:default
+  libvmaf:default -> Stream #0:0 (wrapped_avframe)
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2mp41
+    encoder         : Lavf62.0.102
+  Stream #0:0: Video: wrapped_avframe, yuv420p(tv, bt709, progressive), 1280x720 [SAR 1:1 DAR 16:9], q=2-31, 200 kb/s, 30 fps, 30 tbn
+    Metadata:
+      encoder         : Lavc62.3.101 wrapped_avframe
+[Parsed_libvmaf_4 @ 000001a636ee64c0] VMAF score: 91.347982
+[out#0/null @ 000001a633751580] video:394KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  969 fps= 64 q=-0.0 Lsize=N/A time=00:00:32.30 bitrate=N/A speed=2.13x elapsed=0:00:15.19    

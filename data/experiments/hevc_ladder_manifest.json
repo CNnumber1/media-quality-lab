@@ -1,0 +1,71 @@
+{
+  "experiment": "HEVC bitrate ladder",
+  "reference": "reference_720p_ffv1.mkv",
+  "encoder": "libx265",
+  "preset": "medium",
+  "pixel_format": "yuv420p",
+  "expected_frames": 969,
+  "expected_fps": "30/1",
+  "samples": [
+    {
+      "filename": "hevc_1000k.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 1000,
+      "width": 1280,
+      "height": 720,
+      "pixel_format": "yuv420p",
+      "fps": "30/1",
+      "frames": 969,
+      "duration_seconds": 32.3,
+      "size_bytes": 3917926,
+      "stream_bit_rate_bps": "966522",
+      "container_bit_rate_bps": "970384",
+      "estimated_container_bitrate_bps": 970384
+    },
+    {
+      "filename": "hevc_500k.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 500,
+      "width": 1280,
+      "height": 720,
+      "pixel_format": "yuv420p",
+      "fps": "30/1",
+      "frames": 969,
+      "duration_seconds": 32.3,
+      "size_bytes": 1937351,
+      "stream_bit_rate_bps": "475986",
+      "container_bit_rate_bps": "479839",
+      "estimated_container_bitrate_bps": 479839
+    },
+    {
+      "filename": "hevc_250k.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 250,
+      "width": 1280,
+      "height": 720,
+      "pixel_format": "yuv420p",
+      "fps": "30/1",
+      "frames": 969,
+      "duration_seconds": 32.3,
+      "size_bytes": 970168,
+      "stream_bit_rate_bps": "236440",
+      "container_bit_rate_bps": "240289",
+      "estimated_container_bitrate_bps": 240289
+    },
+    {
+      "filename": "hevc_180k.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 180,
+      "width": 1280,
+      "height": 720,
+      "pixel_format": "yuv420p",
+      "fps": "30/1",
+      "frames": 969,
+      "duration_seconds": 32.3,
+      "size_bytes": 696054,
+      "stream_bit_rate_bps": "168548",
+      "container_bit_rate_bps": "172397",
+      "estimated_container_bitrate_bps": 172397
+    }
+  ]
+}
