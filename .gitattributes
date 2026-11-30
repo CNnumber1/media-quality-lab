@@ -1,0 +1,36 @@
+# Normalise line endings on checkout/commit so a Windows working tree and a
+# Linux runner produce identical diffs.
+* text=auto eol=lf
+
+# Explicit text formats
+*.py      text eol=lf
+*.md      text eol=lf
+*.txt     text eol=lf
+*.toml    text eol=lf
+*.ini     text eol=lf
+*.cfg     text eol=lf
+*.json    text eol=lf
+*.csv     text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.sha256  text eol=lf
+.gitignore      text eol=lf
+.gitattributes  text eol=lf
+
+# Windows-native scripts
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+# Binaries — never diff, never convert
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.mp4   binary
+*.mkv   binary
+*.mov   binary
+*.bundle binary
+
+# Language statistics on hosting platforms
+*.ipynb linguist-documentation
+data/** linguist-vendored=false
