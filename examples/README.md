@@ -15,11 +15,11 @@ checkout, in which case `src/` is added to `sys.path` automatically.
 # 1. 先确认工具链可用
 python examples\inspect_toolchain.py
 
-# 2. 体检单个视频（加 --json 可看完整结果）
-python examples\analyze_single_video.py data\experiments\hevc_500k.mp4
+# 2. 体检单个视频（加 --json 可看完整结果；路径换成你自己的素材）
+python examples\analyze_single_video.py clips\your_clip.mp4
 
 # 3. 批量体检任意目录
-python examples\batch_scan_custom_dir.py data\experiments --output report.csv
+python examples\batch_scan_custom_dir.py clips --output report.csv
 ```
 
 配置来源与 CLI 完全一致：默认读取 `config/toolchain.local.json`，可用

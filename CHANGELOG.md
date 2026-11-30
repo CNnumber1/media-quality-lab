@@ -9,6 +9,37 @@
 
 ---
 
+## [v0.3.1] - 2026-11-30
+
+**阶段主题**：公开仓库隐私清理。`data/experiments/` 下四个含实际画面内容的 HEVC 样本移出仓库——不只是当前版本，而是从全部提交历史中移除，确保任何人无法从历史提交下载到这些素材。
+
+### 1. 本阶段做了什么
+
+| 变更项 | 前 | 后 |
+| --- | --- | --- |
+| `data/experiments/hevc_*k.mp4` | 4 个文件（约 7.5 MB）随仓库分发 | 工作区删除 + 全历史移除，`.gitignore` 永久忽略 |
+| 跟踪文件数 | 86 | 82 |
+| 入库内容 | 样本视频 + 清单 + 指标日志 + 报告 + 曲线 | 清单 + 指标日志 + 报告 + 曲线（无画面内容） |
+
+- 用 `git filter-repo --invert-paths --path-glob "data/experiments/*.mp4"` 重写全部 12 个提交，提交数与提交说明保持不变，但所有 commit hash 与 3 个标签 hash 再次变化，远端需 force push 覆盖。
+- `.gitignore` 新增 `data/experiments/*.mp4`，避免本地重跑实验后误提交。
+- 文档口径统一为"样本本地生成、不入库"：`README.md`（目录树与入库边界表）、`docs/quality-experiment.md`（新增"入库范围"段）、`docs/reproduction.md`（产物说明与验收自检表）、`examples/README.md`（示例改用用户自有素材路径）。
+
+### 2. 验证数据
+
+```
+git log --all --pretty=format: --name-only | grep '\.mp4$'   →  0 命中
+git status --porcelain                                        →  空（工作区 clean）
+git rev-list --count HEAD                                     →  12
+git ls-files | wc -l                                          →  82
+.git 目录体积                                                  →  0.80 MB（重写前含视频约 8 MB 级）
+```
+
+- 保留的 `psnr/ssim/vmaf` 日志与 `quality_ladder_manifest.json` 经核查只含编码参数、帧数与指标数值，元数据中 `handler_name` 统一为 `VideoHandler`，不含拍摄时间、设备型号或原始素材文件名。
+- 三张 `bitrate_vs_*.png` 由报告数据程序生成，不含任何画面内容，继续保留。
+
+---
+
 ## [v0.3-stage3] - 2026-11-30
 
 **阶段主题**：按实习主线命名彻底重命名项目（VideoInspector → Media Quality Lab），一次性消掉旧名残留，避免后续反复返工，并为 GitHub 归档做准备。**业务行为零改动**。

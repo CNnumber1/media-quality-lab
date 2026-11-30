@@ -54,6 +54,7 @@ ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_na
 
 - 目标码率固定 `[1000, 500, 250, 180]` kbps，每档两遍编码；
 - 产物：`data/experiments/hevc_{1000,500,250,180}k.mp4`、`data/experiments/passlogs/*.stats`、`data/experiments/hevc_ladder_manifest.json`；
+- 四个 MP4 是含画面的编码产物，**只在本地生成、不入库**（`.gitignore` 已忽略 `data/experiments/*.mp4`），仓库仅保留清单、.stats、日志与报告；
 - 每档生成后自动 FFprobe 复核；时长容差 0.05 s。
 - 若已有同名产物，脚本会报错退出：需要重跑时先移走 `hevc_ladder_manifest.json`、四个 MP4 与对应 `.stats`。
 
@@ -82,7 +83,7 @@ ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_na
 
 | 检查点 | 位置 | 期望 |
 | --- | --- | --- |
-| 四档样本 | `data/experiments/hevc_*k.mp4` | 4 个文件，hvc1 / 1280x720 / 30 fps / 969 帧 |
+| 四档样本 | `data/experiments/hevc_*k.mp4`（本地生成，不入库） | 4 个文件，hvc1 / 1280x720 / 30 fps / 969 帧 |
 | 清单 | `data/experiments/hevc_ladder_manifest.json` | 4 条记录，含目标码率与实测元数据 |
 | 汇总报告 | `.../hevc_ladder_v1/quality_ladder_report.json` | `summary` 4 条，全部 `SUCCESS`，三项指标帧数 969 |
 | 曲线 | `.../hevc_ladder_v1/charts/` | 3 张 PNG，横轴码率单调递增 |

@@ -29,6 +29,8 @@
 
 编码参数固定为 `libx265` + `preset medium` + `yuv420p` + `-frames:v 969` + `-fps_mode passthrough`，两遍编码（`pass=1` 写统计、`pass=2` 出片并加 `-tag:v hvc1`、`-movflags +faststart`）。每档编码完立即用 FFprobe 复核编码、分辨率、像素格式、帧率、帧数、时长（容差 0.05 s）。
 
+**入库范围**：`hevc_<rate>k.mp4` 含实际画面，**只在本地生成、不进入仓库**（`.gitignore` 忽略 `data/experiments/*.mp4`）；仓库只保留 `.stats`、指标日志、报告 JSON/CSV 与曲线图，复现者按本文件描述的参数从自己的参考母版重新生成，即可得到同规格样本。
+
 **防覆盖**：清单或任一 `hevc_<rate>k.mp4` / `.stats` 已存在时，步骤①直接退出；步骤②要求输出目录不存在或为空。重跑前需自行移走旧产物。
 
 ## 4. 对齐与校验策略

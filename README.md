@@ -85,7 +85,7 @@ MediaQualityLab/
 ├── docs/                       # 架构、使用、实验结果、复现步骤
 ├── .github/                    # CI、issue 模板、PR 模板、dependabot
 ├── config/                     # quality_rules.json（入库）+ toolchain 模板/本机配置
-├── data/                       # input / output / reference（均不入库）+ experiments（入库）
+├── data/                       # input / output / reference（均不入库）+ experiments（仅清单/日志/报告/曲线入库，MP4 不入库）
 ├── pyproject.toml              # 依赖、打包、pytest、ruff 配置
 ├── requirements*.txt           # 兼容用依赖清单（内容与 pyproject 一致）
 ├── CONTRIBUTING.md             # 贡献流程与代码约定
@@ -117,7 +117,8 @@ MediaQualityLab/
 | --- | --- |
 | 源码、测试、示例、文档、CI 配置 | `config/toolchain.local.json`（含本机路径） |
 | `config/quality_rules.json`、`toolchain.example.json` | `data/input/`、`data/output/`、`data/reference/`（母版体积大） |
-| `data/experiments/` 的四档样本、清单、指标日志与三张曲线 | `passlogs/`、`.venv/`、`.pytest_tmp/`、各类 `.bak_*` 备份 |
+| `data/experiments/` 的清单、指标日志、报告与三张曲线 | `passlogs/`、`.venv/`、`.pytest_tmp/`、各类 `.bak_*` 备份 |
+| — | `data/experiments/*.mp4`（含实际画面的四档样本，本地生成） |
 
 ## 已知局限
 
