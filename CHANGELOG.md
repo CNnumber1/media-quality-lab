@@ -20,6 +20,46 @@ AIGC:
 
 ---
 
+## [v0.3-stage3] - 2026-11-30
+
+**阶段主题**：按实习主线命名彻底重命名项目（VideoInspector → Media Quality Lab），一次性消掉旧名残留，避免后续反复返工，并为 GitHub 归档做准备。**业务行为零改动**。
+
+### 1. 本阶段做了什么
+
+| 变更项 | 前 | 后 |
+| --- | --- | --- |
+| 仓库目录 | `1.VideoInspector` | `1.MediaQualityLab` |
+| Python 包 | `src/videoinspector/` | `src/media_quality_lab/` |
+| 分发名 | `name = "videoinspector"` | `name = "media-quality-lab"` |
+| 控制台命令 | `videoinspector` | `media-quality-lab` |
+| `python -m` 入口 | `python -m videoinspector` | `python -m media_quality_lab` |
+
+- 全仓替换旧名引用：`README.md`、`docs/*`、`examples/*`、`scripts/*`、`tests/*`、`main.py`、`pyproject.toml`、`.github/workflows/ci.yml`、`.gitignore`、`CONTRIBUTING.md`、`LICENSE`、包内模块注释，共 27 个文件；包目录整体用 `git mv` 迁移，Git 历史保持连续。
+- 面向用户的展示名统一为 `Media Quality Lab`，代码标识符统一为 `media_quality_lab`，分发名与仓库名统一为 `media-quality-lab`。
+- 顺带修正 `docs/usage.md` 中示例脚本路径的笔误。
+- 本阶段未创建任何 GitHub 远端，未执行 `git push`，所有变更仅存在本地。
+
+### 2. 验证数据
+
+```
+python -m pytest -q                                          →  57 passed
+python -m ruff check src tests scripts examples conftest.py main.py  →  All checks passed!
+```
+
+- 用例数仍为 57，全部为 import 路径调整，判定逻辑、阈值、报告字段与实验数据均未改动。
+- 全仓检索 `videoinspector` / `video-inspector` / `video_inspector` / `VideoInspector`（排除 `.git`、`.venv`、缓存目录）：命中 0 处。
+
+### 3. 本阶段提交与标签
+
+| 提交 | 说明 |
+| --- | --- |
+| （见 `git log`） | refactor!: rename project to Media Quality Lab |
+| （本文件提交） | docs: add stage-3 changelog |
+
+标签：`v0.3-stage3`（annotated tag，打在本文件提交上）。
+
+---
+
 ## [v0.2-stage2] - 2026-11-30
 
 **阶段主题**：不新增功能，按主流开源仓库的标准形态重构项目结构（工程化、文档化、可贡献）。
