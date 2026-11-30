@@ -1,0 +1,77 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "videoinspector"
+version = "0.2.0"
+description = "Batch inspection of upload-ready videos (metadata, rule-based quality gate, anomaly detection) plus a reproducible HEVC bitrate-ladder quality experiment."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "VideoInspector contributors" }]
+keywords = ["video", "quality", "ffmpeg", "ffprobe", "vmaf", "psnr", "ssim", "hevc"]
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Video",
+]
+
+[project.optional-dependencies]
+# Only the experiment plotting script needs matplotlib; the inspection
+# pipeline itself runs on the standard library plus FFmpeg binaries.
+plot = ["matplotlib>=3.7"]
+dev = ["pytest>=8.0", "ruff>=0.6.2", "matplotlib>=3.7"]
+
+[project.scripts]
+videoinspector = "videoinspector.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = [
+    "videoinspector",
+    "videoinspector.core",
+    "videoinspector.analysis",
+    "videoinspector.reporting",
+]
+
+[tool.setuptools.package-data]
+videoinspector = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+# --import-mode=importlib keeps test modules from colliding with package
+# modules; --basetemp keeps pytest scratch data inside the repository so the
+# run works on Windows hosts where the global temp dir cannot be cleaned up.
+# conftest.py clears that directory beforehand, because pytest leaves
+# directory symlinks there that Windows cannot always remove.
+addopts = "--import-mode=importlib --basetemp=.pytest_tmp"
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests", "scripts", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
+
+# The experiment scripts put src/ on sys.path before importing the
+# package, so their imports are intentionally not at file top.
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["E402"]
+"examples/*.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["videoinspector"]

@@ -15,13 +15,11 @@ from __future__ import annotations
 import json
 import math
 import subprocess
-
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
 from .toolchain import ToolchainError, load_toolchain
-
 
 # ============================================================
 # 1. Structured exceptions

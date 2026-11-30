@@ -1,7 +1,7 @@
 ﻿from pathlib import Path
 from types import SimpleNamespace
 
-import main as app
+from videoinspector import cli as app
 
 
 def sample_metadata():

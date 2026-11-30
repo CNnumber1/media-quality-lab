@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.reporter import export_to_csv
+from videoinspector.reporting.reporter import export_to_csv
 
 
 def test_export_csv_success(tmp_path):
