@@ -1,0 +1,22 @@
+# 文档索引
+
+VideoInspector 的详细说明按主题拆分在本目录，`README.md` 只保留定位、核心能力、快速开始与实测结论。
+
+| 文档 | 内容 | 适合谁 |
+| --- | --- | --- |
+| [architecture.md](architecture.md) | 包结构与分层、模块职责、依赖方向、数据流、错误模型、路径与配置约定、测试策略 | 要读懂或改造代码的人 |
+| [usage.md](usage.md) | 环境安装、工具链配置、CLI 用法、质检规则与阈值、三份报告字段、排错 | 要把工具跑起来的人 |
+| [quality-experiment.md](quality-experiment.md) | HEVC 码率梯度实验设计、指标口径、四档实测结果与结论、实验局限 | 关心"码率—质量"数据的人 |
+| [reproduction.md](reproduction.md) | 从零复现实验的完整步骤、校验点、产物清单与常见失败处置 | 要重跑实验或换素材的人 |
+
+## 推荐阅读顺序
+
+1. 只想跑通批量质检：`README.md` 的「快速开始」→ [usage.md](usage.md)。
+2. 想改代码或加规则：[architecture.md](architecture.md) → `tests/` 下的对应用例。
+3. 想复现或扩展码率实验：[quality-experiment.md](quality-experiment.md) → [reproduction.md](reproduction.md)。
+
+## 文档约定
+
+- 命令默认在**仓库根目录**用 PowerShell 执行，解释器路径统一写作 `.venv\Scripts\python.exe`。
+- 路径示例一律使用仓库相对路径（如 `data/input/`），不出现本机绝对路径。
+- 涉及 FFmpeg 能力的说明，均以 `ffmpeg -hide_banner -filters` / `-encoders` 可验证为准。
