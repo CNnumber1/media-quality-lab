@@ -13,6 +13,13 @@ __pycache__/
 
 # ---------- 测试缓存 ----------
 .pytest_cache/
+.pytest_tmp/
+
+# ---------- 打包与静态检查产物 ----------
+build/
+dist/
+*.egg-info/
+.ruff_cache/
 
 # ---------- 虚拟环境 ----------
 .venv/

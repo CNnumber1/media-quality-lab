@@ -1,0 +1,62 @@
+name: Bug report
+description: 报告一个可复现的问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前请先确认已阅读 `docs/usage.md` 的「排错」一节，
+        并检查 `examples/inspect_toolchain.py` 的输出是否正常。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 现象描述
+      description: 发生了什么，与预期有什么不同
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 命令、输入文件类型与关键参数；不要附带真实视频文件本身
+      placeholder: |
+        1. 把 xxx.mp4 放入 data/input/
+        2. 执行 python main.py
+        3. 看到 ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: input
+    id: python-version
+    attributes:
+      label: Python 版本
+      placeholder: "3.12.2"
+    validations:
+      required: true
+  - type: input
+    id: ffmpeg-version
+    attributes:
+      label: FFmpeg 版本
+      description: 输出 `ffmpeg -version` 的第一行
+      placeholder: "ffmpeg version 7.0.2-essentials_build"
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关输出
+      description: 控制台报错、CSV 中异常行或测试失败摘要；请删除本机绝对路径
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 已搜索过现有 issue，未发现重复
+          required: true
+        - label: 已确认不是 `config/toolchain.local.json` 配置问题
+          required: true
