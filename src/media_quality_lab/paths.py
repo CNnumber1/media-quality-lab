@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-# src/videoinspector/paths.py -> src/videoinspector -> src -> <repository root>
+# src/media_quality_lab/paths.py -> src/media_quality_lab -> src -> <repository root>
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 CONFIG_DIR = PROJECT_ROOT / "config"

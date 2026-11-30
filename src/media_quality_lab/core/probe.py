@@ -7,7 +7,7 @@ Media Quality Lab - Media Probe Engine
 2. 统一处理数值类型和缺失字段。
 3. 支持多视频流、多音频流。
 4. 提供超时保护和结构化异常。
-5. 保留 VideoInspector v0.1 的 probe_video() 兼容接口。
+5. 保留 v0.1 的 probe_video() 兼容接口。
 """
 
 from __future__ import annotations
@@ -326,7 +326,7 @@ def probe_video(
             标准化媒体元数据。
 
     Compatibility:
-        保留 VideoInspector v0.1 的主要字段，
+        保留 v0.1 的主要字段，
         现有 main.py 和 reporter.py 可以继续使用。
     """
 

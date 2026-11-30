@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 7249ec200c72cba86f68a2e1e936d726_7c8ba8c4eca111f1b13a525400de85a5
+    ReservedCode1: FyKjq8es0xpQBQ4oOGF9U6AA0hEGK4g2B619Tqaz8rjcWyEjW/W+rCAM202g8HNIxgcIl+5PrinhnLbCAD+ey7Nv5X68l2NGnVfXWGhtNUah9MVWPqVwzwhDcGbmRr9XqO1VE93EXrmDgXIFp7cSg1w+p+JuCkTZB98Z9mIZPWJhiwTr4ruy8BzrH2k=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 7249ec200c72cba86f68a2e1e936d726_7c8ba8c4eca111f1b13a525400de85a5
+    ReservedCode2: FyKjq8es0xpQBQ4oOGF9U6AA0hEGK4g2B619Tqaz8rjcWyEjW/W+rCAM202g8HNIxgcIl+5PrinhnLbCAD+ey7Nv5X68l2NGnVfXWGhtNUah9MVWPqVwzwhDcGbmRr9XqO1VE93EXrmDgXIFp7cSg1w+p+JuCkTZB98Z9mIZPWJhiwTr4ruy8BzrH2k=
+---
+
 # 架构设计与模块职责
 
 ## 1. 设计目标
@@ -10,9 +21,9 @@
 ## 2. 目录分层
 
 ```
-src/videoinspector/
+src/media_quality_lab/
 ├── __init__.py          # 公共 API 出口（对外唯一 import 面）
-├── __main__.py          # 支持 python -m videoinspector
+├── __main__.py          # 支持 python -m media_quality_lab
 ├── cli.py               # 批量质检入口：编排三条处理线 + 导出报告 + 汇总统计
 ├── paths.py             # 仓库级路径常量（全部由本文件位置推导）
 ├── py.typed             # PEP 561 类型标记
@@ -87,3 +98,4 @@ data/input/*.mp4
 - **加一条质检规则**：在 `quality_rules.json` 的 `rules` 下加一项 → 在 `quality_analyzer.analyze_quality()` 里加一次 `add_check(...)` → 在 `cli.py` 的 `CHECK_NAMES` 元组登记名称（决定 CSV 列）→ 补 `tests/test_quality_analyzer.py` 用例。
 - **加一种视频扩展名**：改 `scanner.VIDEO_EXTENSIONS`；若同时属于"允许上传格式"，还要改 `quality_rules.json` 的 `allowed_extensions.values`（两者语义不同，不要混用）。
 - **加一个实验指标**：在 `scripts/run_quality_ladder.py` 增加一档滤镜调用与校验分支，并在 `plot_quality_ladder.py` 的强校验中登记新指标的 `*_status` 与帧数要求，否则绘图阶段会把不完整数据当有效结果。
+*（内容由AI生成，仅供参考）*

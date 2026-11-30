@@ -11,7 +11,7 @@ AIGC:
 
 # CHANGELOG
 
-本文件按**阶段**记录 VideoInspector 的迭代过程。每个阶段完成后，在该阶段的收尾提交上打标签 `v<版本号>-stage<n>`（当前为 `v0.1-stage1`），归档包与标签一一对应，便于回看任意阶段的状态。
+本文件按**阶段**记录 Media Quality Lab 的迭代过程。每个阶段完成后，在该阶段的收尾提交上打标签 `v<版本号>-stage<n>`（当前为 `v0.1-stage1`），归档包与标签一一对应，便于回看任意阶段的状态。
 
 约定：
 - 只记录"阶段级"变化，不逐条罗列日常小修；细节以该阶段的提交记录与对应报告为准。
@@ -32,19 +32,19 @@ AIGC:
 
 | 变化 | 前 | 后 |
 | --- | --- | --- |
-| 包形态 | `src/` 下 7 个扁平模块 | `src/videoinspector/` 分层包 |
-| 编排入口 | `main.py` 内 `main()` 直接编排 | `main.py` 为轻量启动器，逻辑迁至 `videoinspector/cli.py` |
+| 包形态 | `src/` 下 7 个扁平模块 | `src/media_quality_lab/` 分层包 |
+| 编排入口 | `main.py` 内 `main()` 直接编排 | `main.py` 为轻量启动器，逻辑迁至 `media_quality_lab/cli.py` |
 | 基础层 | 隐含在 `toolchain.py` 内 | 新增 `core/`（`toolchain` / `scanner` / `probe` / `quality_analyzer`） |
 | 分析层 | `video_analyzer.py` 散在 `src/` | `analysis/video_analyzer.py` |
 | 输出层 | `reporter.py` 散在 `src/` | `reporting/reporter.py` |
-| 路径常量 | 各模块各写一遍 | 统一收敛到 `videoinspector/paths.py` |
-| 包元数据 | 无 | `py.typed`（PEP 561 标记）、`__main__.py`（`python -m videoinspector`） |
+| 路径常量 | 各模块各写一遍 | 统一收敛到 `media_quality_lab/paths.py` |
+| 包元数据 | 无 | `py.typed`（PEP 561 标记）、`__main__.py`（`python -m media_quality_lab`） |
 
 依赖方向固定为 `cli → analysis / reporting → core → paths`，禁止反向引用；`main.py` 通过注入 `src/` 到 `sys.path` 保持旧命令兼容，因此 `python main.py`、三个实验脚本、`pytest` 的调用方式全部不变。
 
 #### 1.2 工程配置
 
-- 新增 `pyproject.toml`：`[project]` 声明名称/版本 0.2.0/`requires-python >=3.10`/依赖、`[project.optional-dependencies].dev`（pytest、ruff、matplotlib）、`[project.scripts] videoinspector` 命令入口、setuptools `src` 布局与包发现、`[tool.pytest.ini_options]`（`testpaths`、`--import-mode=importlib`）、`[tool.ruff]`（行宽 100、规则集、`scripts`/`examples` 允许延迟导入的 `per-file-ignores`）。
+- 新增 `pyproject.toml`：`[project]` 声明名称/版本 0.2.0/`requires-python >=3.10`/依赖、`[project.optional-dependencies].dev`（pytest、ruff、matplotlib）、`[project.scripts] media-quality-lab` 命令入口、setuptools `src` 布局与包发现、`[tool.pytest.ini_options]`（`testpaths`、`--import-mode=importlib`）、`[tool.ruff]`（行宽 100、规则集、`scripts`/`examples` 允许延迟导入的 `per-file-ignores`）。
 - `requirements.txt` / `requirements-dev.txt` 保留并与 pyproject 依赖保持一致，兼容不支持 `pyproject` 的部署方式；`pytest.ini` 内容已并入 `pyproject.toml`，文件移除。
 - 新增 `conftest.py`：pytest 会话开始时以 symlink-aware 方式清理 `.pytest_tmp`，解决 Windows 上 pytest 9 保留 `<test>current` 目录符号链接、导致下一轮会话 `PermissionError` 的问题（连续 3 次会话稳定通过）。
 
@@ -96,8 +96,8 @@ python -m ruff check src tests scripts examples conftest.py  →  All checks pas
 ```
 stage1                              stage2
 ────────────────────────────────    ────────────────────────────────────────
-main.py（含全部编排）          →    main.py（启动器）+ src/videoinspector/cli.py
-src/{7 个扁平模块}             →    src/videoinspector/{cli,paths} + core/ + analysis/ + reporting/
+main.py（含全部编排）          →    main.py（启动器）+ src/media_quality_lab/cli.py
+src/{7 个扁平模块}             →    src/media_quality_lab/{cli,paths} + core/ + analysis/ + reporting/
 pytest.ini                     →    pyproject.toml
 （无）                         →    docs/（5 份）、examples/（3 个）、.github/（7 个）、
                                     CONTRIBUTING.md、LICENSE、.gitattributes、.editorconfig、conftest.py
@@ -113,7 +113,7 @@ pytest.ini                     →    pyproject.toml
 
 | 提交 | 说明 |
 | --- | --- |
-| `b7e52a4` | refactor(pkg): migrate to src layout with videoinspector package |
+| `b7e52a4` | refactor(pkg): migrate to src layout with layered package |
 | `79072da` | docs: document architecture, usage, experiment and reproduction |
 | `d928d48` | chore: add github templates, CI workflow and repository conventions |
 | （本文件提交） | docs: add stage-2 changelog |

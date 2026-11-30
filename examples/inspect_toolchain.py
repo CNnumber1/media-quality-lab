@@ -19,11 +19,11 @@ from pathlib import Path
 
 # Allow running the example straight from a checkout, without installing.
 try:
-    import videoinspector  # noqa: F401
+    import media_quality_lab  # noqa: F401
 except ModuleNotFoundError:  # pragma: no cover - checkout convenience only
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from videoinspector import load_toolchain
+from media_quality_lab import load_toolchain
 
 
 def _list_output(executable: Path, flag: str) -> str:

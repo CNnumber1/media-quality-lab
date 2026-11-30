@@ -1,5 +1,5 @@
 # ============================================================
-# VideoInspector / Media Quality Lab
+# Media Quality Lab 仓库忽略规则
 # 仅忽略本机配置、运行缓存、中间产物与个人素材；
 # data/experiments 下的四档 HEVC 样本与质量指标结果需要入库。
 # ============================================================
@@ -51,4 +51,4 @@ backups/
 
 # ---------- 仓库根杂项（审计留档与空文件，不入库）----------
 /python
-VideoInspector_source_audit_*.txt
+*_source_audit_*.txt

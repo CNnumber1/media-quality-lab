@@ -1,16 +1,16 @@
-"""VideoInspector: batch video upload inspection and media quality experiments.
+"""Media Quality Lab: batch video upload inspection and media quality experiments.
 
 The package is organised by responsibility:
 
-``videoinspector.core``
+``media_quality_lab.core``
     Toolchain configuration, input scanning, FFprobe metadata parsing and
     rule-based quality inspection.
-``videoinspector.analysis``
+``media_quality_lab.analysis``
     Black-frame / freeze / blur anomaly analysis driven by FFmpeg filters.
-``videoinspector.reporting``
+``media_quality_lab.reporting``
     CSV report export.
-``videoinspector.cli``
-    The batch inspection entry point (``python -m videoinspector``).
+``media_quality_lab.cli``
+    The batch inspection entry point (``python -m media_quality_lab``).
 """
 
 from __future__ import annotations

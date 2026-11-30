@@ -1,7 +1,7 @@
 ﻿
 import pytest
 
-from videoinspector.core.scanner import scan_videos
+from media_quality_lab.core.scanner import scan_videos
 
 
 def test_scan_supported_video_extensions(tmp_path):

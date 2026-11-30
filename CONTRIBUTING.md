@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢参与改进 VideoInspector。本项目是一个本地运行的视频质检工具，代码规模不大，但对**可验证性**和**仓库卫生**的要求较高：判定逻辑必须有测试，入库文件不能带本机痕迹。
+感谢参与改进 Media Quality Lab。本项目是一个本地运行的视频质检工具，代码规模不大，但对**可验证性**和**仓库卫生**的要求较高：判定逻辑必须有测试，入库文件不能带本机痕迹。
 
 ## 1. 开发环境
 
@@ -9,7 +9,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 ```
 
-`-e` 用于让 `src/videoinspector` 可导入且改动立即生效；`[dev]` 带 `pytest`、`ruff` 与绘图用的 `matplotlib`。
+`-e` 用于让 `src/media_quality_lab` 可导入且改动立即生效；`[dev]` 带 `pytest`、`ruff` 与绘图用的 `matplotlib`。
 
 `config/toolchain.local.json` 需自行按 `config/toolchain.example.json` 复制并填写本机 FFmpeg 路径，该文件已被忽略，**不要提交**。
 
@@ -29,7 +29,7 @@ python -m venv .venv
 | 约定 | 说明 |
 | --- | --- |
 | 分层依赖 | `cli → analysis / reporting → core → paths`，禁止反向 import，禁止 `core` 引用 `scripts` |
-| 路径来源 | 仓库内路径一律取自 `videoinspector/paths.py`，不得在模块内写死路径或依赖当前工作目录 |
+| 路径来源 | 仓库内路径一律取自 `media_quality_lab/paths.py`，不得在模块内写死路径或依赖当前工作目录 |
 | 外部进程 | 统一走 `subprocess.run` + 显式超时，异常转换为模块内的具名错误类型 |
 | 判定输出 | 每项检查固定输出 `check / status / actual / expected / message`，便于报告回溯 |
 | 失败隔离 | 单文件失败只记录，不向上抛出中断批处理 |

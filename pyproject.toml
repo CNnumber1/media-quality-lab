@@ -3,13 +3,13 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "videoinspector"
+name = "media-quality-lab"
 version = "0.2.0"
 description = "Batch inspection of upload-ready videos (metadata, rule-based quality gate, anomaly detection) plus a reproducible HEVC bitrate-ladder quality experiment."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "VideoInspector contributors" }]
+authors = [{ name = "Media Quality Lab contributors" }]
 keywords = ["video", "quality", "ffmpeg", "ffprobe", "vmaf", "psnr", "ssim", "hevc"]
 dependencies = []
 classifiers = [
@@ -32,19 +32,19 @@ plot = ["matplotlib>=3.7"]
 dev = ["pytest>=8.0", "ruff>=0.6.2", "matplotlib>=3.7"]
 
 [project.scripts]
-videoinspector = "videoinspector.cli:main"
+media-quality-lab = "media_quality_lab.cli:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
 packages = [
-    "videoinspector",
-    "videoinspector.core",
-    "videoinspector.analysis",
-    "videoinspector.reporting",
+    "media_quality_lab",
+    "media_quality_lab.core",
+    "media_quality_lab.analysis",
+    "media_quality_lab.reporting",
 ]
 
 [tool.setuptools.package-data]
-videoinspector = ["py.typed"]
+media_quality_lab = ["py.typed"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
@@ -74,4 +74,4 @@ ignore = ["E501"]
 "examples/*.py" = ["E402"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["videoinspector"]
+known-first-party = ["media_quality_lab"]

@@ -14,7 +14,7 @@ python -m venv .venv
 | 方式 | 命令 | 说明 |
 | --- | --- | --- |
 | requirements（推荐给使用者） | `pip install -r requirements-dev.txt` | `requirements.txt` 只含 `matplotlib`（绘图用），dev 文件额外带 `pytest` |
-| 可编辑安装（推荐给开发者） | `pip install -e ".[dev]"` | 同时注册 `videoinspector` 控制台命令，依赖与 `pyproject.toml` 一致 |
+| 可编辑安装（推荐给开发者） | `pip install -e ".[dev]"` | 同时注册 `media-quality-lab` 控制台命令，依赖与 `pyproject.toml` 一致 |
 | 仅跑体检（不画图） | `pip install -e .` | 体检流水线只用标准库 + FFmpeg，无需 `matplotlib` |
 
 ## 2. 配置 FFmpeg 工具链
@@ -52,9 +52,9 @@ Copy-Item config\toolchain.example.json config\toolchain.local.json
 ```powershell
 .\.venv\Scripts\python.exe main.py
 # 等价写法：
-.\.venv\Scripts\python.exe -m videoinspector
+.\.venv\Scripts\python.exe -m media_quality_lab
 # 可编辑安装后：
-videoinspector
+media-quality-lab
 ```
 
 CLI **不接受命令行参数**。行为约定：
@@ -69,7 +69,7 @@ CLI **不接受命令行参数**。行为约定：
 想对**任意目录**批量处理、且不改动仓库数据目录，用示例脚本：
 
 ```powershell
-.\.venv\Scripts\python.exe examplesatch_scan_custom_dir.py D:\clips --output report.csv
+.\.venv\Scripts\python.exe examples\batch_scan_custom_dir.py D:\clips --output report.csv
 ```
 
 ## 4. 质检规则与阈值
