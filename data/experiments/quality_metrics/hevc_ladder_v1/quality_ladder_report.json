@@ -1,0 +1,373 @@
+{
+  "experiment": "HEVC bitrate ladder quality assessment",
+  "reference": {
+    "codec": "ffv1",
+    "width": 1280,
+    "height": 720,
+    "pixel_format": "yuv420p",
+    "fps": "30/1",
+    "frames": 969,
+    "duration": 32.3,
+    "size_bytes": 221835793,
+    "video_stream_bitrate": null,
+    "container_bitrate": 54943849
+  },
+  "vmaf_model": "version=vmaf_v0.6.1",
+  "expected_frames": 969,
+  "samples": [
+    {
+      "sample": {
+        "filename": "hevc_1000k.mp4",
+        "codec": "hevc",
+        "target_video_bitrate_kbps": 1000,
+        "actual_container_bitrate_kbps": 970.384,
+        "video_stream_bitrate_kbps": 966.522,
+        "file_size_bytes": 3917926,
+        "file_size_mb": 3.918,
+        "duration_seconds": 32.3,
+        "frames": 969,
+        "psnr_status": "SUCCESS",
+        "psnr_average_db": 50.391437,
+        "psnr_frames": 969,
+        "ssim_status": "SUCCESS",
+        "ssim_all": 0.995373,
+        "ssim_frames": 969,
+        "vmaf_status": "SUCCESS",
+        "vmaf_model": "version=vmaf_v0.6.1",
+        "vmaf_mean": 96.084154,
+        "vmaf_min": 94.088243,
+        "vmaf_max": 99.790491,
+        "vmaf_frames": 969,
+        "sample_status": "SUCCESS"
+      },
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 50.391437,
+          "per_frame_count": 969,
+          "stats_file": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_1000k/psnr_frames.log",
+          "execution_log": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_1000k/psnr_ffmpeg.log"
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.995373,
+          "per_frame_count": 969,
+          "stats_file": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_1000k/ssim_frames.log",
+          "execution_log": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_1000k/ssim_ffmpeg.log"
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "model": "version=vmaf_v0.6.1",
+          "mean": 96.084154,
+          "min": 94.088243,
+          "max": 99.790491,
+          "per_frame_count": 969,
+          "json_file": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_1000k/vmaf.json",
+          "execution_log": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_1000k/vmaf_ffmpeg.log"
+        }
+      },
+      "video_info": {
+        "codec": "hevc",
+        "width": 1280,
+        "height": 720,
+        "pixel_format": "yuv420p",
+        "fps": "30/1",
+        "frames": 969,
+        "duration": 32.3,
+        "size_bytes": 3917926,
+        "video_stream_bitrate": 966522,
+        "container_bitrate": 970384
+      }
+    },
+    {
+      "sample": {
+        "filename": "hevc_500k.mp4",
+        "codec": "hevc",
+        "target_video_bitrate_kbps": 500,
+        "actual_container_bitrate_kbps": 479.839,
+        "video_stream_bitrate_kbps": 475.986,
+        "file_size_bytes": 1937351,
+        "file_size_mb": 1.937,
+        "duration_seconds": 32.3,
+        "frames": 969,
+        "psnr_status": "SUCCESS",
+        "psnr_average_db": 47.75053,
+        "psnr_frames": 969,
+        "ssim_status": "SUCCESS",
+        "ssim_all": 0.992905,
+        "ssim_frames": 969,
+        "vmaf_status": "SUCCESS",
+        "vmaf_model": "version=vmaf_v0.6.1",
+        "vmaf_mean": 94.466137,
+        "vmaf_min": 90.474899,
+        "vmaf_max": 98.936001,
+        "vmaf_frames": 969,
+        "sample_status": "SUCCESS"
+      },
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 47.75053,
+          "per_frame_count": 969,
+          "stats_file": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_500k/psnr_frames.log",
+          "execution_log": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_500k/psnr_ffmpeg.log"
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.992905,
+          "per_frame_count": 969,
+          "stats_file": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_500k/ssim_frames.log",
+          "execution_log": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_500k/ssim_ffmpeg.log"
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "model": "version=vmaf_v0.6.1",
+          "mean": 94.466137,
+          "min": 90.474899,
+          "max": 98.936001,
+          "per_frame_count": 969,
+          "json_file": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_500k/vmaf.json",
+          "execution_log": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_500k/vmaf_ffmpeg.log"
+        }
+      },
+      "video_info": {
+        "codec": "hevc",
+        "width": 1280,
+        "height": 720,
+        "pixel_format": "yuv420p",
+        "fps": "30/1",
+        "frames": 969,
+        "duration": 32.3,
+        "size_bytes": 1937351,
+        "video_stream_bitrate": 475986,
+        "container_bitrate": 479839
+      }
+    },
+    {
+      "sample": {
+        "filename": "hevc_250k.mp4",
+        "codec": "hevc",
+        "target_video_bitrate_kbps": 250,
+        "actual_container_bitrate_kbps": 240.289,
+        "video_stream_bitrate_kbps": 236.44,
+        "file_size_bytes": 970168,
+        "file_size_mb": 0.97,
+        "duration_seconds": 32.3,
+        "frames": 969,
+        "psnr_status": "SUCCESS",
+        "psnr_average_db": 44.935357,
+        "psnr_frames": 969,
+        "ssim_status": "SUCCESS",
+        "ssim_all": 0.988946,
+        "ssim_frames": 969,
+        "vmaf_status": "SUCCESS",
+        "vmaf_model": "version=vmaf_v0.6.1",
+        "vmaf_mean": 91.347982,
+        "vmaf_min": 84.539415,
+        "vmaf_max": 97.439391,
+        "vmaf_frames": 969,
+        "sample_status": "SUCCESS"
+      },
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 44.935357,
+          "per_frame_count": 969,
+          "stats_file": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_250k/psnr_frames.log",
+          "execution_log": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_250k/psnr_ffmpeg.log"
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.988946,
+          "per_frame_count": 969,
+          "stats_file": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_250k/ssim_frames.log",
+          "execution_log": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_250k/ssim_ffmpeg.log"
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "model": "version=vmaf_v0.6.1",
+          "mean": 91.347982,
+          "min": 84.539415,
+          "max": 97.439391,
+          "per_frame_count": 969,
+          "json_file": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_250k/vmaf.json",
+          "execution_log": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_250k/vmaf_ffmpeg.log"
+        }
+      },
+      "video_info": {
+        "codec": "hevc",
+        "width": 1280,
+        "height": 720,
+        "pixel_format": "yuv420p",
+        "fps": "30/1",
+        "frames": 969,
+        "duration": 32.3,
+        "size_bytes": 970168,
+        "video_stream_bitrate": 236440,
+        "container_bitrate": 240289
+      }
+    },
+    {
+      "sample": {
+        "filename": "hevc_180k.mp4",
+        "codec": "hevc",
+        "target_video_bitrate_kbps": 180,
+        "actual_container_bitrate_kbps": 172.397,
+        "video_stream_bitrate_kbps": 168.548,
+        "file_size_bytes": 696054,
+        "file_size_mb": 0.696,
+        "duration_seconds": 32.3,
+        "frames": 969,
+        "psnr_status": "SUCCESS",
+        "psnr_average_db": 43.507443,
+        "psnr_frames": 969,
+        "ssim_status": "SUCCESS",
+        "ssim_all": 0.986131,
+        "ssim_frames": 969,
+        "vmaf_status": "SUCCESS",
+        "vmaf_model": "version=vmaf_v0.6.1",
+        "vmaf_mean": 88.987802,
+        "vmaf_min": 81.065864,
+        "vmaf_max": 96.594106,
+        "vmaf_frames": 969,
+        "sample_status": "SUCCESS"
+      },
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 43.507443,
+          "per_frame_count": 969,
+          "stats_file": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_180k/psnr_frames.log",
+          "execution_log": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_180k/psnr_ffmpeg.log"
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.986131,
+          "per_frame_count": 969,
+          "stats_file": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_180k/ssim_frames.log",
+          "execution_log": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_180k/ssim_ffmpeg.log"
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "model": "version=vmaf_v0.6.1",
+          "mean": 88.987802,
+          "min": 81.065864,
+          "max": 96.594106,
+          "per_frame_count": 969,
+          "json_file": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_180k/vmaf.json",
+          "execution_log": "data/experiments/quality_metrics/hevc_ladder_v1/hevc_180k/vmaf_ffmpeg.log"
+        }
+      },
+      "video_info": {
+        "codec": "hevc",
+        "width": 1280,
+        "height": 720,
+        "pixel_format": "yuv420p",
+        "fps": "30/1",
+        "frames": 969,
+        "duration": 32.3,
+        "size_bytes": 696054,
+        "video_stream_bitrate": 168548,
+        "container_bitrate": 172397
+      }
+    }
+  ],
+  "summary": [
+    {
+      "filename": "hevc_1000k.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 1000,
+      "actual_container_bitrate_kbps": 970.384,
+      "video_stream_bitrate_kbps": 966.522,
+      "file_size_bytes": 3917926,
+      "file_size_mb": 3.918,
+      "duration_seconds": 32.3,
+      "frames": 969,
+      "psnr_status": "SUCCESS",
+      "psnr_average_db": 50.391437,
+      "psnr_frames": 969,
+      "ssim_status": "SUCCESS",
+      "ssim_all": 0.995373,
+      "ssim_frames": 969,
+      "vmaf_status": "SUCCESS",
+      "vmaf_model": "version=vmaf_v0.6.1",
+      "vmaf_mean": 96.084154,
+      "vmaf_min": 94.088243,
+      "vmaf_max": 99.790491,
+      "vmaf_frames": 969,
+      "sample_status": "SUCCESS"
+    },
+    {
+      "filename": "hevc_500k.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 500,
+      "actual_container_bitrate_kbps": 479.839,
+      "video_stream_bitrate_kbps": 475.986,
+      "file_size_bytes": 1937351,
+      "file_size_mb": 1.937,
+      "duration_seconds": 32.3,
+      "frames": 969,
+      "psnr_status": "SUCCESS",
+      "psnr_average_db": 47.75053,
+      "psnr_frames": 969,
+      "ssim_status": "SUCCESS",
+      "ssim_all": 0.992905,
+      "ssim_frames": 969,
+      "vmaf_status": "SUCCESS",
+      "vmaf_model": "version=vmaf_v0.6.1",
+      "vmaf_mean": 94.466137,
+      "vmaf_min": 90.474899,
+      "vmaf_max": 98.936001,
+      "vmaf_frames": 969,
+      "sample_status": "SUCCESS"
+    },
+    {
+      "filename": "hevc_250k.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 250,
+      "actual_container_bitrate_kbps": 240.289,
+      "video_stream_bitrate_kbps": 236.44,
+      "file_size_bytes": 970168,
+      "file_size_mb": 0.97,
+      "duration_seconds": 32.3,
+      "frames": 969,
+      "psnr_status": "SUCCESS",
+      "psnr_average_db": 44.935357,
+      "psnr_frames": 969,
+      "ssim_status": "SUCCESS",
+      "ssim_all": 0.988946,
+      "ssim_frames": 969,
+      "vmaf_status": "SUCCESS",
+      "vmaf_model": "version=vmaf_v0.6.1",
+      "vmaf_mean": 91.347982,
+      "vmaf_min": 84.539415,
+      "vmaf_max": 97.439391,
+      "vmaf_frames": 969,
+      "sample_status": "SUCCESS"
+    },
+    {
+      "filename": "hevc_180k.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 180,
+      "actual_container_bitrate_kbps": 172.397,
+      "video_stream_bitrate_kbps": 168.548,
+      "file_size_bytes": 696054,
+      "file_size_mb": 0.696,
+      "duration_seconds": 32.3,
+      "frames": 969,
+      "psnr_status": "SUCCESS",
+      "psnr_average_db": 43.507443,
+      "psnr_frames": 969,
+      "ssim_status": "SUCCESS",
+      "ssim_all": 0.986131,
+      "ssim_frames": 969,
+      "vmaf_status": "SUCCESS",
+      "vmaf_model": "version=vmaf_v0.6.1",
+      "vmaf_mean": 88.987802,
+      "vmaf_min": 81.065864,
+      "vmaf_max": 96.594106,
+      "vmaf_frames": 969,
+      "sample_status": "SUCCESS"
+    }
+  ]
+}
