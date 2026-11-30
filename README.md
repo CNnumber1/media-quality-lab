@@ -246,26 +246,21 @@ VideoInspector/
 ├── scripts/
 │   ├── generate_hevc_ladder.py # ① 两遍编码生成四档 HEVC 样本
 │   ├── run_quality_ladder.py   # ② 计算 PSNR/SSIM/VMAF 并出报告
-│   ├── plot_quality_ladder.py  # ③ 绘制三张质量曲线
-│   └── run_quality_pilot*.py / run_synthetic_anomaly_test*.py / run_video_analysis_samples.py
-│                               #    历史试验与样例脚本，不属于主链路
+│   └── plot_quality_ladder.py  # ③ 绘制三张质量曲线
 ├── tests/                      # 单元测试（6 个测试模块）
-├── data/
-│   ├── input/                  # 待检视频（本地素材，不入库）
-│   ├── output/                 # main.py 的三份 CSV 报告（不入库）
-│   ├── reference/              # FFV1 参考母版（体积大，不入库）
-│   ├── inspection_samples/     # 人工构造的质检样例（不入库）
-│   └── experiments/            # HEVC 码率梯度实验产物
-│       ├── hevc_1000k.mp4 / hevc_500k.mp4 / hevc_250k.mp4 / hevc_180k.mp4
-│       ├── hevc_ladder_manifest.json
-│       ├── passlogs/           # x265 两遍统计（不入库）
-│       └── quality_metrics/
-│           ├── hevc_ladder_v1/ # 主实验：逐档指标 + csv/json 报告 + charts 三图
-│           └── pilot_hevc_500k*/ # 早期试点（不入库）
-└── backups/                    # 手工备份（不入库）
+└── data/
+    ├── input/                  # 待检视频（本地素材，不入库）
+    ├── output/                 # main.py 的三份 CSV 报告（不入库）
+    ├── reference/              # FFV1 参考母版（体积大，不入库）
+    └── experiments/            # HEVC 码率梯度实验产物（入库）
+        ├── hevc_1000k.mp4 / hevc_500k.mp4 / hevc_250k.mp4 / hevc_180k.mp4
+        ├── hevc_ladder_manifest.json
+        ├── passlogs/           # x265 两遍统计（不入库）
+        └── quality_metrics/
+            └── hevc_ladder_v1/ # 主实验：逐档 6 个指标文件 + csv/json 报告 + charts 三图
 ```
 
-入库与忽略的边界：`data/experiments` 下的四档 MP4、`hevc_ladder_manifest.json`、`hevc_ladder_v1` 下的 CSV / JSON / 三张 PNG 与逐档指标日志需要入库；`passlogs/`、`pilot_*`、`data/input`、`data/output`、`data/reference`、`data/inspection_samples`、`backups/` 以及各类 `.bak_* / .backup_* / .before_* / .broken_* / .recovery_*` 备份文件均被忽略。
+入库与忽略的边界：`data/experiments` 下的四档 MP4、`hevc_ladder_manifest.json`、`hevc_ladder_v1` 下的 CSV / JSON / 三张 PNG 与逐档指标日志需要入库；`passlogs/`、`data/input`、`data/output`、`data/reference` 以及各类 `.bak_* / .backup_* / .before_* / .broken_* / .recovery_*` 备份文件均被忽略。
 
 ---
 
