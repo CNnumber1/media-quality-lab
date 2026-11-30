@@ -1,7 +1,6 @@
 
 from pathlib import Path
 
-
 # 支持的视频文件格式
 VIDEO_EXTENSIONS = {
     ".mp4",

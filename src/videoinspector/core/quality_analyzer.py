@@ -2,9 +2,10 @@
 import math
 from pathlib import Path
 
+from ..paths import DEFAULT_QUALITY_RULES
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RULES_PATH = PROJECT_ROOT / "config" / "quality_rules.json"
+#: Default quality rule configuration file.
+DEFAULT_RULES_PATH = DEFAULT_QUALITY_RULES
 
 
 class QualityConfigError(Exception):

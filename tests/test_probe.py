@@ -1,16 +1,15 @@
-from pathlib import Path
 import json
 import shutil
 import subprocess
 
 import pytest
 
-from src.probe import (
+from videoinspector.core.probe import (
+    ProbeExecutionError,
     parse_frame_rate,
     probe_video,
-    ProbeExecutionError,
 )
-from src.toolchain import load_toolchain, ToolchainError
+from videoinspector.core.toolchain import ToolchainError, load_toolchain
 
 
 @pytest.mark.parametrize(

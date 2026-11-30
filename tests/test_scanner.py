@@ -1,8 +1,7 @@
-﻿from pathlib import Path
-
+﻿
 import pytest
 
-from src.scanner import scan_videos
+from videoinspector.core.scanner import scan_videos
 
 
 def test_scan_supported_video_extensions(tmp_path):

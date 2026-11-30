@@ -1,13 +1,12 @@
-﻿from pathlib import Path
-import json
+﻿import json
 import subprocess
 import sys
+from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PROJECT_ROOT))
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-from src.toolchain import load_toolchain
-
+from videoinspector.core.toolchain import load_toolchain
 
 REFERENCE = (
     PROJECT_ROOT
@@ -163,9 +162,11 @@ def main():
 
     manifest_items = []
 
+    # Both sequences are built from TARGET_BITRATES_KBPS, so lengths always match.
     for rate, output_path in zip(
         TARGET_BITRATES_KBPS,
         output_files,
+        strict=False,
     ):
         stats_path = (
             PASS_LOG_DIR / f"hevc_{rate}k.stats"

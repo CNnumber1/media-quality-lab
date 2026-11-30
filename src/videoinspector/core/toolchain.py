@@ -9,9 +9,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from ..paths import DEFAULT_TOOLCHAIN_CONFIG, PROJECT_ROOT
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CONFIG = PROJECT_ROOT / "config" / "toolchain.local.json"
+#: Local toolchain configuration file (git-ignored).
+DEFAULT_CONFIG = DEFAULT_TOOLCHAIN_CONFIG
 
 
 class ToolchainError(RuntimeError):

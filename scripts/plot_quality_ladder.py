@@ -1,9 +1,8 @@
-﻿from pathlib import Path
-import json
+﻿import json
 import math
 import shutil
 from datetime import datetime
-
+from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -209,7 +208,8 @@ def main():
     report, data = load_experiment_data()
 
     try:
-        import matplotlib
+        # Availability probe only; the backend is configured right after.
+        import matplotlib  # noqa: F401
     except ImportError as exc:
         raise RuntimeError(
             "当前 Python 环境没有安装 matplotlib。"

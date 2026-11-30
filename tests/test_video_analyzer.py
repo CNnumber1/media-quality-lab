@@ -1,4 +1,4 @@
-﻿from src.video_analyzer import (
+﻿from videoinspector.analysis.video_analyzer import (
     _extract_metadata_numbers,
     _parse_intervals,
     _summarize,

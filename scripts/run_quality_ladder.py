@@ -1,15 +1,14 @@
-﻿from pathlib import Path
-import csv
+﻿import csv
 import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PROJECT_ROOT))
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-from src.toolchain import load_toolchain
-
+from videoinspector.core.toolchain import load_toolchain
 
 REFERENCE = (
     PROJECT_ROOT / "data" / "reference"

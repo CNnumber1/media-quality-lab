@@ -1,6 +1,6 @@
 ﻿import pytest
 
-from src.quality_analyzer import (
+from videoinspector.core.quality_analyzer import (
     analyze_quality,
     load_quality_rules,
 )
