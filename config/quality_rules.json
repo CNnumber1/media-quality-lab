@@ -1,0 +1,59 @@
+﻿{
+  "schema_version": 1,
+  "profile_id": "short_video_upload",
+  "profile_name": "短视频平台上传质检（初版）",
+  "description": "模拟短视频平台上传后的媒体质量检查，规则仅作为项目初始开发配置。",
+  "rules": {
+    "allowed_extensions": {
+      "enabled": true,
+      "values": [".mp4", ".mov"],
+      "severity": "FAIL",
+      "message": "文件格式不在当前支持范围内"
+    },
+    "video_stream": {
+      "enabled": true,
+      "required": true,
+      "severity": "FAIL",
+      "message": "文件缺少视频流"
+    },
+    "resolution": {
+      "enabled": true,
+      "min_long_edge": 1280,
+      "min_short_edge": 720,
+      "severity": "FAIL",
+      "message": "视频分辨率低于要求"
+    },
+    "frame_rate": {
+      "enabled": true,
+      "min_fps": 24,
+      "max_fps": 60,
+      "severity": "FAIL",
+      "message": "视频帧率不在允许范围内"
+    },
+    "duration": {
+      "enabled": true,
+      "min_seconds": 1,
+      "max_seconds": 180,
+      "severity": "FAIL",
+      "message": "视频时长不在允许范围内"
+    },
+    "audio_stream": {
+      "enabled": true,
+      "required": true,
+      "severity": "WARNING",
+      "message": "文件缺少音频流"
+    },
+    "video_codec": {
+      "enabled": true,
+      "allowed": ["h264", "hevc"],
+      "severity": "WARNING",
+      "message": "视频编码格式不在推荐范围内"
+    },
+    "video_bitrate": {
+      "enabled": true,
+      "min_bps": 1000000,
+      "severity": "WARNING",
+      "message": "视频码率低于推荐值"
+    }
+  }
+}

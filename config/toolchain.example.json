@@ -1,0 +1,5 @@
+
+{
+  "ffmpeg_path": "YOUR_FFMPEG_PATH",
+  "ffprobe_path": "YOUR_FFPROBE_PATH"
+}
