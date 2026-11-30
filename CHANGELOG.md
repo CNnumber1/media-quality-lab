@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 7249ec200c72cba86f68a2e1e936d726_9c5b6e7bec9911f1b13a525400de85a5
+    ReservedCode1: kTOAf9fVHRMKbK+DH4gwyoHQYGoiT2pL+gbPHmuW2UYe5uyBfqJX7Bxwq/Z/VbHxf9LgRmaClpsazFuxKujJGDHuxxquO1mI49AZdpBsQ3BlzvTE5PEnVvi9inW/rpwDrKh1d+Qjh4evqdm7zQE8MVgsb94iQJnzZd5vbKCtcmRwhOc1gjPKbdzNq0g=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 7249ec200c72cba86f68a2e1e936d726_9c5b6e7bec9911f1b13a525400de85a5
+    ReservedCode2: kTOAf9fVHRMKbK+DH4gwyoHQYGoiT2pL+gbPHmuW2UYe5uyBfqJX7Bxwq/Z/VbHxf9LgRmaClpsazFuxKujJGDHuxxquO1mI49AZdpBsQ3BlzvTE5PEnVvi9inW/rpwDrKh1d+Qjh4evqdm7zQE8MVgsb94iQJnzZd5vbKCtcmRwhOc1gjPKbdzNq0g=
+---
+
 # CHANGELOG
 
 本文件按**阶段**记录 VideoInspector 的迭代过程。每个阶段完成后，在该阶段的收尾提交上打标签 `v<版本号>-stage<n>`（当前为 `v0.1-stage1`），归档包与标签一一对应，便于回看任意阶段的状态。
@@ -6,6 +17,108 @@
 - 只记录"阶段级"变化，不逐条罗列日常小修；细节以该阶段的提交记录与对应报告为准。
 - "验证数据"一栏只写实际跑出来的结果，不写预期值。
 - 新阶段在文件顶部追加，旧阶段内容不修改。
+
+---
+
+## [v0.2-stage2] - 2026-11-30
+
+**阶段主题**：不新增功能，按主流开源仓库的标准形态重构项目结构（工程化、文档化、可贡献）。
+
+参照对象是 Netflix/vmaf 一类成熟媒体项目的仓库组织方式：`src` 布局 + 分层包、`pyproject.toml` 单一配置入口、`docs/` 承担深度文档、`examples/` 提供可直接运行的代码、`.github/` 承载 CI 与协作模板、`CONTRIBUTING` 定义贡献规则。**业务行为零改动**，判定逻辑、阈值、报告字段、三张曲线全部与 stage1 一致。
+
+### 1. 本阶段做了什么
+
+#### 1.1 目录与包结构
+
+| 变化 | 前 | 后 |
+| --- | --- | --- |
+| 包形态 | `src/` 下 7 个扁平模块 | `src/videoinspector/` 分层包 |
+| 编排入口 | `main.py` 内 `main()` 直接编排 | `main.py` 为轻量启动器，逻辑迁至 `videoinspector/cli.py` |
+| 基础层 | 隐含在 `toolchain.py` 内 | 新增 `core/`（`toolchain` / `scanner` / `probe` / `quality_analyzer`） |
+| 分析层 | `video_analyzer.py` 散在 `src/` | `analysis/video_analyzer.py` |
+| 输出层 | `reporter.py` 散在 `src/` | `reporting/reporter.py` |
+| 路径常量 | 各模块各写一遍 | 统一收敛到 `videoinspector/paths.py` |
+| 包元数据 | 无 | `py.typed`（PEP 561 标记）、`__main__.py`（`python -m videoinspector`） |
+
+依赖方向固定为 `cli → analysis / reporting → core → paths`，禁止反向引用；`main.py` 通过注入 `src/` 到 `sys.path` 保持旧命令兼容，因此 `python main.py`、三个实验脚本、`pytest` 的调用方式全部不变。
+
+#### 1.2 工程配置
+
+- 新增 `pyproject.toml`：`[project]` 声明名称/版本 0.2.0/`requires-python >=3.10`/依赖、`[project.optional-dependencies].dev`（pytest、ruff、matplotlib）、`[project.scripts] videoinspector` 命令入口、setuptools `src` 布局与包发现、`[tool.pytest.ini_options]`（`testpaths`、`--import-mode=importlib`）、`[tool.ruff]`（行宽 100、规则集、`scripts`/`examples` 允许延迟导入的 `per-file-ignores`）。
+- `requirements.txt` / `requirements-dev.txt` 保留并与 pyproject 依赖保持一致，兼容不支持 `pyproject` 的部署方式；`pytest.ini` 内容已并入 `pyproject.toml`，文件移除。
+- 新增 `conftest.py`：pytest 会话开始时以 symlink-aware 方式清理 `.pytest_tmp`，解决 Windows 上 pytest 9 保留 `<test>current` 目录符号链接、导致下一轮会话 `PermissionError` 的问题（连续 3 次会话稳定通过）。
+
+#### 1.3 文档体系
+
+新增 `docs/`，把原先集中在 README 的长内容拆分为四份专题文档，README 只保留首屏与导航：
+
+| 文档 | 承载内容 |
+| --- | --- |
+| `docs/README.md` | 文档索引与阅读路径 |
+| `docs/architecture.md` | 分层与模块职责、依赖方向、三条处理线数据流、错误模型、路径约定、扩展指引 |
+| `docs/usage.md` | 三种安装口径、工具链配置、CLI 行为、8 条规则阈值、三份报告字段、排错表 |
+| `docs/quality-experiment.md` | 实验设计、指标口径、四档实测结果与趋势、7 项局限 |
+| `docs/reproduction.md` | 从零复现的 8 个步骤、验收自检点、常见失败处置 |
+
+README 重写为：一句话定位 → 核心能力表 → 四档实测结果表 → 快速开始 → 包级 API 示例 → 目录树 → 文档导航 → 测试命令 → 入库边界 → 已知局限 → 许可。
+
+#### 1.4 示例与协作设施
+
+- `examples/`：三个可直接运行、无需真实视频的示例——工具链自检（校验 `libx265` / `libvmaf` / `psnr` / `ssim` 能力）、单视频体检（解析 + 质检 + 异常分析全流程）、任意目录批量出 CSV。
+- `.github/`：`workflows/ci.yml`（Python 3.10–3.12 矩阵，跑 ruff + pytest，不依赖真实 FFmpeg）、`ISSUE_TEMPLATE/bug_report.yml` 与 `feature_request.yml`、`ISSUE_TEMPLATE/config.yml`、`pull_request_template.md`、`dependabot.yml`。
+- `CONTRIBUTING.md`：环境准备、提交前必过命令、代码约定（分层/路径/外部进程/判定输出/失败隔离/风格）、新增规则与新增指标的落地步骤、Conventional Commits 规范、禁入内容清单、文档同步矩阵。
+- `.gitattributes`（统一 LF、二进制与实验产物标记）、`.editorconfig`、`LICENSE`（MIT）。
+- `.gitignore` 增补 `build/`、`dist/`、`*.egg-info/`、`.ruff_cache/`、`.pytest_tmp/`。
+
+### 2. 验证数据
+
+#### 2.1 测试与静态检查
+
+```
+python -m pytest -q                                   →  57 passed
+python -m ruff check src tests scripts examples conftest.py  →  All checks passed!
+```
+
+用例数与 stage1 完全一致（57 个），全部为 import 路径调整，无一条用例被删除或放宽。
+
+#### 2.2 重构前后一致性
+
+- 四档实验数据来自 `data/experiments/quality_metrics/hevc_ladder_v1/quality_ladder_report.json`，本次未重跑实验，指标数值与 stage1 记录逐位一致（PSNR 50.391437 / 47.750530 / 44.935357 / 43.507443 等）。
+- 三份报告字段、8 条规则阈值、`config/*.json`、`data/` 结构未作任何修改。
+
+#### 2.3 仓库卫生
+
+- 全仓检索 `D:\proj` 及常见盘符路径：命中 0 处（文档中的路径仅为格式示例）。
+- 不入库项复核：`config/toolchain.local.json`、`data/input/`、`data/output/`、`data/reference/`、`data/experiments/passlogs/`、`.venv/`、`.pytest_cache/`、`.pytest_tmp/`、`.ruff_cache/`、`__pycache__/` 均被 `git check-ignore` 命中。
+
+### 3. 结构对照
+
+```
+stage1                              stage2
+────────────────────────────────    ────────────────────────────────────────
+main.py（含全部编排）          →    main.py（启动器）+ src/videoinspector/cli.py
+src/{7 个扁平模块}             →    src/videoinspector/{cli,paths} + core/ + analysis/ + reporting/
+pytest.ini                     →    pyproject.toml
+（无）                         →    docs/（5 份）、examples/（3 个）、.github/（7 个）、
+                                    CONTRIBUTING.md、LICENSE、.gitattributes、.editorconfig、conftest.py
+```
+
+### 4. 已知限制
+
+功能与数据层面的 7 项局限与 stage1 完全一致（单素材单场景、仅 `preset medium`、VMAF 绑定 `vmaf_v0.6.1`、指标口径近似、8bit 4:2:0 无音轨、4 个数据点、不可跨内容泛化），详见 `docs/quality-experiment.md`。
+
+本阶段新增的工程限制：CI 不运行真实 FFmpeg，因此 FFmpeg 相关行为仍只在本地验证；`examples/` 未被 `tests/` 覆盖，改动示例后需人工运行确认。
+
+### 5. 本阶段提交与标签
+
+| 提交 | 说明 |
+| --- | --- |
+| `b7e52a4` | refactor(pkg): migrate to src layout with videoinspector package |
+| `79072da` | docs: document architecture, usage, experiment and reproduction |
+| `d928d48` | chore: add github templates, CI workflow and repository conventions |
+| （本文件提交） | docs: add stage-2 changelog |
+
+标签：`v0.2-stage2`（annotated tag，打在本文件提交上）。
 
 ---
 
@@ -99,3 +212,4 @@ python -m pytest  →  57 passed
 | （本文件提交） | docs: add stage-1 changelog |
 
 标签：`v0.1-stage1`（annotated tag，打在本文件提交上）。
+*（内容由AI生成，仅供参考）*
