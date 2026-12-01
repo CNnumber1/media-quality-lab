@@ -57,6 +57,9 @@ python_files = ["test_*.py"]
 # directory symlinks there that Windows cannot always remove.
 addopts = "--import-mode=importlib --basetemp=.pytest_tmp"
 pythonpath = ["src"]
+markers = [
+    "integration: 端到端集成测试，使用 FFmpeg 合成样本驱动真实 CLI 流水线（需要本机 FFmpeg/FFprobe）",
+]
 
 [tool.ruff]
 line-length = 100
