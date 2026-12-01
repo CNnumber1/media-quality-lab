@@ -1,6 +1,6 @@
 ﻿filename,analysis_status,black_screen_detected,black_screen_event_count,black_screen_total_duration_seconds,black_screen_events_json,freeze_detected,freeze_event_count,freeze_total_duration_seconds,freeze_events_json,blur_sample_fps,blur_sampled_frames,blur_score_mean,blur_score_min,blur_score_max,blur_metric,signal_sampled_frames,yavg_mean,ymin_min,ymax_max,uavg_mean,vavg_mean,analysis_error
 audio_only.mp4,FAILED,False,0,0,[],False,0,0,[],,0,,,,,0,,,,,,"FFmpeg 分析失败，退出码 4294967274。
-Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\audio_only.mp4':
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '${INPUT_DIR}\audio_only.mp4':
   Metadata:
     major_brand     : isom
     minor_version   : 512
@@ -18,10 +18,10 @@ Error parsing options for output file -.
 Error opening output files: Invalid argument
 "
 corrupted.mp4,FAILED,False,0,0,[],False,0,0,[],,0,,,,,0,,,,,,"FFmpeg 分析失败，退出码 3199971767。
-[mov,mp4,m4a,3gp,3g2,mj2 @ 00000142480ea900] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
-[mov,mp4,m4a,3gp,3g2,mj2 @ 00000142480ea900] moov atom not found
-[in#0 @ 00000142480ea680] Error opening input: Invalid data found when processing input
-Error opening input file C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\corrupted.mp4.
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000023f575ba900] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000023f575ba900] moov atom not found
+[in#0 @ 0000023f575ba680] Error opening input: Invalid data found when processing input
+Error opening input file ${INPUT_DIR}\corrupted.mp4.
 Error opening input files: Invalid data found when processing input
 "
 defective_black_freeze.mp4,SUCCESS,True,1,2.52,"[{""start_seconds"": 0.0, ""end_seconds"": 2.52, ""duration_seconds"": 2.52}]",True,2,5.52,"[{""start_seconds"": 0.0, ""end_seconds"": 2.52, ""duration_seconds"": 2.52}, {""start_seconds"": 2.52, ""end_seconds"": 5.52, ""duration_seconds"": 3.0}]",1.0,1,4.704023,4.704023,4.704023,FFmpeg blurdetect,7,41.977,16.0,216.0,176.092,120.112571,

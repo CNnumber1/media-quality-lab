@@ -4,7 +4,7 @@
 
 对一批待上传视频做自动体检：解析媒体元数据、按可配置规则判 PASS / WARNING / FAIL、检出黑屏与冻结片段；并以同一份无损母版为基准，量化 1000 → 180 kbps 四档码率下的 PSNR / SSIM / VMAF 变化。
 
-Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另需 matplotlib）· `pytest` 57 passed
+Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另需 matplotlib）· `pytest` 64 passed（57 单元 + 7 真实媒体集成）
 
 ## 核心能力
 
@@ -81,7 +81,7 @@ MediaQualityLab/
 │   └── reporting/              # reporter（CSV 导出）
 ├── scripts/                    # 码率梯度实验三步：编码 → 指标 → 绘图
 ├── examples/                   # 可直接运行的最小示例
-├── tests/                      # 57 个用例，外部进程全部 monkeypatch
+├── tests/                      # 57 个单元用例（外部进程 monkeypatch）+ 7 个真实媒体集成用例
 ├── docs/                       # 架构、使用、实验结果、复现步骤
 ├── .github/                    # CI、issue 模板、PR 模板、dependabot
 ├── config/                     # quality_rules.json（入库）+ toolchain 模板/本机配置
@@ -105,11 +105,11 @@ MediaQualityLab/
 ## 开发与测试
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest            # 57 passed
+.\.venv\Scripts\python.exe -m pytest            # 64 passed（无 FFmpeg 时集成用例 skip）
 .\.venv\Scripts\python.exe -m ruff check src tests scripts examples conftest.py
 ```
 
-测试不需要真实 FFmpeg：所有外部进程调用都被 monkeypatch，因此 CI 也能跑全套件（见 `.github/workflows/ci.yml`）。
+单元测试不需要真实 FFmpeg：外部进程调用全部被 monkeypatch。集成测试（`tests/test_integration_pipeline.py`，标记 `-m integration`）调用真实 FFmpeg、用 `lavfi` 现场合成素材，缺少 FFmpeg 时整体 skip。CI 目前只跑单元矩阵，真实媒体链路尚未纳入（见 `tests/baseline/known_gaps.md` G12）。
 
 ## 入库边界
 

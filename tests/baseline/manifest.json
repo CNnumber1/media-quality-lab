@@ -1,8 +1,8 @@
 {
   "baseline_type": "characterization",
   "warning": "Characterization data only. It records how the current implementation behaves; it is NOT a correctness oracle. See tests/baseline/README.md.",
-  "captured_at": "2026-12-01T03:12:52+00:00",
-  "git_commit": "8cf896f10b3b5723602c20158dd4742d70217a4f",
+  "captured_at": "2026-12-01T03:36:39+00:00",
+  "git_commit": "ecb2d6dbed49f331954bc8f700cd02892b698474",
   "git_worktree_dirty": true,
   "python_version": "3.12.2",
   "platform": "Windows-11-10.0.26300-SP0",
@@ -43,7 +43,7 @@
         "-b:a",
         "128k",
         "-shortest",
-        "C:\\Users\\26807\\AppData\\Local\\Temp\\mql_baseline_km8rnxiw\\input\\normal_720p.mp4"
+        "<USER_HOME>\\AppData\\Local\\Temp\\mql_baseline_hwp_a415\\input\\normal_720p.mp4"
       ],
       "size_bytes": 1121893,
       "sha256": "52edf700d574fa565fd1b5b32108cb1357b20ffa8bcb50f2b1d1c74471ce911e"
@@ -63,7 +63,7 @@
         "ultrafast",
         "-pix_fmt",
         "yuv420p",
-        "C:\\Users\\26807\\AppData\\Local\\Temp\\mql_baseline_km8rnxiw\\input\\small_360p.mp4"
+        "<USER_HOME>\\AppData\\Local\\Temp\\mql_baseline_hwp_a415\\input\\small_360p.mp4"
       ],
       "size_bytes": 435797,
       "sha256": "56607ed23f419f4f17ea6d36d1ef40335bdb77d8a1f61df521420797b9a20b07"
@@ -97,7 +97,7 @@
         "yuv420p",
         "-g",
         "25",
-        "C:\\Users\\26807\\AppData\\Local\\Temp\\mql_baseline_km8rnxiw\\input\\defective_black_freeze.mp4"
+        "<USER_HOME>\\AppData\\Local\\Temp\\mql_baseline_hwp_a415\\input\\defective_black_freeze.mp4"
       ],
       "size_bytes": 153096,
       "sha256": "1e28adc022c7f65eb2dd94379ced7aa926d6dcf33a26e92d17e4ff96ae845cf6"
@@ -115,7 +115,7 @@
         "aac",
         "-b:a",
         "96k",
-        "C:\\Users\\26807\\AppData\\Local\\Temp\\mql_baseline_km8rnxiw\\input\\audio_only.mp4"
+        "<USER_HOME>\\AppData\\Local\\Temp\\mql_baseline_hwp_a415\\input\\audio_only.mp4"
       ],
       "size_bytes": 25649,
       "sha256": "108d19ae13885d5e304d2dedaa7bf76544e5c8337fe748653ed0f95059248fca"
@@ -133,7 +133,7 @@
     {
       "name": "video_report.csv",
       "captured": true,
-      "sha256": "66ed34144c4a28a0c30e1a1be2aa05aeef5502b5299cf996ec93b971999d62c8",
+      "sha256": "840752f1cb19b0f5c160a91592f270dbbb4bffa21b8a44f589782673a555e901",
       "row_count_including_header": 5,
       "columns": [
         "filename",
@@ -167,7 +167,7 @@
     {
       "name": "quality_report.csv",
       "captured": true,
-      "sha256": "6247f83839365802e76f08c3f65bf745bb6a61726a830c34ea042e1edfd90d21",
+      "sha256": "94e7d91bc9f2ee81b211b4ada61b277787ad3ef8d531f84e9e26d45252a79a95",
       "row_count_including_header": 9,
       "columns": [
         "filename",
@@ -213,7 +213,7 @@
     {
       "name": "anomaly_report.csv",
       "captured": true,
-      "sha256": "0b3de56dc281c2f758796eda4fcf337e82c1058f7576579308717386fc0ff498",
+      "sha256": "38ea307969ac1f1450396b023010b9625d5213a9e2359151a692f1c185dec1f8",
       "row_count_including_header": 29,
       "columns": [
         "filename",
@@ -244,8 +244,29 @@
     {
       "name": "cli_console.log",
       "captured": true,
-      "sha256": "1b0bb01a101e5a4bb9b595f25f730962aebe0bfb8b55e2cac1c55ae358269f8f"
+      "sha256": "3c3b7e571fa677fdfafe6d5da35ba775e296530958138ad60b5c05e6dc6a304c"
     }
   ],
+  "sanitization": {
+    "applied": true,
+    "reason": "tests/baseline/ is published; machine-local absolute paths must not leak (see known_gaps.md G4). Defect semantics are preserved, local directory strings are not.",
+    "placeholders": {
+      "<FFMPEG_PATH>": "resolved ffmpeg executable location",
+      "<FFPROBE_PATH>": "resolved ffprobe executable location",
+      "<USER_HOME>": "any driv<ABS_PATH> prefix",
+      "<ABS_PATH>": "any remaining drive-letter absolute path",
+      "${WORKDIR}": "temporary capture directory",
+      "${INPUT_DIR}": "synthetic sample input directory",
+      "${OUTPUT_DIR}": "CLI output directory",
+      "${REPO_ROOT}": "repository root"
+    },
+    "redaction_counts": {
+      "${INPUT_DIR}": 13,
+      "${OUTPUT_DIR}": 4,
+      "<FFMPEG_PATH>": 1,
+      "<FFPROBE_PATH>": 1
+    },
+    "verification": "capture aborts with a non-zero exit if any absolute path pattern survives sanitisation in a published file"
+  },
   "reproduce": "python scripts/capture_baseline.py"
 }

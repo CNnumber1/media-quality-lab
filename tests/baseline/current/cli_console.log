@@ -6,15 +6,15 @@
 发现 5 个视频。
 开始媒体解析、规则质检和视频异常分析。
 
-FFmpeg：D:\test\ffmpeg-2025-05-15-git-12b853530a-essentials_build\ffmpeg-2025-05-15-git-12b853530a-essentials_build\bin\ffmpeg.exe
-FFprobe：D:\test\ffmpeg-2025-05-15-git-12b853530a-essentials_build\ffmpeg-2025-05-15-git-12b853530a-essentials_build\bin\ffprobe.exe
+FFmpeg：<FFMPEG_PATH>
+FFprobe：<FFPROBE_PATH>
 
 -----------------------------------------------------------------
 [1/5] 正在处理：audio_only.mp4
   媒体解析成功 | None | NonexNone | None FPS
   规则质检 | FAIL | PASS: 3 | WARNING: 2 | FAIL: 3
   视频异常分析失败 | FFmpeg 分析失败，退出码 4294967274。
-Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\audio_only.mp4':
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '${INPUT_DIR}\audio_only.mp4':
   Metadata:
     major_brand     : isom
     minor_version   : 512
@@ -36,14 +36,14 @@ Error opening output files: Invalid argument
 [2/5] 正在处理：corrupted.mp4
   媒体解析失败 | FFprobe 执行失败：corrupted.mp4
 Exit code: 1
-Details: [mov,mp4,m4a,3gp,3g2,mj2 @ 00000219c346f700] moov atom not found
-C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\corrupted.mp4: Invalid data found when processing input
+Details: [mov,mp4,m4a,3gp,3g2,mj2 @ 000001c0128ef700] moov atom not found
+${INPUT_DIR}\corrupted.mp4: Invalid data found when processing input
   规则质检 | FAIL（媒体解析失败，无法检查）
   视频异常分析失败 | FFmpeg 分析失败，退出码 3199971767。
-[mov,mp4,m4a,3gp,3g2,mj2 @ 00000142480ea900] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
-[mov,mp4,m4a,3gp,3g2,mj2 @ 00000142480ea900] moov atom not found
-[in#0 @ 00000142480ea680] Error opening input: Invalid data found when processing input
-Error opening input file C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\corrupted.mp4.
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000023f575ba900] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000023f575ba900] moov atom not found
+[in#0 @ 0000023f575ba680] Error opening input: Invalid data found when processing input
+Error opening input file ${INPUT_DIR}\corrupted.mp4.
 Error opening input files: Invalid data found when processing input
 
 
@@ -68,9 +68,9 @@ Error opening input files: Invalid data found when processing input
 =================================================================
                        报告导出
 =================================================================
-媒体信息报告已生成：C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\output\video_report.csv
-质量检测报告已生成：C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\output\quality_report.csv
-视频异常分析报告已生成：C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\output\anomaly_report.csv
+媒体信息报告已生成：${OUTPUT_DIR}\video_report.csv
+质量检测报告已生成：${OUTPUT_DIR}\quality_report.csv
+视频异常分析报告已生成：${OUTPUT_DIR}\anomaly_report.csv
 
 =================================================================
                        批量处理完成
@@ -94,17 +94,17 @@ FAIL：4
 冻结事件总数：2
 
 报告输出目录：
-C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\output
+${OUTPUT_DIR}
 
 媒体解析失败列表：
 - corrupted.mp4: FFprobe 执行失败：corrupted.mp4
 Exit code: 1
-Details: [mov,mp4,m4a,3gp,3g2,mj2 @ 00000219c346f700] moov atom not found
-C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\corrupted.mp4: Invalid data found when processing input
+Details: [mov,mp4,m4a,3gp,3g2,mj2 @ 000001c0128ef700] moov atom not found
+${INPUT_DIR}\corrupted.mp4: Invalid data found when processing input
 
 视频异常分析错误列表：
 - audio_only.mp4: FFmpeg 分析失败，退出码 4294967274。
-Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\audio_only.mp4':
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '${INPUT_DIR}\audio_only.mp4':
   Metadata:
     major_brand     : isom
     minor_version   : 512
@@ -122,9 +122,9 @@ Error parsing options for output file -.
 Error opening output files: Invalid argument
 
 - corrupted.mp4: FFmpeg 分析失败，退出码 3199971767。
-[mov,mp4,m4a,3gp,3g2,mj2 @ 00000142480ea900] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
-[mov,mp4,m4a,3gp,3g2,mj2 @ 00000142480ea900] moov atom not found
-[in#0 @ 00000142480ea680] Error opening input: Invalid data found when processing input
-Error opening input file C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\corrupted.mp4.
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000023f575ba900] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000023f575ba900] moov atom not found
+[in#0 @ 0000023f575ba680] Error opening input: Invalid data found when processing input
+Error opening input file ${INPUT_DIR}\corrupted.mp4.
 Error opening input files: Invalid data found when processing input
 

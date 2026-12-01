@@ -115,6 +115,28 @@ Rows with `analysis_status = FAILED` carry
 found" from "never looked". Any consumer that reads the boolean fields alone
 will treat an unanalysed file as clean.
 
+## G12 — CI never exercises the real media pipeline (raised in review, S1-7)
+
+`ci.yml` deliberately does not install FFmpeg, so the seven integration tests
+`pytest.skip` in all four matrix jobs. The suite is green while the only tests
+that touch a real media file are never executed. One dedicated job (Ubuntu +
+Python 3.12 + FFmpeg, `pytest -m integration`, skipping not tolerated) closes the
+hole; the four light matrix jobs can stay as they are.
+
+## G13 — The hashed input and the analysed bytes may diverge
+
+Nothing records size, mtime or a before/after hash check around analysis. A file
+replaced or rewritten mid-run would be reported under the hash of an earlier
+version. Either treat inputs as immutable assets, or verify on completion that the
+file is unchanged and flag the run when it is not.
+
+## G14 — File name is used as an implicit identity
+
+Two inputs named `video.mp4` living in different sub-directories are currently
+told apart only by their absolute path — exactly what must not be published.
+Identity should be a run-scoped `asset_id` backed by the content hash plus a
+relative display name, not the file name.
+
 ## Observations that are not defects
 
 * `defective_black_freeze.mp4` reports `duration = 7.04 s` for 7.0 s of source:

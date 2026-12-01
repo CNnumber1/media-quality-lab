@@ -2,8 +2,8 @@
 audio_only.mp4,FAIL,3,2,3,,PASS,.mp4,"["".mp4"", "".mov""]",符合要求,FAIL,False,True,文件缺少视频流,FAIL,无法识别,长边至少 1280，短边至少 720,视频分辨率低于要求,FAIL,,24～60 FPS,视频帧率不在允许范围内,PASS,2.0,1～180 秒,符合要求,PASS,True,True,符合要求,WARNING,无法识别,"[""h264"", ""hevc""]",视频编码格式不在推荐范围内,WARNING,,至少 1000000 bps,视频码率低于推荐值
 corrupted.mp4,FAIL,0,0,1,"媒体解析失败：FFprobe 执行失败：corrupted.mp4
 Exit code: 1
-Details: [mov,mp4,m4a,3gp,3g2,mj2 @ 00000219c346f700] moov atom not found
-C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\corrupted.mp4: Invalid data found when processing input",NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检
+Details: [mov,mp4,m4a,3gp,3g2,mj2 @ 000001c0128ef700] moov atom not found
+${INPUT_DIR}\corrupted.mp4: Invalid data found when processing input",NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检,NOT_RUN,,,媒体解析失败，未执行质检
 defective_black_freeze.mp4,FAIL,5,2,1,,PASS,.mp4,"["".mp4"", "".mov""]",符合要求,PASS,True,True,符合要求,FAIL,320x240,长边至少 1280，短边至少 720,视频分辨率低于要求,PASS,25.0,24～60 FPS,符合要求,PASS,7.04,1～180 秒,符合要求,WARNING,False,True,文件缺少音频流,PASS,h264,"[""h264"", ""hevc""]",符合要求,WARNING,172176.0,至少 1000000 bps,视频码率低于推荐值
 normal_720p.mp4,PASS,8,0,0,,PASS,.mp4,"["".mp4"", "".mov""]",符合要求,PASS,True,True,符合要求,PASS,1280x720,长边至少 1280，短边至少 720,符合要求,PASS,30.0,24～60 FPS,符合要求,PASS,3.0,1～180 秒,符合要求,PASS,True,True,符合要求,PASS,h264,"[""h264"", ""hevc""]",符合要求,PASS,2856608.0,至少 1000000 bps,符合要求
 small_360p.mp4,FAIL,5,1,2,,PASS,.mp4,"["".mp4"", "".mov""]",符合要求,PASS,True,True,符合要求,FAIL,640x360,长边至少 1280，短边至少 720,视频分辨率低于要求,FAIL,15.0,24～60 FPS,视频帧率不在允许范围内,PASS,3.0,1～180 秒,符合要求,WARNING,False,True,文件缺少音频流,PASS,h264,"[""h264"", ""hevc""]",符合要求,PASS,1159373.0,至少 1000000 bps,符合要求

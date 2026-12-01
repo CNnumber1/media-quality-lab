@@ -25,6 +25,7 @@ from __future__ import annotations
 import hashlib
 import json
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -99,6 +100,47 @@ def git_dirty() -> bool:
         check=False,
     )
     return bool(result.stdout.strip())
+
+
+ABSOLUTE_PATH_RE = re.compile(r"[A-Za-z]:[\\/][^\s\"',;\)\]\}]*")
+USER_HOME_RE = re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s\"'<>]+")
+
+
+class Sanitizer:
+    """Replace machine-local paths with stable placeholders.
+
+    The published baseline must preserve the *semantics* of an observed defect
+    ("the report leaks an absolute input path"), never the actual local
+    directory strings. See known_gaps.md G4.
+    """
+
+    def __init__(self, tokens: dict[str, str]) -> None:
+        self._tokens = sorted(
+            ((raw, token) for raw, token in tokens.items() if raw),
+            key=lambda item: len(item[0]),
+            reverse=True,
+        )
+        self.counts: dict[str, int] = {}
+
+    def _bump(self, token: str, times: int) -> None:
+        if times:
+            self.counts[token] = self.counts.get(token, 0) + times
+
+    def __call__(self, text: str) -> str:
+        for raw, token in self._tokens:
+            for variant in {raw, raw.replace("\\", "/"), raw.replace("/", "\\")}:
+                if variant and variant in text:
+                    self._bump(token, text.count(variant))
+                    text = text.replace(variant, token)
+        text, hits = USER_HOME_RE.subn("<USER_HOME>", text)
+        self._bump("<USER_HOME>", hits)
+        text, hits = ABSOLUTE_PATH_RE.subn("<ABS_PATH>", text)
+        self._bump("<ABS_PATH>", hits)
+        return text
+
+
+def residual_absolute_paths(text: str) -> list[str]:
+    return ABSOLUTE_PATH_RE.findall(text)
 
 
 def video_encoder_args(ffmpeg: Path) -> list[str]:
@@ -280,19 +322,34 @@ def main() -> int:
 
     console_text = console.getvalue()
 
-    print("[3/3] writing tests/baseline/")
+    sanitize = Sanitizer({
+        str(workdir): "${WORKDIR}",
+        str(input_dir): "${INPUT_DIR}",
+        str(output_dir): "${OUTPUT_DIR}",
+        str(ROOT): "${REPO_ROOT}",
+        str(Path(ffmpeg).resolve()): "<FFMPEG_PATH>",
+        str(Path(ffprobe).resolve()): "<FFPROBE_PATH>",
+        str(ffmpeg_path): "<FFMPEG_PATH>",
+        str(ffprobe_path): "<FFPROBE_PATH>",
+    })
+
+    print("[3/3] writing tests/baseline/ (machine-local paths redacted)")
     CURRENT_DIR.mkdir(parents=True, exist_ok=True)
 
+    leaks: list[str] = []
     outputs = []
     for name in REPORT_NAMES:
         source = output_dir / name
         if not source.is_file():
             outputs.append({"name": name, "captured": False})
             continue
+        with source.open("r", encoding="utf-8-sig", newline="") as handle:
+            raw_text = handle.read()
+        published = sanitize(raw_text.replace("\r\n", "\n"))
+        leaks.extend(residual_absolute_paths(published))
         target = CURRENT_DIR / name
-        shutil.copyfile(source, target)
-        with target.open("r", encoding="utf-8-sig", newline="") as handle:
-            rows = handle.read().splitlines()
+        target.write_text(published, encoding="utf-8-sig", newline="")
+        rows = published.splitlines()
         outputs.append({
             "name": name,
             "captured": True,
@@ -301,15 +358,20 @@ def main() -> int:
             "columns": rows[0].split(",") if rows else [],
         })
 
-    (CURRENT_DIR / "cli_console.log").write_text(
-        console_text.replace("\r\n", "\n"),
-        encoding="utf-8",
-    )
+    console_published = sanitize(console_text.replace("\r\n", "\n"))
+    leaks.extend(residual_absolute_paths(console_published))
+    (CURRENT_DIR / "cli_console.log").write_text(console_published, encoding="utf-8")
     outputs.append({
         "name": "cli_console.log",
         "captured": True,
         "sha256": sha256_of(CURRENT_DIR / "cli_console.log"),
     })
+
+    if leaks:
+        raise SystemExit(
+            "refusing to publish a baseline that still contains absolute paths: "
+            + ", ".join(sorted(set(leaks))[:5])
+        )
 
     manifest = {
         "baseline_type": "characterization",
@@ -323,8 +385,8 @@ def main() -> int:
         "git_worktree_dirty": git_dirty(),
         "python_version": platform.python_version(),
         "platform": platform.platform(),
-        "ffmpeg_version": first_line([str(ffmpeg_path), "-version"]),
-        "ffprobe_version": first_line([str(ffprobe_path), "-version"]),
+        "ffmpeg_version": sanitize(first_line([str(ffmpeg_path), "-version"])),
+        "ffprobe_version": sanitize(first_line([str(ffprobe_path), "-version"])),
         "fixture_generator": "scripts/capture_baseline.py",
         "cli_entry_point": "python -m media_quality_lab",
         "cli_arguments": [],
@@ -339,13 +401,42 @@ def main() -> int:
         "sample_count": len(samples),
         "samples": samples,
         "outputs": outputs,
+        "sanitization": {
+            "applied": True,
+            "reason": (
+                "tests/baseline/ is published; machine-local absolute paths must "
+                "not leak (see known_gaps.md G4). Defect semantics are preserved, "
+                "local directory strings are not."
+            ),
+            "placeholders": {
+                "<FFMPEG_PATH>": "resolved ffmpeg executable location",
+                "<FFPROBE_PATH>": "resolved ffprobe executable location",
+                "<USER_HOME>": "any drive:/Users/<name> prefix",
+                "<ABS_PATH>": "any remaining drive-letter absolute path",
+                "${WORKDIR}": "temporary capture directory",
+                "${INPUT_DIR}": "synthetic sample input directory",
+                "${OUTPUT_DIR}": "CLI output directory",
+                "${REPO_ROOT}": "repository root",
+            },
+            "redaction_counts": dict(sorted(sanitize.counts.items())),
+            "verification": (
+                "capture aborts with a non-zero exit if any absolute path pattern "
+                "survives sanitisation in a published file"
+            ),
+        },
         "reproduce": "python scripts/capture_baseline.py",
     }
 
-    (BASELINE_DIR / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+    manifest_published = sanitize(manifest_text)
+    manifest_leaks = residual_absolute_paths(manifest_published)
+    if manifest_leaks:
+        raise SystemExit(
+            "refusing to publish manifest.json with absolute paths: "
+            + ", ".join(sorted(set(manifest_leaks))[:5])
+        )
+
+    (BASELINE_DIR / "manifest.json").write_text(manifest_published, encoding="utf-8")
 
     shutil.rmtree(workdir, ignore_errors=True)
 
