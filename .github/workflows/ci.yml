@@ -33,9 +33,14 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt
+          # The package uses a src layout, so the `pythonpath = ["src"]` pytest
+          # setting does not make `import media_quality_lab` work outside pytest.
+          # Install the project itself so the import smoke test can see it.
+          python -m pip install -e .
 
       # The suite monkeypatches every FFmpeg/FFprobe call, so no media
-      # toolchain is installed on CI on purpose.
+      # toolchain is installed on CI on purpose. Integration tests are marked
+      # `integration` and skip themselves when FFmpeg is unavailable.
       - name: Run tests
         run: python -m pytest -q
 
