@@ -1,0 +1,130 @@
+=================================================================
+                     Media Quality Lab
+                  短视频平台上传质检系统
+=================================================================
+
+发现 5 个视频。
+开始媒体解析、规则质检和视频异常分析。
+
+FFmpeg：D:\test\ffmpeg-2025-05-15-git-12b853530a-essentials_build\ffmpeg-2025-05-15-git-12b853530a-essentials_build\bin\ffmpeg.exe
+FFprobe：D:\test\ffmpeg-2025-05-15-git-12b853530a-essentials_build\ffmpeg-2025-05-15-git-12b853530a-essentials_build\bin\ffprobe.exe
+
+-----------------------------------------------------------------
+[1/5] 正在处理：audio_only.mp4
+  媒体解析成功 | None | NonexNone | None FPS
+  规则质检 | FAIL | PASS: 3 | WARNING: 2 | FAIL: 3
+  视频异常分析失败 | FFmpeg 分析失败，退出码 4294967274。
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\audio_only.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2mp41
+    encoder         : Lavf62.0.102
+  Duration: 00:00:02.00, start: 0.000000, bitrate: 102 kb/s
+  Stream #0:0[0x1](und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, mono, fltp, 96 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+      vendor_id       : [0][0][0][0]
+Stream map '' matches no streams.
+To ignore this, add a trailing '?' to the map.
+Failed to set value '0:v:0' for option 'map': Invalid argument
+Error parsing options for output file -.
+Error opening output files: Invalid argument
+
+
+-----------------------------------------------------------------
+[2/5] 正在处理：corrupted.mp4
+  媒体解析失败 | FFprobe 执行失败：corrupted.mp4
+Exit code: 1
+Details: [mov,mp4,m4a,3gp,3g2,mj2 @ 00000219c346f700] moov atom not found
+C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\corrupted.mp4: Invalid data found when processing input
+  规则质检 | FAIL（媒体解析失败，无法检查）
+  视频异常分析失败 | FFmpeg 分析失败，退出码 3199971767。
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000142480ea900] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000142480ea900] moov atom not found
+[in#0 @ 00000142480ea680] Error opening input: Invalid data found when processing input
+Error opening input file C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\corrupted.mp4.
+Error opening input files: Invalid data found when processing input
+
+
+-----------------------------------------------------------------
+[3/5] 正在处理：defective_black_freeze.mp4
+  媒体解析成功 | h264 | 320x240 | 25.0 FPS
+  规则质检 | FAIL | PASS: 5 | WARNING: 2 | FAIL: 1
+  异常分析成功 | 黑屏事件: 1 | 冻结事件: 2 | 模糊抽样: 1 帧
+
+-----------------------------------------------------------------
+[4/5] 正在处理：normal_720p.mp4
+  媒体解析成功 | h264 | 1280x720 | 30.0 FPS
+  规则质检 | PASS | PASS: 8 | WARNING: 0 | FAIL: 0
+  异常分析成功 | 黑屏事件: 0 | 冻结事件: 0 | 模糊抽样: 3 帧
+
+-----------------------------------------------------------------
+[5/5] 正在处理：small_360p.mp4
+  媒体解析成功 | h264 | 640x360 | 15.0 FPS
+  规则质检 | FAIL | PASS: 5 | WARNING: 1 | FAIL: 2
+  异常分析成功 | 黑屏事件: 0 | 冻结事件: 0 | 模糊抽样: 3 帧
+
+=================================================================
+                       报告导出
+=================================================================
+媒体信息报告已生成：C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\output\video_report.csv
+质量检测报告已生成：C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\output\quality_report.csv
+视频异常分析报告已生成：C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\output\anomaly_report.csv
+
+=================================================================
+                       批量处理完成
+=================================================================
+视频总数：5
+
+【媒体解析】
+解析成功：4
+解析失败：1
+
+【规则质检】
+PASS：1
+WARNING：0
+FAIL：4
+未完成判定：0
+
+【视频异常分析】
+分析成功：3
+分析失败：2
+黑屏事件总数：1
+冻结事件总数：2
+
+报告输出目录：
+C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\output
+
+媒体解析失败列表：
+- corrupted.mp4: FFprobe 执行失败：corrupted.mp4
+Exit code: 1
+Details: [mov,mp4,m4a,3gp,3g2,mj2 @ 00000219c346f700] moov atom not found
+C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\corrupted.mp4: Invalid data found when processing input
+
+视频异常分析错误列表：
+- audio_only.mp4: FFmpeg 分析失败，退出码 4294967274。
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\audio_only.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2mp41
+    encoder         : Lavf62.0.102
+  Duration: 00:00:02.00, start: 0.000000, bitrate: 102 kb/s
+  Stream #0:0[0x1](und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, mono, fltp, 96 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+      vendor_id       : [0][0][0][0]
+Stream map '' matches no streams.
+To ignore this, add a trailing '?' to the map.
+Failed to set value '0:v:0' for option 'map': Invalid argument
+Error parsing options for output file -.
+Error opening output files: Invalid argument
+
+- corrupted.mp4: FFmpeg 分析失败，退出码 3199971767。
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000142480ea900] Format mov,mp4,m4a,3gp,3g2,mj2 detected only with low score of 1, misdetection possible!
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000142480ea900] moov atom not found
+[in#0 @ 00000142480ea680] Error opening input: Invalid data found when processing input
+Error opening input file C:\Users\26807\AppData\Local\Temp\mql_baseline_km8rnxiw\input\corrupted.mp4.
+Error opening input files: Invalid data found when processing input
+
