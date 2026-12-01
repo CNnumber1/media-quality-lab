@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "definitions/coverage.v1.schema.json",
+  "title": "Coverage",
+  "description": "Counts of planned checks per execution state. Percentages are deliberately not part of v1: the denominator only becomes meaningful once the Profile check plan exists (S1-2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "planned",
+    "completed",
+    "failed",
+    "skipped",
+    "not_applicable",
+    "blocked",
+    "unsupported"
+  ],
+  "properties": {
+    "planned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "completed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "skipped": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "not_applicable": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "blocked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unsupported": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

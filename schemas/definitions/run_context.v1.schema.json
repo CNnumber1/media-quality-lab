@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "definitions/run_context.v1.schema.json",
+  "title": "RunContext",
+  "description": "How to identify and reproduce this run. profile_sha256 says which business specification was selected; effective_config_sha256 says what actually executed after overrides.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "started_at",
+    "application",
+    "toolchain",
+    "profile_ref",
+    "effective_config_sha256"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ffmpeg",
+        "ffprobe",
+        "python"
+      ],
+      "properties": {
+        "ffmpeg": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ffprobe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "python": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "profile_ref": {
+      "$ref": "profile_ref.v1.schema.json"
+    },
+    "effective_config_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "effective_config_snapshot": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "runtime": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

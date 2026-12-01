@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "definitions/profile_ref.v1.schema.json",
+  "title": "ProfileRef",
+  "description": "Identity of the quality profile that generated the check plan. S1-1 freezes identity only; rule fields are S1-2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "profile_version",
+    "profile_schema_version",
+    "profile_sha256"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "profile_schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

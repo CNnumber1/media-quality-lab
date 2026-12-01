@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "definitions/measurement.v1.schema.json",
+  "title": "Measurement",
+  "description": "One measured value produced by a check. Values are neutral: a measurement never carries a verdict, so a measurement can be reported without being judged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "measurement_id",
+    "metric_name",
+    "value",
+    "scope"
+  ],
+  "properties": {
+    "measurement_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metric_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "value": {
+      "type": [
+        "number",
+        "string",
+        "boolean",
+        "null"
+      ]
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scope": {
+      "enum": [
+        "asset",
+        "stream",
+        "interval"
+      ]
+    },
+    "time_range": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start_seconds",
+            "end_seconds"
+          ],
+          "properties": {
+            "start_seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "end_seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "details": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

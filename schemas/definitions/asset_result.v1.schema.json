@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "definitions/asset_result.v1.schema.json",
+  "title": "AssetResult",
+  "description": "Everything the run learned about one input asset. asset_id is run-scoped identity, sha256 is content identity: two files with the same name in different directories stay distinguishable.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_id",
+    "display_name",
+    "sha256",
+    "size_bytes",
+    "execution_status",
+    "quality_verdict",
+    "coverage",
+    "checks"
+  ],
+  "properties": {
+    "asset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "description": "Path relative to the inspected input root. Never a local absolute path.",
+      "not": {
+        "pattern": "^(?:[A-Za-z]:[\\\\/]|[/\\\\]|~[\\\\/])"
+      }
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "execution_status": {
+      "enum": [
+        "completed",
+        "partial",
+        "failed"
+      ]
+    },
+    "quality_verdict": {
+      "enum": [
+        "pass",
+        "warning",
+        "fail",
+        "not_evaluated"
+      ]
+    },
+    "coverage": {
+      "$ref": "coverage.v1.schema.json"
+    },
+    "media_info": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "check_result.v1.schema.json"
+      }
+    }
+  }
+}

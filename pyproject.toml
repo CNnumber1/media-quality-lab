@@ -29,7 +29,7 @@ classifiers = [
 # Only the experiment plotting script needs matplotlib; the inspection
 # pipeline itself runs on the standard library plus FFmpeg binaries.
 plot = ["matplotlib>=3.7"]
-dev = ["pytest>=8.0", "ruff>=0.6.2", "matplotlib>=3.7"]
+dev = ["pytest>=8.0", "ruff>=0.6.2", "matplotlib>=3.7", "jsonschema>=4.18"]
 
 [project.scripts]
 media-quality-lab = "media_quality_lab.cli:main"
@@ -41,6 +41,7 @@ packages = [
     "media_quality_lab.core",
     "media_quality_lab.analysis",
     "media_quality_lab.reporting",
+    "media_quality_lab.models",
 ]
 
 [tool.setuptools.package-data]

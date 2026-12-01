@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "context": {
+    "run_id": "run-20261201-0900-failed",
+    "started_at": "2026-12-01T09:00:00+00:00",
+    "finished_at": "2026-12-01T09:00:07+00:00",
+    "application": {
+      "name": "media-quality-lab",
+      "version": "0.2.0"
+    },
+    "toolchain": {
+      "ffmpeg": "7.1",
+      "ffprobe": "7.1",
+      "python": "3.12.4"
+    },
+    "profile_ref": {
+      "profile_id": "ugc_upload",
+      "profile_version": "1.0.0",
+      "profile_schema_version": "1.0",
+      "profile_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "name": "UGC upload gate"
+    },
+    "effective_config_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "effective_config_snapshot": {
+      "profile_id": "ugc_upload",
+      "overrides": []
+    },
+    "runtime": null
+  },
+  "execution_status": "failed",
+  "quality_verdict": "fail",
+  "coverage": {
+    "planned": 2,
+    "completed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "not_applicable": 0,
+    "blocked": 1,
+    "unsupported": 0
+  },
+  "assets": [
+    {
+      "asset_id": "asset-201",
+      "display_name": "broken.mov",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size_bytes": 4096,
+      "execution_status": "failed",
+      "quality_verdict": "not_evaluated",
+      "coverage": {
+        "planned": 2,
+        "completed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "not_applicable": 0,
+        "blocked": 1,
+        "unsupported": 0
+      },
+      "checks": [
+        {
+          "check_result_id": "cr-201",
+          "rule_id": "file.integrity",
+          "category": "file",
+          "execution_status": "failed",
+          "evaluation_status": "not_evaluated",
+          "measurements": [],
+          "findings": [],
+          "criteria_applied": null,
+          "duration_ms": 61,
+          "error": {
+            "error_code": "UNREADABLE_CONTAINER",
+            "message": "moov atom not found"
+          }
+        },
+        {
+          "check_result_id": "cr-202",
+          "rule_id": "video.black_screen",
+          "category": "video",
+          "execution_status": "blocked",
+          "evaluation_status": "not_evaluated",
+          "measurements": [],
+          "findings": [],
+          "criteria_applied": null,
+          "duration_ms": null,
+          "error": null
+        }
+      ],
+      "media_info": null
+    }
+  ],
+  "summary": {
+    "assets": 1,
+    "failed": 1
+  },
+  "warnings": [
+    "the batch contained no inspectable asset"
+  ]
+}

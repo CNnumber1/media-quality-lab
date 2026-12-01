@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "context": {
+    "run_id": "run-20261201-0900-multievent",
+    "started_at": "2026-12-01T09:00:00+00:00",
+    "finished_at": "2026-12-01T09:00:07+00:00",
+    "application": {
+      "name": "media-quality-lab",
+      "version": "0.2.0"
+    },
+    "toolchain": {
+      "ffmpeg": "7.1",
+      "ffprobe": "7.1",
+      "python": "3.12.4"
+    },
+    "profile_ref": {
+      "profile_id": "ugc_upload",
+      "profile_version": "1.0.0",
+      "profile_schema_version": "1.0",
+      "profile_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "name": "UGC upload gate"
+    },
+    "effective_config_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "effective_config_snapshot": {
+      "profile_id": "ugc_upload",
+      "overrides": []
+    },
+    "runtime": null
+  },
+  "execution_status": "completed",
+  "quality_verdict": "fail",
+  "coverage": {
+    "planned": 1,
+    "completed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "not_applicable": 0,
+    "blocked": 0,
+    "unsupported": 0
+  },
+  "assets": [
+    {
+      "asset_id": "asset-301",
+      "display_name": "lecture_capture.mp4",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size_bytes": 104857600,
+      "execution_status": "completed",
+      "quality_verdict": "fail",
+      "coverage": {
+        "planned": 1,
+        "completed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "not_applicable": 0,
+        "blocked": 0,
+        "unsupported": 0
+      },
+      "checks": [
+        {
+          "check_result_id": "cr-301",
+          "rule_id": "video.freeze",
+          "category": "video",
+          "execution_status": "completed",
+          "evaluation_status": "fail",
+          "measurements": [
+            {
+              "measurement_id": "ms-301",
+              "metric_name": "freeze_duration",
+              "value": 3.5,
+              "unit": "s",
+              "scope": "interval",
+              "time_range": {
+                "start_seconds": 4.0,
+                "end_seconds": 7.5
+              },
+              "details": null
+            },
+            {
+              "measurement_id": "ms-302",
+              "metric_name": "freeze_duration",
+              "value": 2.0,
+              "unit": "s",
+              "scope": "interval",
+              "time_range": {
+                "start_seconds": 11.0,
+                "end_seconds": 13.0
+              },
+              "details": null
+            },
+            {
+              "measurement_id": "ms-303",
+              "metric_name": "freeze_duration",
+              "value": 4.25,
+              "unit": "s",
+              "scope": "interval",
+              "time_range": {
+                "start_seconds": 18.5,
+                "end_seconds": 22.75
+              },
+              "details": null
+            },
+            {
+              "measurement_id": "ms-304",
+              "metric_name": "event_count",
+              "value": 3,
+              "unit": null,
+              "scope": "asset",
+              "time_range": null,
+              "details": null
+            }
+          ],
+          "findings": [
+            {
+              "finding_id": "fd-301",
+              "severity": "error",
+              "message_code": "VIDEO_FREEZE_DETECTED",
+              "message": "frozen frames detected for 3.5 s",
+              "measurement_refs": [
+                "ms-301"
+              ],
+              "evidence_refs": [],
+              "related_finding_ids": []
+            },
+            {
+              "finding_id": "fd-302",
+              "severity": "warning",
+              "message_code": "VIDEO_FREEZE_DETECTED",
+              "message": "frozen frames detected for 2.0 s",
+              "measurement_refs": [
+                "ms-302"
+              ],
+              "evidence_refs": [],
+              "related_finding_ids": [
+                "fd-301"
+              ]
+            },
+            {
+              "finding_id": "fd-303",
+              "severity": "error",
+              "message_code": "VIDEO_FREEZE_DETECTED",
+              "message": "frozen frames detected for 4.25 s",
+              "measurement_refs": [
+                "ms-303",
+                "ms-304"
+              ],
+              "evidence_refs": [],
+              "related_finding_ids": []
+            }
+          ],
+          "criteria_applied": {
+            "max_single_interval_seconds": 2.0
+          },
+          "duration_ms": 1840,
+          "error": null
+        }
+      ],
+      "media_info": null
+    }
+  ],
+  "summary": {
+    "assets": 1,
+    "failed": 1,
+    "findings": 3
+  },
+  "warnings": []
+}

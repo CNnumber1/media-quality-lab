@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0",
+  "context": {
+    "run_id": "run-20261201-0900-partial",
+    "started_at": "2026-12-01T09:00:00+00:00",
+    "finished_at": "2026-12-01T09:00:07+00:00",
+    "application": {
+      "name": "media-quality-lab",
+      "version": "0.2.0"
+    },
+    "toolchain": {
+      "ffmpeg": "7.1",
+      "ffprobe": "7.1",
+      "python": "3.12.4"
+    },
+    "profile_ref": {
+      "profile_id": "ugc_upload",
+      "profile_version": "1.0.0",
+      "profile_schema_version": "1.0",
+      "profile_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "name": "UGC upload gate"
+    },
+    "effective_config_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "effective_config_snapshot": {
+      "profile_id": "ugc_upload",
+      "overrides": []
+    },
+    "runtime": null
+  },
+  "execution_status": "partial",
+  "quality_verdict": "warning",
+  "coverage": {
+    "planned": 4,
+    "completed": 1,
+    "failed": 1,
+    "skipped": 0,
+    "not_applicable": 0,
+    "blocked": 1,
+    "unsupported": 1
+  },
+  "assets": [
+    {
+      "asset_id": "asset-101",
+      "display_name": "clip_a.mp4",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size_bytes": 1048576,
+      "execution_status": "completed",
+      "quality_verdict": "pass",
+      "coverage": {
+        "planned": 1,
+        "completed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "not_applicable": 0,
+        "blocked": 0,
+        "unsupported": 0
+      },
+      "checks": [
+        {
+          "check_result_id": "cr-101",
+          "rule_id": "video.freeze",
+          "category": "video",
+          "execution_status": "completed",
+          "evaluation_status": "pass",
+          "measurements": [
+            {
+              "measurement_id": "ms-101",
+              "metric_name": "event_count",
+              "value": 0,
+              "unit": null,
+              "scope": "asset",
+              "time_range": null,
+              "details": null
+            }
+          ],
+          "findings": [],
+          "criteria_applied": null,
+          "duration_ms": 330,
+          "error": null
+        }
+      ],
+      "media_info": null
+    },
+    {
+      "asset_id": "asset-102",
+      "display_name": "clip_b.mp4",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size_bytes": 2097152,
+      "execution_status": "failed",
+      "quality_verdict": "not_evaluated",
+      "coverage": {
+        "planned": 3,
+        "completed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "not_applicable": 0,
+        "blocked": 1,
+        "unsupported": 1
+      },
+      "checks": [
+        {
+          "check_result_id": "cr-102",
+          "rule_id": "file.integrity",
+          "category": "file",
+          "execution_status": "failed",
+          "evaluation_status": "not_evaluated",
+          "measurements": [],
+          "findings": [],
+          "criteria_applied": null,
+          "duration_ms": 95,
+          "error": {
+            "error_code": "PROBE_FAILED",
+            "message": "ffprobe exited with code 1"
+          }
+        },
+        {
+          "check_result_id": "cr-103",
+          "rule_id": "video.resolution",
+          "category": "video",
+          "execution_status": "blocked",
+          "evaluation_status": "not_evaluated",
+          "measurements": [],
+          "findings": [],
+          "criteria_applied": null,
+          "duration_ms": null,
+          "error": null
+        },
+        {
+          "check_result_id": "cr-104",
+          "rule_id": "audio.silence",
+          "category": "audio",
+          "execution_status": "unsupported",
+          "evaluation_status": "not_evaluated",
+          "measurements": [],
+          "findings": [],
+          "criteria_applied": null,
+          "duration_ms": null,
+          "error": null
+        }
+      ],
+      "media_info": null
+    }
+  ],
+  "summary": {
+    "assets": 2,
+    "passed": 1,
+    "not_evaluated": 1
+  },
+  "warnings": [
+    "1 of 2 assets could not be fully inspected"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "run_report.v1.schema.json",
+  "title": "RunReport v1",
+  "description": "The authoritative machine-readable result of one batch run. CSV files are exports of this document, not a parallel source of truth.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "context",
+    "execution_status",
+    "quality_verdict",
+    "coverage",
+    "assets"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "context": {
+      "$ref": "definitions/run_context.v1.schema.json"
+    },
+    "execution_status": {
+      "enum": [
+        "completed",
+        "partial",
+        "failed"
+      ]
+    },
+    "quality_verdict": {
+      "enum": [
+        "pass",
+        "warning",
+        "fail",
+        "not_evaluated"
+      ]
+    },
+    "coverage": {
+      "$ref": "definitions/coverage.v1.schema.json"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "definitions/asset_result.v1.schema.json"
+      }
+    },
+    "summary": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

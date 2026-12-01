@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0",
+  "context": {
+    "run_id": "run-20261201-0900-pass",
+    "started_at": "2026-12-01T09:00:00+00:00",
+    "finished_at": "2026-12-01T09:00:07+00:00",
+    "application": {
+      "name": "media-quality-lab",
+      "version": "0.2.0"
+    },
+    "toolchain": {
+      "ffmpeg": "7.1",
+      "ffprobe": "7.1",
+      "python": "3.12.4"
+    },
+    "profile_ref": {
+      "profile_id": "ugc_upload",
+      "profile_version": "1.0.0",
+      "profile_schema_version": "1.0",
+      "profile_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "name": "UGC upload gate"
+    },
+    "effective_config_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "effective_config_snapshot": {
+      "profile_id": "ugc_upload",
+      "overrides": []
+    },
+    "runtime": null
+  },
+  "execution_status": "completed",
+  "quality_verdict": "pass",
+  "coverage": {
+    "planned": 3,
+    "completed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "not_applicable": 0,
+    "blocked": 0,
+    "unsupported": 0
+  },
+  "assets": [
+    {
+      "asset_id": "asset-001",
+      "display_name": "upload_ok.mp4",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size_bytes": 5242880,
+      "execution_status": "completed",
+      "quality_verdict": "pass",
+      "coverage": {
+        "planned": 3,
+        "completed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "not_applicable": 0,
+        "blocked": 0,
+        "unsupported": 0
+      },
+      "checks": [
+        {
+          "check_result_id": "cr-1",
+          "rule_id": "file.integrity",
+          "category": "file",
+          "execution_status": "completed",
+          "evaluation_status": "pass",
+          "measurements": [
+            {
+              "measurement_id": "ms-1",
+              "metric_name": "stream_count",
+              "value": 2,
+              "unit": null,
+              "scope": "asset",
+              "time_range": null,
+              "details": null
+            }
+          ],
+          "findings": [],
+          "criteria_applied": null,
+          "duration_ms": 12,
+          "error": null
+        },
+        {
+          "check_result_id": "cr-2",
+          "rule_id": "video.resolution",
+          "category": "video",
+          "execution_status": "completed",
+          "evaluation_status": "pass",
+          "measurements": [
+            {
+              "measurement_id": "ms-2",
+              "metric_name": "width",
+              "value": 1920,
+              "unit": "px",
+              "scope": "stream",
+              "time_range": null,
+              "details": null
+            },
+            {
+              "measurement_id": "ms-3",
+              "metric_name": "height",
+              "value": 1080,
+              "unit": "px",
+              "scope": "stream",
+              "time_range": null,
+              "details": null
+            }
+          ],
+          "findings": [],
+          "criteria_applied": {
+            "min_width": 1280,
+            "min_height": 720
+          },
+          "duration_ms": 8,
+          "error": null
+        },
+        {
+          "check_result_id": "cr-3",
+          "rule_id": "video.black_screen",
+          "category": "video",
+          "execution_status": "completed",
+          "evaluation_status": "pass",
+          "measurements": [
+            {
+              "measurement_id": "ms-4",
+              "metric_name": "event_count",
+              "value": 0,
+              "unit": null,
+              "scope": "asset",
+              "time_range": null,
+              "details": null
+            }
+          ],
+          "findings": [],
+          "criteria_applied": null,
+          "duration_ms": 210,
+          "error": null
+        }
+      ],
+      "media_info": {
+        "container": "mp4",
+        "duration_seconds": 12.4
+      }
+    }
+  ],
+  "summary": {
+    "assets": 1,
+    "passed": 1
+  },
+  "warnings": []
+}

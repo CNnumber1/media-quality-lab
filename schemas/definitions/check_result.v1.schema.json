@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "definitions/check_result.v1.schema.json",
+  "title": "CheckResult",
+  "description": "One execution of one rule against one asset. Execution state and quality verdict are separate fields; the legal combinations are enforced in Python because JSON Schema cannot express them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "check_result_id",
+    "rule_id",
+    "category",
+    "execution_status",
+    "evaluation_status"
+  ],
+  "properties": {
+    "check_result_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rule_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "enum": [
+        "file",
+        "video",
+        "audio",
+        "av_timing",
+        "encoding",
+        "compatibility"
+      ]
+    },
+    "execution_status": {
+      "enum": [
+        "completed",
+        "failed",
+        "skipped",
+        "not_applicable",
+        "blocked",
+        "unsupported"
+      ]
+    },
+    "evaluation_status": {
+      "enum": [
+        "pass",
+        "warning",
+        "fail",
+        "not_evaluated"
+      ]
+    },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "$ref": "measurement.v1.schema.json"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "finding.v1.schema.json"
+      }
+    },
+    "criteria_applied": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "duration_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "error": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "error_code",
+            "message"
+          ],
+          "properties": {
+            "error_code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

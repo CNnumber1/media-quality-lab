@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "context": {
+    "run_id": "run-20261201-0900-audio",
+    "started_at": "2026-12-01T09:00:00+00:00",
+    "finished_at": "2026-12-01T09:00:07+00:00",
+    "application": {
+      "name": "media-quality-lab",
+      "version": "0.2.0"
+    },
+    "toolchain": {
+      "ffmpeg": "7.1",
+      "ffprobe": "7.1",
+      "python": "3.12.4"
+    },
+    "profile_ref": {
+      "profile_id": "ugc_upload",
+      "profile_version": "1.0.0",
+      "profile_schema_version": "1.0",
+      "profile_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "name": "UGC upload gate"
+    },
+    "effective_config_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "effective_config_snapshot": {
+      "profile_id": "ugc_upload",
+      "overrides": []
+    },
+    "runtime": null
+  },
+  "execution_status": "partial",
+  "quality_verdict": "pass",
+  "coverage": {
+    "planned": 3,
+    "completed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "not_applicable": 1,
+    "blocked": 0,
+    "unsupported": 0
+  },
+  "assets": [
+    {
+      "asset_id": "asset-401",
+      "display_name": "podcast_ep12.wav",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size_bytes": 31457280,
+      "execution_status": "partial",
+      "quality_verdict": "pass",
+      "coverage": {
+        "planned": 3,
+        "completed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "not_applicable": 1,
+        "blocked": 0,
+        "unsupported": 0
+      },
+      "checks": [
+        {
+          "check_result_id": "cr-401",
+          "rule_id": "video.stream_presence",
+          "category": "video",
+          "execution_status": "not_applicable",
+          "evaluation_status": "not_evaluated",
+          "measurements": [],
+          "findings": [],
+          "criteria_applied": null,
+          "duration_ms": null,
+          "error": null
+        },
+        {
+          "check_result_id": "cr-402",
+          "rule_id": "audio.integrated_loudness",
+          "category": "audio",
+          "execution_status": "completed",
+          "evaluation_status": "pass",
+          "measurements": [
+            {
+              "measurement_id": "ms-401",
+              "metric_name": "integrated_loudness",
+              "value": -22.7,
+              "unit": "LUFS",
+              "scope": "stream",
+              "time_range": null,
+              "details": null
+            }
+          ],
+          "findings": [],
+          "criteria_applied": {
+            "target_lufs": -23.0,
+            "tolerance_lu": 1.0
+          },
+          "duration_ms": 420,
+          "error": null
+        },
+        {
+          "check_result_id": "cr-403",
+          "rule_id": "audio.true_peak",
+          "category": "audio",
+          "execution_status": "completed",
+          "evaluation_status": "pass",
+          "measurements": [
+            {
+              "measurement_id": "ms-402",
+              "metric_name": "true_peak",
+              "value": -1.8,
+              "unit": "dBTP",
+              "scope": "stream",
+              "time_range": null,
+              "details": null
+            }
+          ],
+          "findings": [],
+          "criteria_applied": null,
+          "duration_ms": 390,
+          "error": null
+        }
+      ],
+      "media_info": null
+    }
+  ],
+  "summary": {
+    "assets": 1,
+    "passed": 1
+  },
+  "warnings": []
+}
