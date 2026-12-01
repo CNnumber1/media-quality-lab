@@ -82,7 +82,13 @@
               "unit": "LUFS",
               "scope": "stream",
               "time_range": null,
-              "details": null
+              "details": null,
+              "subject": {
+                "kind": "stream",
+                "stream_index": 1,
+                "stream_type": "audio",
+                "stream_id": null
+              }
             }
           ],
           "findings": [],
@@ -107,7 +113,13 @@
               "unit": "dBTP",
               "scope": "stream",
               "time_range": null,
-              "details": null
+              "details": null,
+              "subject": {
+                "kind": "stream",
+                "stream_index": 1,
+                "stream_type": "audio",
+                "stream_id": null
+              }
             }
           ],
           "findings": [],

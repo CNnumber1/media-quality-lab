@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "definitions/measurement.v1.schema.json",
   "title": "Measurement",
-  "description": "One measured value produced by a check. Values are neutral: a measurement never carries a verdict, so a measurement can be reported without being judged.",
+  "description": "One measured value produced by a check. Values are neutral: a measurement never carries a verdict, so a measurement can be reported without being judged. A measurement only exists when something was measured: 'could not measure' is expressed on CheckResult.execution_status, never as value=null.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -24,8 +24,7 @@
       "type": [
         "number",
         "string",
-        "boolean",
-        "null"
+        "boolean"
       ]
     },
     "unit": {
@@ -38,7 +37,50 @@
       "enum": [
         "asset",
         "stream",
-        "interval"
+        "interval",
+        "point"
+      ]
+    },
+    "subject": {
+      "description": "Which stream the value belongs to. Required for scope=stream, forbidden for scope=asset, optional for interval/point.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "stream_index",
+            "stream_type"
+          ],
+          "properties": {
+            "kind": {
+              "const": "stream"
+            },
+            "stream_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "stream_type": {
+              "enum": [
+                "video",
+                "audio",
+                "subtitle",
+                "attachment",
+                "data"
+              ]
+            },
+            "stream_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            }
+          }
+        }
       ]
     },
     "time_range": {
@@ -66,11 +108,134 @@
         }
       ]
     },
+    "time_point_seconds": {
+      "description": "Instant of an event with scope=point. A zero-length range is the empty set and must not be used instead.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
     "details": {
       "type": [
         "object",
         "null"
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "stream"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "required": [
+          "subject"
+        ],
+        "properties": {
+          "subject": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "interval"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "required": [
+          "time_range"
+        ],
+        "properties": {
+          "time_range": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "point"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "required": [
+          "time_point_seconds"
+        ],
+        "properties": {
+          "time_point_seconds": {
+            "type": "number"
+          },
+          "time_range": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "enum": [
+              "asset",
+              "stream"
+            ]
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "properties": {
+          "time_range": {
+            "type": "null"
+          },
+          "time_point_seconds": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "asset"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -29,7 +29,7 @@ from media_quality_lab.models.enums import (
     legal_evaluations,
 )
 from media_quality_lab.models.finding import Finding
-from media_quality_lab.models.measurement import Measurement, TimeRange
+from media_quality_lab.models.measurement import Measurement, StreamSubject, TimeRange
 from media_quality_lab.models.profile_ref import ProfileRef
 from media_quality_lab.models.run_context import (
     Application,
@@ -60,6 +60,7 @@ __all__ = [
     "RunContext",
     "RunReport",
     "Severity",
+    "StreamSubject",
     "TimeRange",
     "Toolchain",
     "ensure_legal_status_pair",

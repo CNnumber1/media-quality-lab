@@ -92,7 +92,13 @@
               "unit": "px",
               "scope": "stream",
               "time_range": null,
-              "details": null
+              "details": null,
+              "subject": {
+                "kind": "stream",
+                "stream_index": 0,
+                "stream_type": "video",
+                "stream_id": null
+              }
             },
             {
               "measurement_id": "ms-3",
@@ -101,7 +107,13 @@
               "unit": "px",
               "scope": "stream",
               "time_range": null,
-              "details": null
+              "details": null,
+              "subject": {
+                "kind": "stream",
+                "stream_index": 0,
+                "stream_type": "video",
+                "stream_id": null
+              }
             }
           ],
           "findings": [],

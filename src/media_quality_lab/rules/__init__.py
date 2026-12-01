@@ -1,0 +1,62 @@
+"""Rule registry package.
+
+Two entry points matter:
+
+* :data:`DEFAULT_REGISTRY` resolves a ``rule_id`` into executable metadata.
+* :func:`load_profile` runs the three loading stages (parse, schema, semantic)
+  over a profile file and returns a :class:`LoadedProfile`.
+"""
+
+from __future__ import annotations
+
+from .canonical import (
+    CanonicalJSONError,
+    canonical_json,
+    effective_config_sha256,
+    profile_sha256,
+    sha256_hex,
+)
+from .loader import (
+    PROFILE_SCHEMA_PATH,
+    LoadedProfile,
+    ProfileError,
+    ResolvedCheck,
+    load_profile,
+    parse_profile_document,
+    profile_validator,
+    resolve_checks,
+    validate_profile_document,
+)
+from .registry import (
+    DEFAULT_REGISTRY,
+    OVERRIDABLE_SEVERITIES,
+    PLANNED_RULES,
+    RuleDescriptor,
+    RuleError,
+    RuleRegistry,
+    UnknownRuleError,
+)
+
+__all__ = [
+    "DEFAULT_REGISTRY",
+    "CanonicalJSONError",
+    "canonical_json",
+    "effective_config_sha256",
+    "profile_sha256",
+    "sha256_hex",
+    "OVERRIDABLE_SEVERITIES",
+    "PLANNED_RULES",
+    "PROFILE_SCHEMA_PATH",
+    "LoadedProfile",
+    "ProfileError",
+    "ResolvedCheck",
+    "RuleDescriptor",
+    "RuleError",
+    "RuleRegistry",
+    "UnknownRuleError",
+    "load_profile",
+    "parse_profile_document",
+    "profile_validator",
+    "resolve_checks",
+    "validate_profile_document",
+]

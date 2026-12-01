@@ -14,6 +14,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 CONFIG_DIR = PROJECT_ROOT / "config"
+SCHEMAS_DIR = PROJECT_ROOT / "schemas"
 DATA_DIR = PROJECT_ROOT / "data"
 
 INPUT_DIR = DATA_DIR / "input"
@@ -33,6 +34,7 @@ DEFAULT_QUALITY_RULES = CONFIG_DIR / "quality_rules.json"
 __all__ = [
     "PROJECT_ROOT",
     "CONFIG_DIR",
+    "SCHEMAS_DIR",
     "DATA_DIR",
     "INPUT_DIR",
     "OUTPUT_DIR",

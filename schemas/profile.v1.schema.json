@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "profile.v1.schema.json",
+  "title": "QualityProfile",
+  "description": "A quality profile: which rules run, how they are parameterised, and what counts as acceptable. Deliberately flat - there is no inheritance, no enable/disable switch and no global default block in v1. A check that is absent from checks[] simply does not run, and only the loader may add registry defaults. Cross-field semantics the schema cannot express (duplicate rule_ids, criteria completeness against the registry fragment, unknown params) belong to the loader in S1-2.4.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile_schema_version", "profile_id", "profile_version", "checks"],
+  "properties": {
+    "profile_schema_version": {
+      "description": "Structure compatibility marker: it changes only when this document's shape changes, never when thresholds change.",
+      "const": "1"
+    },
+    "profile_id": {
+      "description": "Stable identifier of the profile family, e.g. 'ugc_short_video'.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "profile_version": {
+      "description": "Business version of this profile. Bump it whenever a threshold changes, so two reports are never silently judged by different numbers.",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "checks": {
+      "description": "The checks to run, in execution order. An empty list is rejected: a profile that checks nothing cannot produce a meaningful report.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/check"
+      }
+    },
+    "notes": {
+      "description": "Free-form annotations that travel with the profile (owner, rationale, review link). They take part in the profile hash, so editing a note is a reviewable change.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_id", "criteria"],
+      "properties": {
+        "rule_id": {
+          "description": "Namespaced rule identifier resolved against the rule registry.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+        },
+        "params": {
+          "description": "How the measurement is taken. Merged over the registry defaults by the loader and covered by effective_config_sha256.",
+          "type": "object"
+        },
+        "criteria": {
+          "description": "What counts as acceptable. Required even when empty, so that 'no criterion' is a written decision rather than an omission.",
+          "type": "object"
+        },
+        "severity_override": {
+          "description": "Loudness of a violation of this check. It changes how the finding is reported, never the criterion itself, and may not downgrade below warning or invent a level the reporter cannot render.",
+          "type": "string",
+          "enum": ["warning", "error"]
+        }
+      }
+    }
+  }
+}

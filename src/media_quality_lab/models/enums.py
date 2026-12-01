@@ -63,7 +63,12 @@ CHECK_CATEGORIES = frozenset(
     {"file", "video", "audio", "av_timing", "encoding", "compatibility"}
 )
 
-MEASUREMENT_SCOPES = frozenset({"asset", "stream", "interval"})
+#: ``interval`` is a non-empty range, ``point`` is a single instant. Zero-length
+#: ranges are rejected so that "[t, t)" cannot silently stand in for an event.
+MEASUREMENT_SCOPES = frozenset({"asset", "stream", "interval", "point"})
+
+#: Stream kinds a measurement can be attributed to.
+STREAM_TYPES = frozenset({"video", "audio", "subtitle", "attachment", "data"})
 
 #: Metrics that are genuinely dimensionless. Every other numeric measurement
 #: has to name a unit, otherwise "-23" and "-23 dB" become the same thing.
