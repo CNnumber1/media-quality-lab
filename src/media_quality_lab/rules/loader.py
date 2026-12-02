@@ -538,7 +538,27 @@ def resolve_checks(
             )
         )
 
+    _check_check_dependencies(resolved, source=source)
     return tuple(resolved)
+
+
+def _check_check_dependencies(checks: list[ResolvedCheck], *, source: str) -> None:
+    """A rule that consumes another rule's result needs that rule in the plan.
+
+    Runtime capabilities are deliberately *not* checked here: a profile that runs
+    one event rule alone is legitimate, and a missing stream is reported per check
+    as ``not_applicable`` rather than turned into a configuration error.
+    """
+    planned = {check.rule_id for check in checks}
+    for check in checks:
+        for dependency in check.descriptor.check_dependencies:
+            if dependency not in planned:
+                raise ProfileError(
+                    f"rule {check.rule_id!r} needs the result of {dependency!r}, which this "
+                    "profile does not run",
+                    location=f"checks[{check.rule_id}]",
+                    source=source,
+                )
 
 
 def resolve_profile(

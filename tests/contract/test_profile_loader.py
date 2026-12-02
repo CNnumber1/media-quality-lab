@@ -10,6 +10,8 @@ import pytest
 from media_quality_lab.models.enums import Severity
 from media_quality_lab.rules import (
     ProfileError,
+    RuleDescriptor,
+    RuleRegistry,
     load_profile,
     parse_profile_document,
     resolve_checks,
@@ -253,3 +255,76 @@ def test_json_and_yaml_agree_on_the_document(tmp_path: Path) -> None:
     yaml_document = parse_profile_document(BASE_YAML, source="p.yaml")
     json_document = parse_profile_document(json.dumps(yaml_document), source="p.json")
     assert yaml_document == json_document
+
+
+def test_a_profile_may_run_one_rule_without_its_runtime_capabilities() -> None:
+    """A single event rule alone is a legitimate debug profile, not a defect."""
+    document = parse_profile_document(
+        "profile_schema_version: '1'\n"
+        "profile_id: probe\n"
+        'profile_version: "1.0.0"\n'
+        "checks:\n"
+        "  - rule_id: video.black_screen\n"
+        "    criteria:\n"
+        "      max_total_seconds: 5\n",
+        source="inline.yaml",
+    )
+    checks = resolve_checks(document, source="inline.yaml")
+    assert [check.rule_id for check in checks] == ["video.black_screen"]
+    assert checks[0].descriptor.runtime_prerequisites
+
+
+def test_a_missing_check_dependency_is_a_semantic_error() -> None:
+    """Result dependencies are profile defects, unlike runtime capabilities."""
+    registry = RuleRegistry(
+        (
+            RuleDescriptor(
+                rule_id="video.duration",
+                category="video",
+                summary="the consumed measurement",
+            ),
+            RuleDescriptor(
+                rule_id="video.summary",
+                category="video",
+                summary="aggregates another rule's result",
+                check_dependencies=("video.duration",),
+            ),
+        )
+    )
+    document = parse_profile_document(
+        "profile_schema_version: '1'\n"
+        "profile_id: probe\n"
+        'profile_version: "1.0.0"\n'
+        "checks:\n"
+        "  - rule_id: video.summary\n",
+        source="inline.yaml",
+    )
+    with pytest.raises(ProfileError) as excinfo:
+        resolve_checks(document, source="inline.yaml", registry=registry)
+    assert "video.duration" in str(excinfo.value)
+    assert "does not run" in str(excinfo.value)
+
+
+def test_supplying_the_check_dependency_satisfies_the_profile() -> None:
+    registry = RuleRegistry(
+        (
+            RuleDescriptor(rule_id="video.duration", category="video", summary="consumed"),
+            RuleDescriptor(
+                rule_id="video.summary",
+                category="video",
+                summary="aggregates another rule's result",
+                check_dependencies=("video.duration",),
+            ),
+        )
+    )
+    document = parse_profile_document(
+        "profile_schema_version: '1'\n"
+        "profile_id: probe\n"
+        'profile_version: "1.0.0"\n'
+        "checks:\n"
+        "  - rule_id: video.duration\n"
+        "  - rule_id: video.summary\n",
+        source="inline.yaml",
+    )
+    checks = resolve_checks(document, source="inline.yaml", registry=registry)
+    assert [check.rule_id for check in checks] == ["video.duration", "video.summary"]

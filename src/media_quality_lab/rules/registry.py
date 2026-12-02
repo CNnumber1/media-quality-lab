@@ -49,6 +49,23 @@ OVERRIDABLE_SEVERITIES = frozenset({Severity.WARNING, Severity.ERROR})
 
 _ALLOWED_CRITERIA_TYPES = ("boolean", "integer", "number", "string", "array")
 
+#: Runtime capabilities a measurement can require. Closed on purpose: a typo then
+#: fails at import instead of quietly weakening the requirement, and the runner
+#: can map every token onto a concrete probe.
+RUNTIME_CAPABILITIES = frozenset(
+    {
+        # FFprobe returned a parseable stream layout.
+        "probe_result",
+        "video_stream",
+        "audio_stream",
+        # Per-frame access, e.g. for sharpness sampling.
+        "frame_sampling",
+    }
+)
+
+#: The one parameterised form: a specific ffmpeg filter must exist in this build.
+FFMPEG_FILTER_PREFIX = "ffmpeg_filter:"
+
 
 def _field(name: str, type_name: str, **constraints: Any) -> tuple[str, str, dict[str, Any]]:
     """One property of a params/criteria fragment, with optional JSON Schema bounds."""
@@ -121,9 +138,17 @@ class RuleDescriptor:
     criteria_schema: Mapping[str, Any] = field(default_factory=dict)
     #: Which measurements this rule emits, so the evaluator never invents one.
     produces_metrics: tuple[str, ...] = ()
-    #: Rules that must also be present in the profile for this one to mean much,
-    #: e.g. an event rule without its stream-availability rule is unmeasurable.
-    prerequisites: tuple[str, ...] = ()
+    #: Media capabilities the measurement needs *at run time*, e.g. a decodable
+    #: video stream or an available ffmpeg filter. Absence is a per-check outcome
+    #: (``not_applicable`` / ``blocked`` / ``unsupported``), never a profile
+    #: defect, so a debug profile may legitimately run one event rule alone.
+    runtime_prerequisites: tuple[str, ...] = ()
+    #: Other rules whose *result* this rule consumes. Use only when a rule cannot
+    #: be evaluated without another check having run first; a profile that omits
+    #: such a dependency asks for the impossible and is rejected. Empty here: no
+    #: implemented rule reads another rule's output, and a generic dependency
+    #: engine is not worth building before one exists.
+    check_dependencies: tuple[str, ...] = ()
     default_severity: Severity = Severity.ERROR
 
     def __post_init__(self) -> None:
@@ -151,6 +176,36 @@ class RuleDescriptor:
         object.__setattr__(self, "default_params", MappingProxyType(dict(self.default_params)))
 
         self._check_default_params()
+        self._check_dependencies()
+
+    def _check_dependencies(self) -> None:
+        """Reject prerequisites this build could never satisfy."""
+        for token in self.runtime_prerequisites:
+            if not isinstance(token, str) or not token:
+                raise RuleError(
+                    f"rule {self.rule_id!r} runtime_prerequisites must be non-empty tokens"
+                )
+            if token.startswith(FFMPEG_FILTER_PREFIX):
+                if len(token) == len(FFMPEG_FILTER_PREFIX):
+                    raise RuleError(
+                        f"rule {self.rule_id!r} names an empty ffmpeg filter: {token!r}"
+                    )
+                continue
+            if token not in RUNTIME_CAPABILITIES:
+                raise RuleError(
+                    f"rule {self.rule_id!r} needs unknown runtime capability {token!r}; "
+                    "expected one of "
+                    + ", ".join(sorted(RUNTIME_CAPABILITIES))
+                    + f" or {FFMPEG_FILTER_PREFIX}<name>"
+                )
+        for dependency in self.check_dependencies:
+            if "." not in dependency:
+                raise RuleError(
+                    f"rule {self.rule_id!r} check_dependencies must name rule_ids, "
+                    f"got {dependency!r}"
+                )
+            if dependency == self.rule_id:
+                raise RuleError(f"rule {self.rule_id!r} cannot depend on itself")
 
     def _check_default_params(self) -> None:
         """A default the schema rejects would be a default nobody can override."""
@@ -186,7 +241,8 @@ class RuleDescriptor:
             "default_params": dict(self.default_params),
             "criteria_schema": dict(self.criteria_schema),
             "produces_metrics": list(self.produces_metrics),
-            "prerequisites": list(self.prerequisites),
+            "runtime_prerequisites": list(self.runtime_prerequisites),
+            "check_dependencies": list(self.check_dependencies),
             "default_severity": self.default_severity.value,
         }
 
@@ -230,7 +286,7 @@ _IMPLEMENTED: tuple[RuleDescriptor, ...] = (
             required=["min_long_edge", "min_short_edge"],
         ),
         produces_metrics=("width", "height"),
-        prerequisites=("file.video_stream_required",),
+        runtime_prerequisites=("probe_result", "video_stream"),
     ),
     RuleDescriptor(
         rule_id="video.frame_rate",
@@ -241,7 +297,7 @@ _IMPLEMENTED: tuple[RuleDescriptor, ...] = (
             _field("max_fps", "number", exclusiveMinimum=0),
         ),
         produces_metrics=("frame_rate",),
-        prerequisites=("file.video_stream_required",),
+        runtime_prerequisites=("probe_result", "video_stream"),
     ),
     RuleDescriptor(
         rule_id="video.duration",
@@ -293,7 +349,7 @@ _IMPLEMENTED: tuple[RuleDescriptor, ...] = (
             _field("max_event_count", "integer", minimum=0),
         ),
         produces_metrics=("black_interval_duration_seconds", "event_count"),
-        prerequisites=("file.video_stream_required",),
+        runtime_prerequisites=("probe_result", "video_stream", "ffmpeg_filter:blackdetect"),
     ),
     RuleDescriptor(
         rule_id="video.freeze",
@@ -314,7 +370,7 @@ _IMPLEMENTED: tuple[RuleDescriptor, ...] = (
             _field("max_event_count", "integer", minimum=0),
         ),
         produces_metrics=("freeze_interval_duration_seconds", "event_count"),
-        prerequisites=("file.video_stream_required",),
+        runtime_prerequisites=("probe_result", "video_stream", "ffmpeg_filter:freezedetect"),
     ),
     RuleDescriptor(
         rule_id="video.blur",
@@ -327,7 +383,7 @@ _IMPLEMENTED: tuple[RuleDescriptor, ...] = (
             _field("min_score_min", "number", minimum=0),
         ),
         produces_metrics=("blur_score_mean", "blur_score_min", "frame_count"),
-        prerequisites=("file.video_stream_required",),
+        runtime_prerequisites=("probe_result", "video_stream", "frame_sampling"),
         default_severity=Severity.WARNING,
     ),
 )
@@ -414,6 +470,14 @@ class RuleRegistry:
             index[descriptor.rule_id] = descriptor
         if not index:
             raise RuleError("a registry must contain at least one rule")
+        for descriptor in index.values():
+            for dependency in descriptor.check_dependencies:
+                if dependency not in index:
+                    raise RuleError(
+                        f"rule {descriptor.rule_id!r} depends on {dependency!r}, which this "
+                        "registry does not implement; a dependency on a name nobody can run "
+                        "would make every profile using it unbuildable"
+                    )
         self._by_id = MappingProxyType(index)
         # The digest is part of the effective config identity: changing a default
         # parameter or a schema fragment must move the hash of every report that
@@ -458,9 +522,11 @@ DEFAULT_REGISTRY = RuleRegistry(_IMPLEMENTED)
 
 __all__ = [
     "DEFAULT_REGISTRY",
+    "FFMPEG_FILTER_PREFIX",
     "OVERRIDABLE_SEVERITIES",
     "PLANNED_RULES",
     "PlannedRule",
+    "RUNTIME_CAPABILITIES",
     "RuleDescriptor",
     "RuleError",
     "RuleRegistry",

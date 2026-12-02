@@ -8,6 +8,7 @@ Media Quality Lab 的详细说明按主题拆分在本目录，`README.md` 只�
 | [usage.md](usage.md) | 环境安装、工具链配置、CLI 用法、质检规则与阈值、三份报告字段、排错 | 要把工具跑起来的人 |
 | [quality-experiment.md](quality-experiment.md) | HEVC 码率梯度实验设计、指标口径、四档实测结果与结论、实验局限 | 关心"码率—质量"数据的人 |
 | [reproduction.md](reproduction.md) | 从零复现实验的完整步骤、校验点、产物清单与常见失败处置 | 要重跑实验或换素材的人 |
+| [rules-registry.md](rules-registry.md) | 规则注册表语义：默认参数归属、Registry digest、Runtime Prerequisites 与 Check Dependencies 的区别 | 要加规则或改默认值的人 |
 
 ## 推荐阅读顺序
 

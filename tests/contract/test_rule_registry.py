@@ -7,8 +7,10 @@ import pytest
 from media_quality_lab.models.enums import CHECK_CATEGORIES, Severity
 from media_quality_lab.rules import (
     DEFAULT_REGISTRY,
+    FFMPEG_FILTER_PREFIX,
     OVERRIDABLE_SEVERITIES,
     PLANNED_RULES,
+    RUNTIME_CAPABILITIES,
     RuleDescriptor,
     RuleError,
     RuleRegistry,
@@ -114,3 +116,65 @@ def test_override_may_raise_but_not_downgrade_to_info() -> None:
     assert Severity.WARNING in OVERRIDABLE_SEVERITIES
     assert Severity.ERROR in OVERRIDABLE_SEVERITIES
     assert Severity.INFO not in OVERRIDABLE_SEVERITIES
+
+
+def test_runtime_prerequisites_are_capabilities_not_profile_rules() -> None:
+    """A runtime capability must never be expressed as another rule's rule_id."""
+    for descriptor in DEFAULT_REGISTRY:
+        for token in descriptor.runtime_prerequisites:
+            assert not token.startswith("file."), (
+                f"{descriptor.rule_id} would make a profile carry a rule just to satisfy a "
+                "runtime capability"
+            )
+            assert token in RUNTIME_CAPABILITIES or token.startswith(FFMPEG_FILTER_PREFIX)
+
+
+def test_unknown_runtime_capability_is_rejected() -> None:
+    with pytest.raises(RuleError, match="unknown runtime capability"):
+        RuleDescriptor(
+            rule_id="video.duration",
+            category="video",
+            summary="typo in a capability token",
+            runtime_prerequisites=("video_streams",),
+        )
+
+
+def test_empty_ffmpeg_filter_capability_is_rejected() -> None:
+    with pytest.raises(RuleError, match="empty ffmpeg filter"):
+        RuleDescriptor(
+            rule_id="video.duration",
+            category="video",
+            summary="filter name missing",
+            runtime_prerequisites=(FFMPEG_FILTER_PREFIX,),
+        )
+
+
+def test_check_dependency_must_look_like_a_rule_id() -> None:
+    with pytest.raises(RuleError, match="check_dependencies must name rule_ids"):
+        RuleDescriptor(
+            rule_id="video.duration",
+            category="video",
+            summary="dependency without a namespace",
+            check_dependencies=("duration",),
+        )
+
+
+def test_a_rule_cannot_depend_on_itself() -> None:
+    with pytest.raises(RuleError, match="cannot depend on itself"):
+        RuleDescriptor(
+            rule_id="video.duration",
+            category="video",
+            summary="self dependency",
+            check_dependencies=("video.duration",),
+        )
+
+
+def test_a_dependency_on_an_unimplemented_rule_is_rejected() -> None:
+    descriptor = RuleDescriptor(
+        rule_id="video.duration",
+        category="video",
+        summary="depends on a rule this registry does not ship",
+        check_dependencies=("video.ghost",),
+    )
+    with pytest.raises(RuleError, match="does not implement"):
+        RuleRegistry((descriptor,))
