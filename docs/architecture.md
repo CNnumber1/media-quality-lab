@@ -127,9 +127,20 @@ RunReport ──► data/output/<run_id>/run_report.json
 
 ## 7. 测试策略
 
-- `tests/` 共 7 个测试模块 + `contract/` fixtures，208 个用例：`probe` 字段归一化与异常分支、`scanner` 扩展名与目录校验、`video_analyzer` 事件解析、`reporter` 编码与表头，以及 `inspect` / `profile validate` 的命令契约与 Profile 迁移 parity。
-- 外部进程一律 monkeypatch，测试**不需要真实 FFmpeg**，因此可在任意 CI 机器上跑完整套件。`inspect` 的端到端用例用固定探测/分析结果替代 FFmpeg，验证的是命令契约——退出码 `0/1/2/3`、Profile 是唯一规则来源、事件规则只测量、报告 JSON 可往返。
+- `tests/` 分三类：`tests/` 顶层的单元与命令契约用例、`tests/integration/` 的真实工具链用例、`tests/contract/` 的共享 fixtures。共 232 个用例：`probe` 字段归一化与异常分支、`scanner` 扩展名与目录校验、`video_analyzer` 事件解析、`reporter` 编码与表头，`inspect` / `profile validate` 的命令契约、Profile 迁移 parity，以及发布卫生检查。
+- 单元与命令契约层的外部进程一律 monkeypatch，测试**不需要真实 FFmpeg**，因此可在任意 CI 机器上跑完整套件。`inspect` 的这类端到端用例用固定探测/分析结果替代 FFmpeg，验证的是命令契约——退出码 `0/1/2/3`、Profile 是唯一规则来源、事件规则只测量、报告 JSON 可往返。
+- `tests/integration/` 是补充而非替代：它们以 `python -m media_quality_lab` 启动**真实独立进程**，用真实 FFmpeg 编码出的小样本跑完整链路，缺工具链时整体 skip。
+  - `test_cli_process_exit_codes.py`：进程退出码矩阵。进程内调用 `main(argv)` 只能证明函数返回值，进程退出码由解释器决定，二者不是一回事，所以这里断言的是 `returncode`；其中"报告写入失败"用只读目标目录触发，"输入目录不存在"覆盖 `scan_videos` 的 `FileNotFoundError` 到 `2` 的映射。
+  - `test_cli_inspect_profiles.py`：证明 Profile 决定执行行为，而不只是被读取。规则缺席则连 skipped 检查都不该出现；只改 `severity_override` 时测量值必须逐字节相同而判定改变；Profile 省略的参数必须取 Registry 里评审过的默认值，并写进 `effective_config_snapshot`。
 - `pyproject.toml` 中 `pythonpath = ["src"]`，无需安装即可 `pytest`；`--basetemp=.pytest_tmp` 把临时目录留在仓库内（已被 `.gitignore` 忽略），规避 Windows 上系统临时目录符号链接清理失败的问题。
+
+### 7.1 发布卫生
+
+Markdown 用编辑器参与写作时，可能被回写头部 YAML 元数据（`AIGC` / `ContentProducer` / `PropagateID` 等）和尾部"内容由 AI 生成"声明。这类内容属于编辑器，不属于仓库，混进提交后会被下游反复复制。
+
+- `scripts/check_publication_metadata.py` 是唯一实现，CI 的 `publication-hygiene` job 与本地 `.pre-commit-config.yaml` 调用同一个脚本，不存在两套规则。
+- 判定的是**形状**而非话题：头部出现 `aigc` 字段，或两个以上编辑器专属字段成块出现，才算；正文里讨论 AIGC 不算。BOM、CRLF、大小写、全角冒号、Markdown 强调符号都不影响判定。
+- `tests/test_check_publication_metadata.py` 同时覆盖"漏放"和"误报"两个方向，并额外断言仓库当前文档通过该检查。
 
 ## 8. 扩展指引
 

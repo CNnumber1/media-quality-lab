@@ -18,11 +18,13 @@ python -m venv .venv
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m ruff check src tests scripts examples conftest.py
+.\.venv\Scripts\python.exe scripts\check_publication_metadata.py
 ```
 
-- 测试基线：**57 passed**。新增行为须同时新增用例，不允许以减少用例换取通过。
-- 测试**不得依赖真实 FFmpeg**：外部进程调用请沿用现有做法 monkeypatch。
+- 测试基线：**232 passed**（其中 13 个为 `integration` 标记的真实工具链用例，缺 FFmpeg 时 skip）。新增行为须同时新增用例，不允许以减少用例换取通过。
+- 常规测试**不得依赖真实 FFmpeg**：外部进程调用请沿用现有做法 monkeypatch。需要真实工具链的证据放进 `tests/integration/`，标 `pytest.mark.integration`，并在缺工具链时 `skip`。
 - 涉及 `tmp_path` 的用例无需额外处理：仓库根的 `conftest.py` 负责在会话开始时清掉上一轮遗留的临时目录（Windows 上 pytest 留下的目录符号链接无法直接 `unlink`）。
+- **不要**把编辑器写入 Markdown 的发布元数据带进提交（头部 `AIGC` / `ContentProducer` / `PropagateID` 等 YAML 块，尾部"内容由 AI 生成"声明）。CI 的 `publication-hygiene` job 与本地 hook 跑的是同一个脚本；本地想提前拦截，执行一次 `pre-commit install`。
 
 ## 3. 代码约定
 

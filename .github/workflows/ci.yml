@@ -57,3 +57,19 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install "ruff>=0.6.2"
       - run: ruff check src tests scripts examples
+
+  # Markdown written with an editor's help can come back carrying a YAML stamp at
+  # the head and a "generated content" notice at the tail. Both are the editor's
+  # metadata, not the document's, and neither belongs in a commit. This is a cheap
+  # job on purpose: it needs nothing but Python, and it runs the same script the
+  # local pre-commit hook runs, so there is one rule set, not two.
+  publication-hygiene:
+    name: publication-hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reject editor-injected publication metadata
+        run: python scripts/check_publication_metadata.py

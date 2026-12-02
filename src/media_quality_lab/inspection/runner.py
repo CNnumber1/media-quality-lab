@@ -211,7 +211,15 @@ def inspect_directory(
         )
 
     input_path = Path(input_dir)
-    videos = scan_videos(input_path)
+    try:
+        videos = scan_videos(input_path)
+    except (FileNotFoundError, NotADirectoryError) as error:
+        # A path that is missing or is not a directory is a usage problem, the
+        # same family as an empty batch: nothing was inspected because the
+        # command asked for the wrong thing. Letting the raw OSError escape
+        # would be reported as "inspection did not complete" (3), which reads
+        # like an infrastructure failure and hides the caller's mistake.
+        raise InspectionError(str(error), exit_code=EXIT_CONFIG_ERROR) from error
     if not videos:
         raise InspectionError(
             f"{input_path} 中没有可检测的视频文件",

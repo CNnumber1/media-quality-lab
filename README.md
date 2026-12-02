@@ -4,7 +4,7 @@
 
 对一批待上传视频做自动体检：解析媒体元数据、按**显式指定的 Profile** 判定每条规则、检出黑屏与冻结片段，产出可回溯的 JSON 运行报告；并以同一份无损母版为基准，量化 1000 → 180 kbps 四档码率下的 PSNR / SSIM / VMAF 变化。
 
-Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另需 matplotlib）· `pytest` 208 passed
+Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另需 matplotlib）· `pytest` 232 passed
 
 ## 核心能力
 
@@ -101,9 +101,9 @@ MediaQualityLab/
 │   ├── analysis/               # video_analyzer（黑屏、冻结、模糊、信号统计）
 │   └── reporting/              # reporter（CSV 导出）
 ├── profiles/                   # quality profile（default.yaml 是唯一默认规则来源）
-├── scripts/                    # 码率梯度实验三步 + 迁移报告生成
+├── scripts/                    # 码率梯度实验三步 + 迁移报告生成 + 发布卫生检查
 ├── examples/                   # 可直接运行的最小示例
-├── tests/                      # 7 个测试模块 + contract fixtures（208 用例）
+├── tests/                      # 单元与契约用例 + integration 真实工具链用例（232 用例）
 ├── docs/                       # 架构、使用、实验结果、迁移与复现步骤
 ├── .github/                    # CI、issue 模板、PR 模板、dependabot
 ├── config/                     # 只放 toolchain 模板/本机配置（规则已迁至 profiles/）
@@ -130,7 +130,7 @@ MediaQualityLab/
 ## 开发与测试
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest            # 208 passed（无 FFmpeg 时依赖真实媒体的用例 skip）
+.\.venv\Scripts\python.exe -m pytest            # 232 passed（integration 用例缺 FFmpeg 时 skip）
 .\.venv\Scripts\python.exe -m ruff check src tests scripts examples conftest.py main.py
 ```
 

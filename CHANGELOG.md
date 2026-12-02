@@ -28,17 +28,26 @@
 - **归档而非丢弃**：`tests/baseline/README.md` 与 `known_gaps.md` 迁到 `docs/characterization/`（它们解释了当前 Report 模型为何这样设计），并加退休说明；旧 JSON 内容迁到 `docs/migration/legacy_quality_rules.json`。
 - **退出码语义修正**：`inspection/runner.py` 原先只把 `failed` 当未完成，导致"一条 `not_applicable` + 其余全部 completed"被误判为 `1`。改为：`not_applicable` 是完成答案（只让 asset 变 `partial`），`blocked` / `failed` / `unsupported` 任一非零才返回 `EXIT_INCOMPLETE`。
 - **文档同步**：`docs/architecture.md` 按新分层重写、`docs/usage.md` 第 3/5/6/8/9 节改为 `inspect` 契约与 Profile 规则表、`examples/README.md` 只保留两个测量示例、`README.md` 与 `CONTRIBUTING.md` 的导航与规则数口径更新。
+- **退出码验收补测**：S1-3.3 之前所有 `inspect` 端到端用例都走进程内 `main(argv)` + `capsys`，证明的是函数返回值，而进程退出码由解释器决定，二者并不等价。新增 `tests/integration/test_cli_process_exit_codes.py`，以 `python -m media_quality_lab` 启动真实独立进程、断言 `returncode`，覆盖干净 `0`、阈值不满足 `1`、缺 `--profile` / Profile 不存在 / 输入目录不存在 / 空批次 `2`、报告不可写 `3` 五类真机路径。顺带修正 `commands/inspect.py`：报告写入失败原先会抛未捕获的 `OSError`，被解释器记成退出码 `1`，与"质量不合格"混淆；现映射为 `EXIT_INCOMPLETE`（`3`）并保持 `stdout` 无摘要。
+- **输入路径错误归因修正**：`scan_videos` 对不存在的目录抛 `FileNotFoundError`，原先没有映射，落到 `inspect` 的兜底分支被记成退出码 `3`——那是"工具链或媒体让我们没跑完"的语义，会把调用方引向错误原因；`docs/usage.md` 与 `docs/architecture.md` 早已写明这种情况应为 `2`。现在在 `inspection/runner.py` 把 `FileNotFoundError` / `NotADirectoryError` 映射为 `EXIT_CONFIG_ERROR`，并新增进程级用例 `test_a_missing_input_directory_exits_two`。
+- **Profile 行为验收补测**：新增 `tests/integration/test_cli_inspect_profiles.py`，证明 Profile 不是"被读进来"而是"决定执行"。同一素材分别跑只含 `video.duration` 与另加 `video.resolution` 的 Profile：未列出的规则不产生 `CheckResult`，更不会变成 `skipped`；只改 `severity_override`（`warning` → `error`）时测量值与 Finding 代码逐项相同，只有判定、Finding severity 与退出码改变；Profile 省略的参数取 Registry 默认值并进入 `effective_config_snapshot`（隐式默认与显式写默认值 `effective_config_sha256` 相同、`profile_sha256` 不同）；`profiles/default.yaml` 的 11 条规则与执行顺序即为唯一来源；缺 `--profile` 时不会回落到归档的旧 JSON。
+- **发布卫生**：编辑器参与写 Markdown 时会把头部 YAML 元数据（`AIGC` / `ContentProducer` / `PropagateID` 等）与尾部"内容由 AI 生成"声明写回文件。新增 `scripts/check_publication_metadata.py` 作为唯一判定实现，CI 增加 `publication-hygiene` job、仓库增加 `.pre-commit-config.yaml` 本地 hook，两处调用同一脚本。判定的是字段形状而非话题（正文讨论 AIGC 不误报），BOM / CRLF / 大小写 / 全角冒号 / 强调符号均不影响结果；`tests/test_check_publication_metadata.py` 覆盖漏放与误报两个方向，并断言仓库当前文档通过。
 
 ### 2. 验证数据
 
 ```
 ruff check .                                                  →  All checks passed!
-pytest -q                                                     →  208 passed in 7.45s
-main.py inspect --profile profiles\default.yaml（真机 smoke）  →  assets 2, planned 22, completed 22, unsupported 0
+pytest -q                                                     →  232 passed in 32.14s
+pytest -q -m integration                                      →  13 passed
+scripts/check_publication_metadata.py                         →  11 Markdown file(s) clean, exit 0
+inspect（真机 smoke：彩色 + 纯黑两份 3s 素材）                 →  assets 2, planned 22, completed 21,
+                                                                 not_applicable 1, verdict fail, EXIT 1
 ```
 
 - 新增回归用例 `test_one_blocked_check_among_completed_ones_still_reports_an_incomplete_run`：一个 completed + 一个 blocked → asset `partial`、`coverage.blocked == 1`、退出码 `3`。
 - 旧 JSON 与新 Profile 的逐字段 parity 由 `tests/test_default_profile_migration.py` 守住，迁移报告见 `docs/migration/quality_rules_json_to_profile.md`。
+- 测试总数由 208 增至 232：`+8` 进程退出码、`+5` Profile 行为、`+11` 发布卫生检查。
+- 阶段验收记录：`docs/acceptance/s1-3.md`（退出码矩阵、Profile 行为证据、发布卫生、交给 S1-4 的接口）。
 
 ---
 

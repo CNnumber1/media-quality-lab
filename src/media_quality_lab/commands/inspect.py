@@ -65,7 +65,16 @@ def run_inspect(
         print(f"inspect: FAILED: {type(error).__name__}: {error}", file=err)
         return EXIT_INCOMPLETE
 
-    report_path = _write_report(outcome, reports_root)
+    try:
+        report_path = _write_report(outcome, reports_root)
+    except OSError as error:
+        # The inspection finished but its result could not be handed over. A
+        # caller reading only the exit code must not be told the run completed,
+        # and an uncaught traceback would report 1 - "inspected and failed" -
+        # which is the wrong story entirely.
+        print(f"inspect: FAILED: cannot write run report: {error}", file=err)
+        return EXIT_INCOMPLETE
+
     _print_summary(outcome, report_path, out)
     return outcome.exit_code
 

@@ -242,18 +242,34 @@ profile validate: FAILED: config/profiles/bad.yaml
 | 模糊 `blurdetect` | 1 fps 抽样 | 无参考模糊指标，**不设通用合格阈值**，需结合分辨率与内容校准 |
 | 信号统计 `signalstats` | 1 fps 抽样 | 记录 YAVG/YMIN/YMAX/UAVG/VAVG 的统计值 |
 
-## 8. 单元测试
+## 8. 测试
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest          # 208 passed
+.\.venv\Scripts\python.exe -m pytest          # 232 passed
 .\.venv\Scripts\python.exe -m pytest -q tests\test_cli_inspect.py
+.\.venv\Scripts\python.exe -m pytest -q -m integration    # 只跑真实工具链用例
 ```
 
-测试不需要 FFmpeg：所有外部进程调用都被 monkeypatch。三个命令相关模块各管一件事：
+常规用例不需要 FFmpeg：所有外部进程调用都被 monkeypatch，任何机器都能跑完整套件。命令相关模块各管一件事：
 
 - `tests/test_cli_inspect.py`：`inspect` 的命令契约——Profile 必填、退出码 `0/1/2/3`、事件规则只测量、报告 JSON 可往返；
 - `tests/test_cli_profile_validate.py`：`profile validate` 的三阶段校验与错误定位；
-- `tests/test_default_profile_migration.py`：`profiles/default.yaml` 与旧 `config/quality_rules.json` 的逐字段 parity（旧文件已归档到 `docs/migration/legacy_quality_rules.json`）。
+- `tests/test_default_profile_migration.py`：`profiles/default.yaml` 与旧 `config/quality_rules.json` 的逐字段 parity（旧文件已归档到 `docs/migration/legacy_quality_rules.json`）；
+- `tests/test_check_publication_metadata.py`：发布卫生检查——编辑器注入的头部元数据与尾部声明必须被拦下，正文讨论 AIGC 不能被误报。
+
+`tests/integration/` 是另一层：用 `python -m media_quality_lab` 起**真实独立进程**，配真实 FFmpeg 编码的小样本，没有可用工具链时整体 skip（`config/toolchain.local.json` 指向的 ffmpeg / ffprobe 必须可执行）。
+
+- `tests/integration/test_cli_process_exit_codes.py`：四种进程退出码的真机用例——干净视频 `0`、阈值不满足 `1`、缺 `--profile` / Profile 不存在 / 输入目录不存在 / 空批次 `2`、报告不可写 `3`。
+- `tests/integration/test_cli_inspect_profiles.py`：Profile 决定执行行为而非仅被读取——规则缺席则不产生检查、`severity_override` 只改判定不改测量、省略的参数取 Registry 默认值、默认 Profile 是唯一规则来源、缺 Profile 不会回落到归档的旧配置。
+
+发布卫生检查也可单独跑，CI 与本地 hook 用的是同一个脚本：
+
+```powershell
+.\.venv\Scripts\python.exe scripts\check_publication_metadata.py           # 检查仓库文档
+.\.venv\Scripts\python.exe scripts\check_publication_metadata.py docs\usage.md   # 检查指定文件
+```
+
+本地想让它提交前自动拦截，执行一次 `pre-commit install` 即可；规则不另存一份，仍由上面的脚本判定。
 
 ## 9. 排错
 

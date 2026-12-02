@@ -1,0 +1,15 @@
+# Local convenience for the checks CI already runs.
+#
+# Install once with `pre-commit install`; skip a single run with `git commit --no-verify`.
+# The hooks call the same scripts as `.github/workflows/ci.yml` on purpose: one rule
+# set, two places to trigger it. Nothing here is the only line of defence - CI is.
+repos:
+  - repo: local
+    hooks:
+      - id: publication-metadata
+        name: reject editor-injected publication metadata
+        description: Fails when a Markdown file carries an editor's AIGC stamp or notice.
+        entry: python scripts/check_publication_metadata.py
+        language: system
+        files: \.md$
+        pass_filenames: true
