@@ -285,9 +285,10 @@ def test_a_parameter_the_profile_omits_still_reaches_the_analyzer(
 
     # The default is resolved into the effective configuration ...
     snapshot = implicit_report["context"]["effective_config_snapshot"]
+    assert set(snapshot) == {"profile_schema_version", "checks", "registry_digest"}
     resolved = {check["rule_id"]: check for check in snapshot["checks"]}
     blur = resolved["video.blur"]
-    assert blur["declared_params"] == {}
+    assert set(blur) == {"rule_id", "params", "criteria", "severity"}
     assert blur["params"]["sample_interval_seconds"] == 1.0
 
     # ... so leaving a parameter out and restating its reviewed value produce the

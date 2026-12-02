@@ -13,6 +13,7 @@ These tests are about the contract of the command, not about media decoding:
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -400,6 +401,20 @@ def test_written_report_satisfies_the_published_schema(isolated_run, tmp_path, s
     _report_validator().validate(payload)
     assert payload["context"]["effective_config_sha256"]
     assert payload["context"]["profile_ref"]["profile_id"] == "inspect_test"
+
+    # S1-4.2B: the snapshot in the report is the hash preimage, so a reader with
+    # nothing but the report can recompute the digest. This profile carries only
+    # integer and string criteria, so a plain compact json.dumps is already the
+    # canonical form here; the exact JCS vector lives in
+    # tests/contract/test_effective_config_snapshot.py.
+    snapshot = payload["context"]["effective_config_snapshot"]
+    assert set(snapshot) == {"profile_schema_version", "checks", "registry_digest"}
+    for check in snapshot["checks"]:
+        assert set(check) == {"rule_id", "params", "criteria", "severity"}
+    canonical = json.dumps(snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    assert hashlib.sha256(canonical.encode("utf-8")).hexdigest() == payload["context"][
+        "effective_config_sha256"
+    ]
 
 
 def test_inspect_does_not_depend_on_a_legacy_rule_document(isolated_run):

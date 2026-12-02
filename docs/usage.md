@@ -232,6 +232,18 @@ profile validate: FAILED: config/profiles/bad.yaml
 
 **`measurements` 与 `findings` 是两个不同的东西**：前者回答"量到了什么"，后者回答"是否达标"。一条 check 可以有 measurements 而 findings 为空（事件规则只测量），也可以有 findings 而 measurements 被裁剪（错误场景）。
 
+### 复核 `effective_config_sha256`
+
+`context.effective_config_snapshot` **就是** `context.effective_config_sha256` 的原像，不是 Profile 原文，也不含作者说明。它只有三个键：
+
+| 键 | 内容 |
+| --- | --- |
+| `profile_schema_version` | Profile 文档 schema 版本 |
+| `checks[]` | 真正执行的规则，按 `rule_id` 升序，每条只含 `rule_id`、`params`、`criteria`、`severity` |
+| `registry_digest` | 本轮使用的规则注册表摘要 |
+
+复核只需报告本身，不必依赖本工具：把该对象按 RFC 8785（JCS）序列化后取 SHA-256，应等于 `context.effective_config_sha256`。`params` 里写的是**合并 Registry 默认值之后**的实参，所以省略参数与显式写同样的默认值得到同一个摘要；改作者说明、`profile_id`、文档 hash 都不会改变它，改参数、阈值、`severity` 或 `registry_digest` 则一定改变。
+
 
 ## 7. 异常检测的口径
 
@@ -245,7 +257,7 @@ profile validate: FAILED: config/profiles/bad.yaml
 ## 8. 测试
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest          # 232 passed
+.\.venv\Scripts\python.exe -m pytest          # 313 passed
 .\.venv\Scripts\python.exe -m pytest -q tests\test_cli_inspect.py
 .\.venv\Scripts\python.exe -m pytest -q -m integration    # 只跑真实工具链用例
 ```

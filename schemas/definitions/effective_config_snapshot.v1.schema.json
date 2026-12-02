@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "definitions/effective_config_snapshot.v1.schema.json",
+  "title": "EffectiveConfigSnapshot",
+  "description": "The exact preimage of context.effective_config_sha256. Canonicalise this object with RFC 8785 JCS, hash it with SHA-256 and the digest recorded in the report must come out. Only fields that the evaluator actually consumed are allowed: prose, document identity and per-check bookkeeping belong elsewhere in the report.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_schema_version",
+    "checks",
+    "registry_digest"
+  ],
+  "properties": {
+    "profile_schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "effective_config_check.v1.schema.json"
+      }
+    },
+    "registry_digest": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

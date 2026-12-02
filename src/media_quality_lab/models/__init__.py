@@ -15,6 +15,10 @@ from __future__ import annotations
 from media_quality_lab.models.asset_result import AssetResult
 from media_quality_lab.models.check_result import CheckError, CheckResult
 from media_quality_lab.models.coverage import Coverage
+from media_quality_lab.models.effective_config_snapshot import (
+    EffectiveConfigCheck,
+    EffectiveConfigSnapshot,
+)
 from media_quality_lab.models.enums import (
     CHECK_CATEGORIES,
     MEASUREMENT_SCOPES,
@@ -52,6 +56,8 @@ __all__ = [
     "CheckError",
     "CheckResult",
     "Coverage",
+    "EffectiveConfigCheck",
+    "EffectiveConfigSnapshot",
     "EvaluationStatus",
     "ExecutionStatus",
     "Finding",

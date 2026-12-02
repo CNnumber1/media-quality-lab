@@ -9,6 +9,11 @@ Two hashes are recorded on purpose:
 Recording only one of them makes "the report changed" ambiguous: either the
 profile changed or the invocation did, and the two need different answers. This
 is contract clause B3 / defect G6.
+
+S1-4.2B: ``effective_config_snapshot`` is the exact preimage of
+``effective_config_sha256`` - a closed structure (schema version, resolved checks,
+registry digest) rather than the whole profile document. It is required, never
+null, so "recompute the digest from the report" is always a well-posed question.
 """
 
 from __future__ import annotations
@@ -17,6 +22,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
+from media_quality_lab.models.effective_config_snapshot import EffectiveConfigSnapshot
 from media_quality_lab.models.enums import ModelError
 from media_quality_lab.models.profile_ref import ProfileRef, ensure_sha256
 
@@ -86,8 +92,8 @@ class RunContext:
     toolchain: Toolchain
     profile_ref: ProfileRef
     effective_config_sha256: str
+    effective_config_snapshot: EffectiveConfigSnapshot
     finished_at: str | None = None
-    effective_config_snapshot: dict[str, Any] | None = None
     runtime: dict[str, Any] | None = None
 
     def __post_init__(self) -> None:
@@ -99,6 +105,13 @@ class RunContext:
             if finished < started:
                 raise ModelError("finished_at must not be earlier than started_at")
         ensure_sha256(self.effective_config_sha256, "effective_config_sha256")
+        if self.effective_config_snapshot is None:
+            raise ModelError("effective_config_snapshot must not be null")
+        if not isinstance(self.effective_config_snapshot, EffectiveConfigSnapshot):
+            raise ModelError(
+                "effective_config_snapshot must be an EffectiveConfigSnapshot, "
+                f"got {type(self.effective_config_snapshot).__name__}"
+            )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -109,12 +122,14 @@ class RunContext:
             "toolchain": self.toolchain.to_dict(),
             "profile_ref": self.profile_ref.to_dict(),
             "effective_config_sha256": self.effective_config_sha256,
-            "effective_config_snapshot": self.effective_config_snapshot,
+            "effective_config_snapshot": self.effective_config_snapshot.to_dict(),
             "runtime": self.runtime,
         }
 
     @classmethod
     def from_dict(cls, payload: dict[str, Any]) -> RunContext:
+        if "effective_config_snapshot" not in payload:
+            raise ModelError("context.effective_config_snapshot is required")
         return cls(
             run_id=payload["run_id"],
             started_at=payload["started_at"],
@@ -123,7 +138,9 @@ class RunContext:
             toolchain=Toolchain.from_dict(payload["toolchain"]),
             profile_ref=ProfileRef.from_dict(payload["profile_ref"]),
             effective_config_sha256=payload["effective_config_sha256"],
-            effective_config_snapshot=payload.get("effective_config_snapshot"),
+            effective_config_snapshot=EffectiveConfigSnapshot.from_dict(
+                payload["effective_config_snapshot"]
+            ),
             runtime=payload.get("runtime"),
         )
 

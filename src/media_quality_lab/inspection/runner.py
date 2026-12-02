@@ -254,7 +254,7 @@ def inspect_directory(
         ),
         profile_ref=_profile_ref(profile),
         effective_config_sha256=profile.effective_config_sha256,
-        effective_config_snapshot=profile.to_dict(),
+        effective_config_snapshot=profile.snapshot,
         runtime={
             "registry_digest": profile.registry_digest,
             "analysis_available": runtime_capabilities.analysis_available,

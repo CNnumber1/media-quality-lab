@@ -43,6 +43,7 @@ from typing import Any
 import yaml
 from jsonschema import Draft202012Validator
 
+from ..models.effective_config_snapshot import EffectiveConfigSnapshot
 from ..models.enums import Severity, coerce_severity
 from ..paths import SCHEMAS_DIR
 from ..rules.registry import (
@@ -183,6 +184,10 @@ class ResolvedProfile:
     profile_id: str
     profile_version: str
     checks: tuple[ResolvedCheck, ...]
+    #: The exact preimage of ``effective_config_sha256``, as it is written to the
+    #: report. S1-4.2B: the report no longer stores this whole profile - only the
+    #: snapshot - so a reviewer can recompute the digest without this package.
+    snapshot: EffectiveConfigSnapshot
     name: str = ""
     description: str = ""
     notes: Mapping[str, str] = field(default_factory=dict)
@@ -582,11 +587,12 @@ def resolve_profile(
     # Hashes come from the document, never from file bytes: comments, key order and
     # the YAML/JSON choice must not change an identity.
     document_hash = profile_sha256(document)
-    config_hash = effective_config_sha256(
+    snapshot = EffectiveConfigSnapshot.build(
         profile_schema_version=str(document["profile_schema_version"]),
         checks=[check.to_dict() for check in checks],
         registry_digest=registry.digest,
     )
+    config_hash = effective_config_sha256(snapshot.to_dict())
 
     return ResolvedProfile(
         profile_schema_version=str(document["profile_schema_version"]),
@@ -600,6 +606,7 @@ def resolve_profile(
         profile_sha256=document_hash,
         effective_config_sha256=config_hash,
         registry_digest=registry.digest,
+        snapshot=snapshot,
     )
 
 

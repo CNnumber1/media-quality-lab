@@ -11,7 +11,8 @@
     "application",
     "toolchain",
     "profile_ref",
-    "effective_config_sha256"
+    "effective_config_sha256",
+    "effective_config_snapshot"
   ],
   "properties": {
     "run_id": {
@@ -78,10 +79,7 @@
       "pattern": "^[0-9a-f]{64}$"
     },
     "effective_config_snapshot": {
-      "type": [
-        "object",
-        "null"
-      ]
+      "$ref": "effective_config_snapshot.v1.schema.json"
     },
     "runtime": {
       "type": [

@@ -15,6 +15,7 @@ from .canonical import (
     effective_config_sha256,
     profile_sha256,
     sha256_hex,
+    verify_effective_config_sha256,
 )
 from .loader import (
     PROFILE_SCHEMA_PATH,
@@ -50,6 +51,7 @@ __all__ = [
     "effective_config_sha256",
     "profile_sha256",
     "sha256_hex",
+    "verify_effective_config_sha256",
     "OVERRIDABLE_SEVERITIES",
     "PLANNED_RULES",
     "PROFILE_SCHEMA_PATH",

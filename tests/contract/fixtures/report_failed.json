@@ -20,10 +20,31 @@
       "profile_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "name": "UGC upload gate"
     },
-    "effective_config_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "effective_config_sha256": "4c1291c5397cde5eb2c54352ccab66f3864f6cbb3296ce87524b0371f5aa6a1f",
     "effective_config_snapshot": {
-      "profile_id": "ugc_upload",
-      "overrides": []
+      "profile_schema_version": "1.0",
+      "checks": [
+        {
+          "rule_id": "file.allowed_extension",
+          "params": {},
+          "criteria": {
+            "allowed_extensions": [
+              ".mp4"
+            ]
+          },
+          "severity": "error"
+        },
+        {
+          "rule_id": "video.duration",
+          "params": {},
+          "criteria": {
+            "min_seconds": 1,
+            "max_seconds": 60
+          },
+          "severity": "error"
+        }
+      ],
+      "registry_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
     },
     "runtime": null
   },

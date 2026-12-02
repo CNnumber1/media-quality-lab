@@ -118,20 +118,6 @@ def sha256_hex(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _ordered_checks(checks: Sequence[Mapping[str, Any]]) -> list[dict]:
-    ordered = []
-    for check in sorted(checks, key=lambda item: item["rule_id"]):
-        ordered.append(
-            {
-                "rule_id": check["rule_id"],
-                "params": dict(check.get("params") or {}),
-                "criteria": dict(check.get("criteria") or {}),
-                "severity": check.get("severity"),
-            }
-        )
-    return ordered
-
-
 def profile_sha256(document: Mapping[str, Any]) -> str:
     """Hash the whole authored document, independent of ``checks`` order.
 
@@ -148,27 +134,27 @@ def profile_sha256(document: Mapping[str, Any]) -> str:
     return sha256_hex(canonical_json(canonical_document))
 
 
-def effective_config_sha256(
-    *,
-    profile_schema_version: str,
-    checks: Sequence[Mapping[str, Any]],
-    registry_digest: str = "",
-) -> str:
-    """Hash only what the evaluator consumes: resolved checks with their severity.
+def effective_config_sha256(snapshot: Mapping[str, Any]) -> str:
+    """Hash the effective configuration snapshot verbatim.
 
-    ``registry_digest`` is included because a resolved parameter is only meaningful
-    together with the registry that resolved it: if a default value changes in
-    code, every report produced afterwards must hash differently even when the
-    profile text is untouched. Code and tool versions are traced separately in
-    ``RunContext``; this hash covers configuration, not builds.
+    S1-4.2B: the projection lives in ``EffectiveConfigSnapshot`` and nowhere else.
+    This function used to re-project raw checks (ordering them, dropping
+    ``category``/``declared_params``, omitting an empty ``registry_digest``) so the
+    hash covered a document that never appeared in the report. Now the snapshot in
+    the report *is* the preimage: canonicalise it, hash it, compare.
+
+    ``registry_digest`` is part of the snapshot because a resolved parameter is only
+    meaningful together with the registry that resolved it: if a default value
+    changes in code, every report produced afterwards must hash differently even
+    when the profile text is untouched. Code and tool versions are traced separately
+    in ``RunContext``; this hash covers configuration, not builds.
     """
-    payload: dict[str, Any] = {
-        "profile_schema_version": profile_schema_version,
-        "checks": _ordered_checks(checks),
-    }
-    if registry_digest:
-        payload["registry_digest"] = registry_digest
-    return sha256_hex(canonical_json(payload))
+    return sha256_hex(canonical_json(dict(snapshot)))
+
+
+def verify_effective_config_sha256(snapshot: Mapping[str, Any], expected: str) -> bool:
+    """Recompute the digest from a report snapshot, without trusting the writer."""
+    return effective_config_sha256(snapshot) == expected
 
 
 __all__ = [

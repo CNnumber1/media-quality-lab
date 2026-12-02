@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from media_quality_lab.models import EffectiveConfigSnapshot
 from media_quality_lab.rules import (
     CanonicalJSONError,
     canonical_json,
@@ -36,6 +37,16 @@ def checks_payload(profile) -> list[dict]:
         }
         for check in profile.checks
     ]
+
+
+def snapshot_payload(profile, *, checks=None, registry_digest=None) -> dict:
+    """A mutable copy of the profile's hash preimage, with optional edits."""
+    payload = json.loads(json.dumps(profile.snapshot.to_dict()))
+    if checks is not None:
+        payload["checks"] = checks
+    if registry_digest is not None:
+        payload["registry_digest"] = registry_digest
+    return payload
 
 
 # --- RFC 8785 vectors -------------------------------------------------------
@@ -119,9 +130,31 @@ def test_check_order_changes_neither_hash() -> None:
     base = load_profile(YAML_PROFILE)
     forward = checks_payload(base)
     backward = list(reversed(forward))
+
+    # S1-4.2B: ordering is applied once, by the snapshot model, not silently by
+    # the hash function. Two orderings of the same checks therefore land on the
+    # same preimage and the same digest.
+    snap_forward = EffectiveConfigSnapshot.build(
+        profile_schema_version=base.snapshot.profile_schema_version,
+        checks=forward,
+        registry_digest=base.registry_digest,
+    )
+    snap_backward = EffectiveConfigSnapshot.build(
+        profile_schema_version=base.snapshot.profile_schema_version,
+        checks=backward,
+        registry_digest=base.registry_digest,
+    )
+    assert snap_forward.to_dict() == snap_backward.to_dict()
     assert effective_config_sha256(
-        profile_schema_version="1", checks=forward
-    ) == effective_config_sha256(profile_schema_version="1", checks=backward)
+        snap_forward.to_dict()
+    ) == effective_config_sha256(snap_backward.to_dict())
+
+    # A hand-rolled dict that skips the model keeps whatever order it was given:
+    # the hash function hashes what it is handed, nothing else.
+    assert (
+        effective_config_sha256(snapshot_payload(base, checks=backward))
+        != effective_config_sha256(snapshot_payload(base, checks=forward))
+    )
 
 
 def test_editing_prose_moves_the_document_hash_only() -> None:
@@ -131,11 +164,7 @@ def test_editing_prose_moves_the_document_hash_only() -> None:
     edited["description"] = "A rewritten description."
 
     assert profile_sha256(edited) != base.profile_sha256
-    assert effective_config_sha256(
-        profile_schema_version="1",
-        checks=checks_payload(base),
-        registry_digest=base.registry_digest,
-    ) == base.effective_config_sha256
+    assert effective_config_sha256(snapshot_payload(base)) == base.effective_config_sha256
 
 
 def test_editing_a_threshold_moves_both_hashes() -> None:
@@ -152,7 +181,7 @@ def test_editing_a_threshold_moves_both_hashes() -> None:
         if item["rule_id"] == "video.duration":
             item["criteria"] = {"min_seconds": 1, "max_seconds": 120}
     assert (
-        effective_config_sha256(profile_schema_version="1", checks=payload)
+        effective_config_sha256(snapshot_payload(base, checks=payload))
         != base.effective_config_sha256
     )
 
@@ -164,7 +193,7 @@ def test_severity_override_moves_the_effective_hash() -> None:
         if item["rule_id"] == "video.codec":
             item["severity"] = "error"  # promoted from the registry default of warning
     assert (
-        effective_config_sha256(profile_schema_version="1", checks=payload)
+        effective_config_sha256(snapshot_payload(base, checks=payload))
         != base.effective_config_sha256
     )
 
@@ -176,7 +205,17 @@ def test_params_change_moves_the_effective_hash() -> None:
         if item["rule_id"] == "video.blur":
             item["params"]["sample_interval_seconds"] = 2.0
     assert (
-        effective_config_sha256(profile_schema_version="1", checks=payload)
+        effective_config_sha256(snapshot_payload(base, checks=payload))
+        != base.effective_config_sha256
+    )
+
+
+def test_registry_digest_moves_the_effective_hash() -> None:
+    """A different rule registry means a different resolver, hence a different identity."""
+    base = load_profile(YAML_PROFILE)
+    assert base.registry_digest
+    assert (
+        effective_config_sha256(snapshot_payload(base, registry_digest="f" * 64))
         != base.effective_config_sha256
     )
 
@@ -184,11 +223,4 @@ def test_params_change_moves_the_effective_hash() -> None:
 def test_effective_hash_ignores_profile_identity() -> None:
     """``profile_ref`` records identity; the effective config only covers settings."""
     base = load_profile(YAML_PROFILE)
-    assert (
-        effective_config_sha256(
-            profile_schema_version="1",
-            checks=checks_payload(base),
-            registry_digest=base.registry_digest,
-        )
-        == base.effective_config_sha256
-    )
+    assert effective_config_sha256(snapshot_payload(base)) == base.effective_config_sha256

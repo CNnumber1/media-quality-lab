@@ -55,7 +55,7 @@ src/media_quality_lab/
 
 | 模块 | 职责 | 依赖 | 不负责 |
 | --- | --- | --- | --- |
-| `rules/loader.py` | 读取 Profile YAML，按 `rules/registry.py` 补默认参数，产出 `ResolvedProfile` 与 `effective_config_sha256` | `registry`、`canonical` | 不执行任何检查、不访问媒体文件 |
+| `rules/loader.py` | 读取 Profile YAML，按 `rules/registry.py` 补默认参数，产出 `ResolvedProfile`、`EffectiveConfigSnapshot` 与 `effective_config_sha256`（摘要由快照算出，报告里保存这份快照，复核者无需本仓库即可重算） | `registry`、`canonical` | 不执行任何检查、不访问媒体文件 |
 | `rules/registry.py` | 登记 rule_id 的默认 criteria / params、依赖的测量值、默认 severity、所需执行能力 | 仅标准库 | 不做判定 |
 | `inspection/plan.py` | 把 `ResolvedProfile` 展平成每条 check 的执行计划 | `rules`、`models` | 不读媒体 |
 | `inspection/runner.py` | 逐 asset 执行计划、汇总 coverage 与 verdict、决定退出码 | `checks`、`core`、`analysis`、`models` | 不做参数解析、不打印用户界面 |
@@ -124,7 +124,7 @@ RunReport ──► data/output/<run_id>/run_report.json
 
 ## 7. 测试策略
 
-- `tests/` 分三类：`tests/` 顶层的单元与命令契约用例、`tests/integration/` 的真实工具链用例、`tests/contract/` 的共享 fixtures。共 232 个用例：`probe` 字段归一化与异常分支、`scanner` 扩展名与目录校验、`video_analyzer` 事件解析、`reporter` 编码与表头，`inspect` / `profile validate` 的命令契约、Profile 迁移 parity，以及发布卫生检查。
+- `tests/` 分三类：`tests/` 顶层的单元与命令契约用例、`tests/integration/` 的真实工具链用例、`tests/contract/` 的共享 fixtures。共 313 个用例：`probe` 字段归一化与异常分支、`scanner` 扩展名与目录校验、`video_analyzer` 事件解析，`inspect` / `profile validate` 的命令契约、报告对象与 JSON Schema 契约（含 `effective_config_snapshot` 作为哈希原像的自洽性）、Profile 迁移 parity，以及发布卫生检查。
 - 单元与命令契约层的外部进程一律 monkeypatch，测试**不需要真实 FFmpeg**，因此可在任意 CI 机器上跑完整套件。`inspect` 的这类端到端用例用固定探测/分析结果替代 FFmpeg，验证的是命令契约——退出码 `0/1/2/3`、Profile 是唯一规则来源、事件规则只测量、报告 JSON 可往返。
 - `tests/integration/` 是补充而非替代：它们以 `python -m media_quality_lab` 启动**真实独立进程**，用真实 FFmpeg 编码出的小样本跑完整链路，缺工具链时整体 skip。
   - `test_cli_process_exit_codes.py`：进程退出码矩阵。进程内调用 `main(argv)` 只能证明函数返回值，进程退出码由解释器决定，二者不是一回事，所以这里断言的是 `returncode`；其中"报告写入失败"用只读目标目录触发，"输入目录不存在"覆盖 `scan_videos` 的 `FileNotFoundError` 到 `2` 的映射。
