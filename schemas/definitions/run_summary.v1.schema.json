@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "definitions/run_summary.v1.schema.json",
+  "title": "RunSummary",
+  "description": "Run-level counts. Every field is a pure function of assets[]: asset_count is the number of entries, finding_count is the number of findings across all their checks, and findings_by_severity splits that same set. Coverage counters are deliberately not repeated here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_count",
+    "finding_count",
+    "findings_by_severity"
+  ],
+  "properties": {
+    "asset_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "finding_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "findings_by_severity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error",
+        "warning",
+        "info"
+      ],
+      "properties": {
+        "error": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warning": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "info": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

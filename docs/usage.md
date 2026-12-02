@@ -206,7 +206,7 @@ profile validate: FAILED: config/profiles/bad.yaml
 | `quality_verdict` | `pass` / `warning` / `fail` / `not_evaluated` |
 | `coverage` | `planned` / `completed` / `failed` / `skipped` / `not_applicable` / `blocked` / `unsupported` 计数 |
 | `assets[]` | 每个文件一条结果 |
-| `summary` | `assets`、`checks_planned`、`checks_completed`、`findings` |
+| `summary` | 运行级计数：`asset_count`、`finding_count`、`findings_by_severity{error,warning,info}`，全部由 `assets[]` 派生并与之交叉校验 |
 | `warnings[]` | 运行期提示（例如某条规则因能力缺失被 blocked 的原因） |
 
 `assets[]` 每条：

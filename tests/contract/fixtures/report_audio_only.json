@@ -132,8 +132,13 @@
     }
   ],
   "summary": {
-    "assets": 1,
-    "passed": 1
+    "asset_count": 1,
+    "finding_count": 0,
+    "findings_by_severity": {
+      "error": 0,
+      "warning": 0,
+      "info": 0
+    }
   },
   "warnings": []
 }

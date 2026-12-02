@@ -38,6 +38,7 @@ from media_quality_lab.models.run_context import (
     utc_now_iso,
 )
 from media_quality_lab.models.run_report import SCHEMA_VERSION, RunReport
+from media_quality_lab.models.run_summary import SEVERITY_FIELDS, RunSummary
 
 __all__ = [
     "CHECK_CATEGORIES",
@@ -59,6 +60,8 @@ __all__ = [
     "ProfileRef",
     "RunContext",
     "RunReport",
+    "RunSummary",
+    "SEVERITY_FIELDS",
     "Severity",
     "StreamSubject",
     "TimeRange",

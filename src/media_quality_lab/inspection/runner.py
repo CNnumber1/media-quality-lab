@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import hashlib
 import platform
-from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -126,17 +125,6 @@ def _profile_ref(profile: ResolvedProfile) -> ProfileRef:
         name=profile.name or None,
         description=profile.description or None,
     )
-
-
-def _summary(assets: Sequence[AssetResult]) -> dict[str, object]:
-    planned = sum(asset.coverage.planned for asset in assets)
-    completed = sum(asset.coverage.completed for asset in assets)
-    return {
-        "assets": len(assets),
-        "checks_planned": planned,
-        "checks_completed": completed,
-        "findings": sum(len(check.findings) for asset in assets for check in asset.checks),
-    }
 
 
 def _inspect_asset(
@@ -278,7 +266,6 @@ def inspect_directory(
         context=context,
         assets=assets,
         quality_verdict=run_verdict(assets),
-        summary=_summary(assets),
         warnings=notes,
     )
 

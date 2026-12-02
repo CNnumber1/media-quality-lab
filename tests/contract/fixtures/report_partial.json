@@ -142,9 +142,13 @@
     }
   ],
   "summary": {
-    "assets": 2,
-    "passed": 1,
-    "not_evaluated": 1
+    "asset_count": 2,
+    "finding_count": 0,
+    "findings_by_severity": {
+      "error": 0,
+      "warning": 0,
+      "info": 0
+    }
   },
   "warnings": [
     "1 of 2 assets could not be fully inspected"

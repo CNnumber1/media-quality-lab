@@ -1,9 +1,14 @@
 """The authoritative result document of one run.
 
-JSON is the source of truth; the CSV files the CLI writes are export views of
-this document (contract clause O1). Anything a downstream tool needs to know
-about a run has to be reachable from here, otherwise the CSVs quietly become a
-second, divergent truth.
+JSON is the source of truth; every other artefact a caller might want (a table,
+a CSV, a dashboard row) is a view derived from this document (contract clause
+O1). Anything a downstream tool needs to know about a run has to be reachable
+from here, otherwise those views quietly become a second, divergent truth.
+
+Since S1-4.2 every counter in the document is a pure function of ``assets``:
+``coverage`` counts check execution states, ``summary`` counts assets and
+findings. Both are cross-checked on construction, so a document that disagrees
+with its own asset list is rejected rather than repaired.
 """
 
 from __future__ import annotations
@@ -21,6 +26,7 @@ from media_quality_lab.models.enums import (
     coerce_evaluation_status,
 )
 from media_quality_lab.models.run_context import RunContext
+from media_quality_lab.models.run_summary import RunSummary
 
 SCHEMA_VERSION = "1.0"
 
@@ -34,8 +40,8 @@ class RunReport:
     execution_status: AggregatedExecutionStatus | str
     quality_verdict: EvaluationStatus | str
     coverage: Coverage
+    summary: RunSummary | dict[str, Any]
     schema_version: str = SCHEMA_VERSION
-    summary: dict[str, Any] | None = None
     warnings: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -63,6 +69,18 @@ class RunReport:
             raise ModelError(
                 f"run coverage {self.coverage.to_dict()} does not match its assets "
                 f"{recomputed.to_dict()}"
+            )
+
+        # The summary is derived data. An incoming document is validated against
+        # what its own assets say, never silently recalculated: a caller that
+        # stored the wrong count has to be told, not corrected.
+        if not isinstance(self.summary, RunSummary):
+            self.summary = RunSummary.from_dict(self.summary)
+        derived_summary = RunSummary.from_assets(self.assets)
+        if derived_summary.to_dict() != self.summary.to_dict():
+            raise ModelError(
+                f"run summary {self.summary.to_dict()} does not match its assets "
+                f"{derived_summary.to_dict()}"
             )
 
         if self.execution_status is AggregatedExecutionStatus.COMPLETED:
@@ -103,10 +121,9 @@ class RunReport:
         context: RunContext,
         assets: list[AssetResult],
         quality_verdict: EvaluationStatus | str,
-        summary: dict[str, Any] | None = None,
         warnings: list[str] | None = None,
     ) -> RunReport:
-        """Assemble a report, deriving coverage and execution state from assets."""
+        """Assemble a report, deriving coverage, summary and execution state."""
         coverage = Coverage()
         totals = dict.fromkeys(coverage.to_dict(), 0)
         for asset in assets:
@@ -130,7 +147,7 @@ class RunReport:
             execution_status=execution,
             quality_verdict=quality_verdict,
             coverage=coverage,
-            summary=summary,
+            summary=RunSummary.from_assets(assets),
             warnings=list(warnings or []),
         )
 
@@ -142,12 +159,14 @@ class RunReport:
             "quality_verdict": self.quality_verdict.value,
             "coverage": self.coverage.to_dict(),
             "assets": [asset.to_dict() for asset in self.assets],
-            "summary": self.summary,
+            "summary": self.summary.to_dict(),
             "warnings": list(self.warnings),
         }
 
     @classmethod
     def from_dict(cls, payload: dict[str, Any]) -> RunReport:
+        if "summary" not in payload:
+            raise ModelError("run report is missing the required summary object")
         return cls(
             schema_version=payload.get("schema_version", SCHEMA_VERSION),
             context=RunContext.from_dict(payload["context"]),
@@ -155,6 +174,6 @@ class RunReport:
             quality_verdict=payload["quality_verdict"],
             coverage=Coverage.from_dict(payload["coverage"]),
             assets=[AssetResult.from_dict(item) for item in payload.get("assets") or []],
-            summary=payload.get("summary"),
+            summary=RunSummary.from_dict(payload["summary"]),
             warnings=list(payload.get("warnings") or []),
         )

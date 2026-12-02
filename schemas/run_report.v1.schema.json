@@ -11,7 +11,8 @@
     "execution_status",
     "quality_verdict",
     "coverage",
-    "assets"
+    "assets",
+    "summary"
   ],
   "properties": {
     "schema_version": {
@@ -45,10 +46,7 @@
       }
     },
     "summary": {
-      "type": [
-        "object",
-        "null"
-      ]
+      "$ref": "definitions/run_summary.v1.schema.json"
     },
     "warnings": {
       "type": "array",
