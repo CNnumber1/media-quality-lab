@@ -28,9 +28,6 @@ DEFAULT_TOOLCHAIN_CONFIG = CONFIG_DIR / "toolchain.local.json"
 #: Tracked template to copy from when creating the local configuration.
 TOOLCHAIN_EXAMPLE_CONFIG = CONFIG_DIR / "toolchain.example.json"
 
-#: Quality rules used by the rule-based inspection.
-DEFAULT_QUALITY_RULES = CONFIG_DIR / "quality_rules.json"
-
 __all__ = [
     "PROJECT_ROOT",
     "CONFIG_DIR",
@@ -42,5 +39,4 @@ __all__ = [
     "REFERENCE_DIR",
     "DEFAULT_TOOLCHAIN_CONFIG",
     "TOOLCHAIN_EXAMPLE_CONFIG",
-    "DEFAULT_QUALITY_RULES",
 ]

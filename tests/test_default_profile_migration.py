@@ -11,8 +11,9 @@ mean anything:
 2. The profile identity (``effective_config_sha256``) is pinned, so a change to a
    threshold, to a ``criteria`` block or to a registry default cannot slip in
    without a visible diff in this file.
-3. The legacy document is deprecated, not deleted: it keeps loading until S1-3.3
-   moves ``inspect`` onto the profile.
+3. The legacy document survives only as an archived artefact under
+   ``docs/migration/``: it is no longer loadable code, but it must stay
+   byte-identical, because the parity report is recomputed from it.
 """
 
 from __future__ import annotations
@@ -23,11 +24,11 @@ from pathlib import Path
 
 import pytest
 
-from media_quality_lab.core.quality_analyzer import load_quality_rules
+from media_quality_lab import paths
 from media_quality_lab.rules.loader import load_profile
 
 ROOT = Path(__file__).resolve().parents[1]
-LEGACY_RULES = ROOT / "config" / "quality_rules.json"
+LEGACY_RULES = ROOT / "docs" / "migration" / "legacy_quality_rules.json"
 DEFAULT_PROFILE = ROOT / "profiles" / "default.yaml"
 MIGRATION_REPORT = ROOT / "docs" / "migration" / "migration_report.json"
 
@@ -146,10 +147,15 @@ def test_committed_report_is_current(report) -> None:
     )
 
 
-def test_legacy_document_is_deprecated_but_still_loads() -> None:
+def test_legacy_document_is_archived_and_no_longer_loadable() -> None:
+    """S1-3.3 retired the JSON entry point; only the archive may remain."""
     legacy = json.loads(LEGACY_RULES.read_text(encoding="utf-8-sig"))
     assert legacy["_deprecated"] is True
     assert legacy["_deprecated_by"] == "profiles/default.yaml"
-    # The batch flow has not been switched yet, so the old reader must keep
-    # working until S1-3.3 lands.
-    assert load_quality_rules()["profile_id"] == legacy["profile_id"]
+
+    # The archive is documentation, not configuration: nothing may still expose
+    # a reader for it, and the original location must be gone.
+    assert not (ROOT / "config" / "quality_rules.json").exists()
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("media_quality_lab.core.quality_analyzer")
+    assert not hasattr(paths, "DEFAULT_QUALITY_RULES")

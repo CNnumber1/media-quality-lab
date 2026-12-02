@@ -6,8 +6,8 @@ Two axes are deliberately kept apart:
 * :class:`EvaluationStatus` answers "did what it measured satisfy the profile?".
 
 Collapsing both into one ``overall_status`` field is the defect recorded as G10
-and G11 in ``tests/baseline/known_gaps.md``: "never looked" and "looked and it
-was fine" ended up indistinguishable.
+and G11 in ``docs/characterization/known_gaps.md``: "never looked" and "looked
+and it was fine" ended up indistinguishable.
 """
 
 from __future__ import annotations

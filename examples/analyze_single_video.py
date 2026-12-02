@@ -1,4 +1,8 @@
-"""Inspect one video: metadata, rule-based quality gate and anomaly summary.
+"""Inspect one video: metadata, event measurements and an anomaly summary.
+
+Rule-based judgement is deliberately *not* done here - that is what
+``media-quality-lab inspect --profile <p> --input <dir>`` is for, and it is the
+only way to apply a profile. This example stays at the measurement layer.
 
 Usage
 -----
@@ -22,7 +26,7 @@ try:
 except ModuleNotFoundError:  # pragma: no cover - checkout convenience only
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from media_quality_lab import analyze_quality, analyze_video, load_toolchain, probe_video
+from media_quality_lab import analyze_video, load_toolchain, probe_video
 
 
 def main() -> int:
@@ -50,7 +54,6 @@ def main() -> int:
     toolchain = load_toolchain(args.toolchain)
 
     metadata = probe_video(args.video, ffprobe_path=toolchain.ffprobe_path)
-    quality = analyze_quality(metadata)
     anomalies = analyze_video(args.video, toolchain.ffmpeg_path)
 
     if args.json:
@@ -58,7 +61,6 @@ def main() -> int:
             json.dumps(
                 {
                     "metadata": metadata,
-                    "quality": quality,
                     "anomalies": anomalies,
                 },
                 ensure_ascii=False,
@@ -78,9 +80,6 @@ def main() -> int:
     )
     print(f"bitrate   : {metadata.get('video_bit_rate')} bps (container {metadata.get('bit_rate')} bps)")
     print(f"duration  : {metadata.get('duration')} s")
-    print(f"quality   : {quality.get('overall_status')}")
-    for check in quality.get("checks", []):
-        print(f"  - {check['check']:<20} {check['status']:<8} actual={check['actual']}")
     for label, key in (("black", "black_screen"), ("freeze", "freeze")):
         report = anomalies[key]
         print(

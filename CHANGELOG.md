@@ -9,6 +9,39 @@
 
 ---
 
+## [v0.4-stage4] - 2026-12-02
+
+**阶段主题**：规则入口收口。`inspect --profile` 上线后，仓库里残留着第二套入口——无子命令即执行的旧批量流程、`config/quality_rules.json`、旧 `quality_analyzer.py` 引擎、锁定旧行为的 baseline 快照与测试。两套入口共存意味着判定口径有两个来源，且其中一套不再被维护。本阶段把旧入口整体退场，Profile 成为唯一规则来源。
+
+### 1. 本阶段做了什么
+
+| 变更项 | 前 | 后 |
+| --- | --- | --- |
+| 命令模型 | 无子命令 = 批量体检，`profile validate` 为附加命令 | 只有 `inspect --profile` 与 `profile validate`；无子命令打印用法并返回 `2` |
+| 规则来源 | `config/quality_rules.json`（8 条）+ `profiles/*.yaml` | 仅 `profiles/*.yaml`；旧 JSON 归档到 `docs/migration/legacy_quality_rules.json` |
+| 判定引擎 | `core/quality_analyzer.py` + 三份 CSV | `checks/` + `inspection/` + `rules/` + `run_report.json` |
+| 退出码 | `0` / `1`（通过 / 有 FAIL） | `0` / `1` / `2` / `3`（含"检查不完整"） |
+
+- **CLI 收口**：`cli.py` 从 461 行降到约 125 行，只保留 `profile validate` 与 `inspect`；缺少子命令时输出两行用法提示并返回 `EXIT_CONFIG_ERROR`，不再隐式跑旧批量。
+- **公共 API 清理**：`paths.py` 删除 `DEFAULT_QUALITY_RULES`；`media_quality_lab/__init__.py` 移除 `analyze_quality` / `load_quality_rules`、新增 `inspect_directory`；`core/__init__.py` 移除 `quality_analyzer`。
+- **旧资产退场**：删除 `core/quality_analyzer.py`、`scripts/capture_baseline.py`、`examples/batch_scan_custom_dir.py`、`tests/baseline/`（含 `current/` 与 `manifest.json`）、`tests/test_main.py`、`tests/test_integration_pipeline.py`、`tests/test_quality_analyzer.py`、`tests/test_baseline_artifacts.py`。
+- **归档而非丢弃**：`tests/baseline/README.md` 与 `known_gaps.md` 迁到 `docs/characterization/`（它们解释了当前 Report 模型为何这样设计），并加退休说明；旧 JSON 内容迁到 `docs/migration/legacy_quality_rules.json`。
+- **退出码语义修正**：`inspection/runner.py` 原先只把 `failed` 当未完成，导致"一条 `not_applicable` + 其余全部 completed"被误判为 `1`。改为：`not_applicable` 是完成答案（只让 asset 变 `partial`），`blocked` / `failed` / `unsupported` 任一非零才返回 `EXIT_INCOMPLETE`。
+- **文档同步**：`docs/architecture.md` 按新分层重写、`docs/usage.md` 第 3/5/6/8/9 节改为 `inspect` 契约与 Profile 规则表、`examples/README.md` 只保留两个测量示例、`README.md` 与 `CONTRIBUTING.md` 的导航与规则数口径更新。
+
+### 2. 验证数据
+
+```
+ruff check .                                                  →  All checks passed!
+pytest -q                                                     →  208 passed in 7.45s
+main.py inspect --profile profiles\default.yaml（真机 smoke）  →  assets 2, planned 22, completed 22, unsupported 0
+```
+
+- 新增回归用例 `test_one_blocked_check_among_completed_ones_still_reports_an_incomplete_run`：一个 completed + 一个 blocked → asset `partial`、`coverage.blocked == 1`、退出码 `3`。
+- 旧 JSON 与新 Profile 的逐字段 parity 由 `tests/test_default_profile_migration.py` 守住，迁移报告见 `docs/migration/quality_rules_json_to_profile.md`。
+
+---
+
 ## [v0.3.1] - 2026-11-30
 
 **阶段主题**：公开仓库隐私清理。`data/experiments/` 下四个含实际画面内容的 HEVC 样本移出仓库——不只是当前版本，而是从全部提交历史中移除，确保任何人无法从历史提交下载到这些素材。

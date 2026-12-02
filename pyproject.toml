@@ -44,8 +44,10 @@ package-dir = { "" = "src" }
 packages = [
     "media_quality_lab",
     "media_quality_lab.analysis",
+    "media_quality_lab.checks",
     "media_quality_lab.commands",
     "media_quality_lab.core",
+    "media_quality_lab.inspection",
     "media_quality_lab.reporting",
     "media_quality_lab.models",
     "media_quality_lab.rules",

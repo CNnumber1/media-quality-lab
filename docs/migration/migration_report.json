@@ -2,7 +2,7 @@
   "report_schema_version": "1",
   "generated_by": "scripts/emit_migration_report.py",
   "source": {
-    "legacy_rules": "config/quality_rules.json",
+    "legacy_rules": "docs/migration/legacy_quality_rules.json",
     "legacy_rules_sha256": "e6b2c4adf2727def9b8d20036a23a3b7288c402ec9dafc5d136e9d2fee1b84cd",
     "profile": "profiles/default.yaml"
   },

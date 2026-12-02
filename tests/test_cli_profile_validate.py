@@ -168,13 +168,14 @@ def test_non_utf8_profile_is_a_configuration_error(tmp_path, capsys):
     assert "UTF-8" in captured.err
 
 
-def test_validation_never_reaches_the_media_toolchain(monkeypatch, capsys):
-    def explode(*_args, **_kwargs):
-        raise AssertionError("profile validate must not load the media toolchain")
+def test_validation_never_reaches_the_media_toolchain(capsys):
+    # The CLI no longer imports the toolchain, the probe or the anomaly analyzer:
+    # validation cannot reach FFmpeg even by accident, so this is a structural
+    # guarantee rather than a monkeypatched one.
+    import media_quality_lab.cli as cli_module
 
-    monkeypatch.setattr(cli, "load_toolchain", explode)
-    monkeypatch.setattr(cli, "probe_video", explode)
-    monkeypatch.setattr(cli, "analyze_video", explode)
+    for name in ("load_toolchain", "probe_video", "analyze_video"):
+        assert not hasattr(cli_module, name), name
 
     assert cli.cli(["profile", "validate", str(FIXTURE)]) == EXIT_OK
 
@@ -182,12 +183,14 @@ def test_validation_never_reaches_the_media_toolchain(monkeypatch, capsys):
     assert "not required" in captured.out
 
 
-def test_no_subcommand_still_runs_the_batch_pipeline(monkeypatch):
-    calls = []
-    monkeypatch.setattr(cli, "main", lambda: calls.append("batch"))
+def test_no_subcommand_is_a_usage_error(capsys):
+    # The legacy batch pipeline is gone: a bare invocation must fail loudly
+    # instead of silently running a hard-coded rule document.
+    assert cli.cli([]) == EXIT_CONFIG_ERROR
 
-    assert cli.cli([]) == EXIT_OK
-    assert calls == ["batch"]
+    captured = capsys.readouterr()
+    assert "--profile" in captured.err
+    assert captured.out == ""
 
 
 def test_defaulted_keys_are_marked_in_the_renderer():

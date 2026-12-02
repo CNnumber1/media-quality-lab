@@ -1,10 +1,9 @@
-"""Core building blocks: toolchain, scanning, probing and rule inspection."""
+"""Core building blocks: toolchain, scanning and probing."""
 
 from __future__ import annotations
 
 __all__ = [
     "probe",
-    "quality_analyzer",
     "scanner",
     "toolchain",
 ]

@@ -13,16 +13,26 @@ Everything here was produced from FFmpeg `lavfi` synthesis; no private footage
 and no `data/` directory is involved.
 
 ```
-tests/baseline/
+tests/baseline/            (retired in S1-3.3 together with the legacy batch pipeline)
   README.md          this file: design + target behaviour contract
   manifest.json      environment, git HEAD, sample hashes, output hashes
   known_gaps.md      defects of the current implementation, with evidence
   current/           captured CSVs + captured console log
 ```
 
-Reproduce with:
+> **Retirement note (S1-3.3).** The old batch pipeline that produced these
+> captures no longer exists: `scripts/capture_baseline.py`,
+> `tests/baseline/current/`, `manifest.json` and their tests were deleted when
+> `inspect --profile` replaced it. `README.md` and `known_gaps.md` were moved
+> here, under `docs/`, because they are still the record of *why* the current
+> report model looks the way it does (see `../architecture.md` §5 and the
+> `ExecutionStatus` / `EvaluationStatus` split). The commands below are kept as
+> history and can no longer be reproduced — the equivalent evidence today is a
+> `run_report.json` from `inspect`.
 
-```
+Reproduce with (historical, no longer runnable):
+
+```text
 python scripts/capture_baseline.py
 ```
 

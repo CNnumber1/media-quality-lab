@@ -1,8 +1,11 @@
 """Repository-root launcher kept for backwards compatibility.
 
-``python main.py`` and ``python -m media_quality_lab`` run exactly the same
-batch inspection. The real implementation lives in
+``python main.py <args>`` and ``python -m media_quality_lab <args>`` run exactly
+the same CLI, subcommands included. The real implementation lives in
 ``src/media_quality_lab/cli.py``.
+
+There is no implicit batch command any more: pass a subcommand, e.g.
+``python main.py inspect --profile profiles/default.yaml``.
 """
 
 from __future__ import annotations
@@ -14,7 +17,7 @@ SRC_DIR = Path(__file__).resolve().parent / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from media_quality_lab.cli import main  # noqa: E402  (import after sys.path setup)
+from media_quality_lab.cli import cli  # noqa: E402  (import after sys.path setup)
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(cli())

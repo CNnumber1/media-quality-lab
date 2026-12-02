@@ -45,32 +45,73 @@ Copy-Item config\toolchain.example.json config\toolchain.local.json
 .\.venv\Scripts\python.exe examples\inspect_toolchain.py
 ```
 
-## 3. 批量视频体检
+## 3. 用 Profile 体检视频（`inspect`）
 
-把待检视频放进 `data/input/`（**非递归**，只看第一层），然后：
+把待检视频放进目录（**非递归**，只看第一层），然后显式指定一份 Profile：
 
 ```powershell
-.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe main.py inspect --profile profiles\default.yaml
 # 等价写法：
-.\.venv\Scripts\python.exe -m media_quality_lab
+.\.venv\Scripts\python.exe -m media_quality_lab inspect --profile profiles\default.yaml
 # 可编辑安装后：
-media-quality-lab
+media-quality-lab inspect --profile profiles\default.yaml
 ```
 
-不带子命令时执行上述批量流程（与改造前完全一致）。行为约定：
+`--profile` 是**必填项**，没有默认值、没有回退文件。不给就报错退出（退出码 `2`）——猜一个阈值比拒绝执行更危险。
+
+可选参数：
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `--profile PATH` | 必填 | 规则唯一来源 |
+| `--input DIR` | `data/input` | 待检目录，只看第一层 |
+| `--output DIR` | `data/output` | 报告根目录 |
+| `--run-id ID` | 时间戳 | 本次运行的目录名，可用于区分实验批次 |
+
+行为约定：
 
 - 支持扩展名：`.mp4 .avi .mov .mkv .flv .wmv .webm .m4v .ts`；
-- 目录不存在 / 不是目录 / 无视频时打印提示后正常退出；
-- 逐文件执行：媒体解析 → 规则质检（仅解析成功时）→ 异常分析（始终执行）；
-- 单文件异常分析超时上限 600 秒（`ANALYSIS_TIMEOUT_SECONDS`）；
-- 结果写入 `data/output/`（自动创建）：`video_report.csv`、`quality_report.csv`、`anomaly_report.csv`；
-- 结束时打印三类统计与失败清单。
+- 输入目录不存在 / 不是目录 → 报错退出（`2`）；目录里没有视频 → 报错退出（`2`）；
+- 逐 asset 执行：解析元数据 → 与 Profile 逐条比对 → 需要解码的规则跑 FFmpeg 滤镜；
+- 单文件异常分析超时上限 600 秒；
+- 报告写入 `<output>/<run_id>/run_report.json`，这是本次运行**唯一**的权威结果；
+- 结束时打印运行摘要（profile 身份、asset 数、check 完成情况、findings 计数）与报告路径。
 
-想对**任意目录**批量处理、且不改动仓库数据目录，用示例脚本：
+成功输出示例：
 
-```powershell
-.\.venv\Scripts\python.exe examples\batch_scan_custom_dir.py D:\clips --output report.csv
+```text
+run: 20261202T203040
+profile: short_video_upload 1.0.0 (sha256 6d911abcd6cb…)
+effective_config_sha256: a886412b2701c8bd…
+assets: 2  execution: completed  verdict: fail
+checks: planned 22 completed 22 failed 0 not_applicable 0 blocked 0 unsupported 0
+findings: error 2 warning 2 info 0
+report: data/output/20261202T203040/run_report.json
 ```
+
+退出码：
+
+| 退出码 | 含义 |
+| --- | --- |
+| `0` | 全部检查执行完成，且没有 `fail` 级别的 finding |
+| `1` | 全部检查执行完成，但至少有一条 `fail` |
+| `2` | 配置错误：参数、Profile、工具链有问题，没有检任何视频 |
+| `3` | 检查不完整：有本该执行的 check 没执行（blocked / failed / unsupported），结论只是下界 |
+
+注意 `3` 优先于 `1`：只看退出码的调用方不能把一个残缺的结论当成最终结论。`not_applicable` 不算缺口（规则本身不适用于该文件），它只会让 asset 的 `execution_status` 变成 `partial`。
+
+不带子命令时不再执行任何体检，只打印用法并返回 `2`：
+
+```text
+media-quality-lab: no command given
+  inspect a directory with an explicit profile:
+      media-quality-lab inspect --profile profiles/default.yaml
+  check a profile without decoding any media:
+      media-quality-lab profile validate <profile>
+  see every option:
+      media-quality-lab --help
+```
+
 
 ## 4. Profile 配置校验（`profile validate`）
 
@@ -127,36 +168,70 @@ profile validate: FAILED: config/profiles/bad.yaml
 - `runtime:` 行是**运行时能力**（是否有视频流、能否跑 `blackdetect` 滤镜等），缺失时该条 check 记为 `not_applicable`/`blocked`，**不会**被判成 PASS，也不会因为 Profile 没写而报错；
 - 校验阶段**不会**因为 asset 不具备某项能力而失败——那是执行阶段的事，退出码 `1`/`3` 留给 `inspect`。
 
-## 5. 质检规则与阈值
+## 5. 规则只来自 Profile
 
-规则位于 `config/quality_rules.json`，8 项检查如下（`enabled=false` 可停用，`severity` 只能是 `FAIL` 或 `WARNING`）：
+规则全部写在 Profile 里，仓库默认的一份是 `profiles/default.yaml`，共 11 条 check：
 
-| 检查 | 字段 | 默认阈值 | 严重级别 |
+| rule_id | 类别 | criteria（判定条件） | severity |
 | --- | --- | --- | --- |
-| `allowed_extensions` | `values` | `.mp4`、`.mov` | FAIL |
-| `video_stream` | `required` | 必须有视频流 | FAIL |
-| `resolution` | `min_long_edge` / `min_short_edge` | 长边 ≥1280、短边 ≥720 | FAIL |
-| `frame_rate` | `min_fps` / `max_fps` | 24–60 | FAIL |
-| `duration` | `min_seconds` / `max_seconds` | 1–180 秒 | FAIL |
-| `audio_stream` | `required` | 必须有音频流 | WARNING |
-| `video_codec` | `allowed` | `h264`、`hevc` | WARNING |
-| `video_bitrate` | `min_bps` | ≥1 000 000 bps | WARNING |
+| `file.allowed_extension` | 容器 | `allowed_extensions: .mp4 .mov` | error |
+| `file.video_stream_required` | 流布局 | `required: true` | error |
+| `file.audio_stream_required` | 流布局 | `required: true` | warning |
+| `video.resolution` | 画面几何 | 长边 ≥ 1280、短边 ≥ 720 | error |
+| `video.frame_rate` | 画面几何 | 24–60 fps | error |
+| `video.duration` | 画面几何 | 1–180 秒 | error |
+| `video.codec` | 编码 | `allowed: h264 hevc` | warning |
+| `video.bitrate` | 码率 | ≥ 1 000 000 bps | warning |
+| `video.black_screen` | 异常测量 | 空（只测量） | — |
+| `video.freeze` | 异常测量 | 空（只测量） | — |
+| `video.blur` | 异常测量 | 空（只测量） | — |
 
-`overall_status` 取所有检查中最严重的一项：任一 `FAIL` 即 FAIL，否则任一 `WARNING` 即 WARNING，全部通过为 PASS。
+三条约定：
 
-## 6. 三份报告的字段
+- **checks[] 的存在与否就是开关**：不写这条 check 就是不执行它，没有额外的 `enabled` 字段。
+- **criteria 是业务判断，params 是测量口径**：`criteria` 决定 PASS / WARNING / FAIL，`params` 决定怎么量（例如黑屏最短时长、模糊抽样间隔）。改 `params` 会改变测量值，改 `criteria` 会改变判定，两者都会改变 `effective_config_sha256`。
+- **severity 只在偏离 Registry 默认值时才写**：`severity_override` 钉住"我们验证过的响度"，避免 Registry 默认值日后变化时静默变严。
 
-**`video_report.csv`**（媒体元数据，一行一文件）：`filename`、`format`、`duration`、`size`、`bit_rate`、`video_codec`、`width`、`height`、`fps`、`video_bit_rate`、`audio_codec`、`sample_rate`、`channels`、`has_video`、`has_audio`、`file_path`、`format_long_name`、`avg_frame_rate`、`r_frame_rate`、`fps_source`、`pixel_format`、`video_stream_count`、`audio_stream_count`、`subtitle_stream_count`、`video_streams_json`、`audio_streams_json`。
+事件规则（黑屏 / 冻结 / 模糊）在默认 Profile 里 **criteria 为空**，因此 `evaluation_status=not_evaluated`：只记录测量值，不发明阈值。要判定就显式写 criteria，并同时升 `profile_version`。
 
-> `file_path` 为运行时的真实路径，属于本机信息；`data/output/` 已整体忽略，不会随仓库分发。
+## 6. `run_report.json` 的字段
 
-**`quality_report.csv`**（规则质检，一行一文件）：`filename`、`overall_status`、`pass_count`、`warning_count`、`fail_count`、`inspection_error`，以及 8 项检查各自的 `*_status` / `*_actual` / `*_expected` / `*_message`（共 32 列）。
+顶层：
 
-`overall_status` 取值：`PASS`、`WARNING`、`FAIL`、`NOT_EVALUATED`（质检引擎自身出错）。媒体解析失败时写 `FAIL`，且所有检查为 `NOT_RUN`。
+| 字段 | 说明 |
+| --- | --- |
+| `schema_version` | 报告 schema 版本 |
+| `context` | 运行上下文：`run_id`、起止时间、`application`、`toolchain`、`profile_ref`、`effective_config_sha256`、`effective_config_snapshot`、`runtime` |
+| `execution_status` | `completed` / `partial` / `failed` |
+| `quality_verdict` | `pass` / `warning` / `fail` / `not_evaluated` |
+| `coverage` | `planned` / `completed` / `failed` / `skipped` / `not_applicable` / `blocked` / `unsupported` 计数 |
+| `assets[]` | 每个文件一条结果 |
+| `summary` | `assets`、`checks_planned`、`checks_completed`、`findings` |
+| `warnings[]` | 运行期提示（例如某条规则因能力缺失被 blocked 的原因） |
 
-**`anomaly_report.csv`**（异常分析，一行一文件）：`filename`、`analysis_status`、`black_screen_detected` / `black_screen_event_count` / `black_screen_total_duration_seconds` / `black_screen_events_json`、`freeze_*`（同结构）、`blur_sample_fps` / `blur_sampled_frames` / `blur_score_mean` / `blur_score_min` / `blur_score_max` / `blur_metric`、`signal_sampled_frames` / `yavg_mean` / `ymin_min` / `ymax_max` / `uavg_mean` / `vavg_mean`、`analysis_error`。
+`assets[]` 每条：
 
-CSV 均为 UTF-8 BOM，Excel 直接双击不乱码。
+| 字段 | 说明 |
+| --- | --- |
+| `asset_id` / `display_name` / `sha256` / `size_bytes` | 文件身份 |
+| `execution_status` / `quality_verdict` / `coverage` | 该文件的执行状态、判定与覆盖度 |
+| `media_info` | 归一化后的媒体元数据（编码、分辨率、帧率、码率、时长、流数量等） |
+| `checks[]` | 每条规则的结果，见下表 |
+
+`checks[]` 每条：
+
+| 字段 | 说明 |
+| --- | --- |
+| `check_result_id` / `rule_id` / `category` | 身份 |
+| `execution_status` | `completed` / `failed` / `blocked` / `unsupported` / `not_applicable` |
+| `evaluation_status` | `pass` / `warning` / `fail` / `not_evaluated` |
+| `measurements[]` | 测量值：`metric_name`、`value`、`unit`、`scope`、`time_range` 等 |
+| `findings[]` | 判定结论：`severity`、`message_code`、`message`、`measurement_refs` |
+| `criteria_applied` | 实际生效的判定条件（可直接对照 Profile 那一行） |
+| `duration_ms` / `error` | 耗时；执行异常时的错误说明 |
+
+**`measurements` 与 `findings` 是两个不同的东西**：前者回答"量到了什么"，后者回答"是否达标"。一条 check 可以有 measurements 而 findings 为空（事件规则只测量），也可以有 findings 而 measurements 被裁剪（错误场景）。
+
 
 ## 7. 异常检测的口径
 
@@ -170,20 +245,29 @@ CSV 均为 UTF-8 BOM，Excel 直接双击不乱码。
 ## 8. 单元测试
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest        # 57 passed
-.\.venv\Scripts\python.exe -m pytest -q tests\test_quality_analyzer.py
+.\.venv\Scripts\python.exe -m pytest          # 208 passed
+.\.venv\Scripts\python.exe -m pytest -q tests\test_cli_inspect.py
 ```
 
-测试不需要 FFmpeg：所有外部进程调用都被 monkeypatch。
+测试不需要 FFmpeg：所有外部进程调用都被 monkeypatch。三个命令相关模块各管一件事：
+
+- `tests/test_cli_inspect.py`：`inspect` 的命令契约——Profile 必填、退出码 `0/1/2/3`、事件规则只测量、报告 JSON 可往返；
+- `tests/test_cli_profile_validate.py`：`profile validate` 的三阶段校验与错误定位；
+- `tests/test_default_profile_migration.py`：`profiles/default.yaml` 与旧 `config/quality_rules.json` 的逐字段 parity（旧文件已归档到 `docs/migration/legacy_quality_rules.json`）。
 
 ## 9. 排错
 
 | 现象 | 原因 | 处置 |
 | --- | --- | --- |
-| 启动即报"找不到工具链配置文件" | 未创建 `config/toolchain.local.json` | 从 `toolchain.example.json` 复制并填路径 |
-| 报"配置项 ffmpeg_path 指向的文件不存在" | 路径写错，或相对路径误按当前目录理解 | 相对路径一律相对**仓库根**；或直接写绝对路径 |
-| 报"没有发现视频文件" | `data/input/` 为空，或视频在子目录里 | 目录扫描非递归，把文件放到第一层 |
-| `quality_report.csv` 全部 FAIL + `media parse failed` | FFprobe 不可执行 / 文件损坏 | 先跑 `examples\inspect_toolchain.py`，再单独用 FFprobe 验证文件 |
-| 所有文件都 WARNING（`audio_stream`、`video_bitrate`） | 素材无音轨或码率低于 1 Mbps | 属正常判定，按需调整 `quality_rules.json` |
-| `anomaly_report.csv` 出现 `analysis_status=FAILED` | FFmpeg 执行失败或超过 600 秒 | 看 `analysis_error` 列；长视频可提高 `ANALYSIS_TIMEOUT_SECONDS` |
-| 报 `PermissionError: ... pytest-current` | Windows 上系统临时目录的符号链接无法清理 | 仓库已通过 `--basetemp=.pytest_tmp` 规避；若自定义配置请保留该参数 |
+| 输出 `no command given` | 没给子命令，或旧用法（无子命令批量体检）已被移除 | 用 `inspect --profile <path>` |
+| 报 `the following arguments are required: --profile` | 只写了 `inspect` | 显式给一份 Profile，没有默认值 |
+| 报 `profile file not found` | 路径写错 | 相对路径按**仓库根**解析，或直接写绝对路径 |
+| 退出码 `3` 且 `blocked > 0` | 环境缺能力（例如没有 `blackdetect` 滤镜 / FFmpeg 不可用） | 看 `warnings[]` 与 `checks[].error`；补齐工具链后重跑。**不要**把退出码 `3` 当成 PASS |
+| 退出码 `3` 且 `unsupported > 0` | Profile 里的 rule_id 依赖当前构建不具备的执行器 | 跑 `profile validate` 看该条的 `runtime:` 行 |
+| 退出码 `2` 且提示 schema 不符 | Profile 结构或字段类型错 | 错误信息会给出精确路径，如 `checks[0].criteria: ...` |
+| 报 `no supported video found` | 输入目录为空，或视频在子目录里 | 扫描非递归，把文件放到第一层 |
+| 某条事件规则 `not_applicable` + `NO_SAMPLED_FRAMES` | 视频太短，抽样不到画面帧 | 属正常行为；换更长的素材，或延长 `sample_interval_seconds` 之下的可用窗口 |
+| `criteria_applied` 为空、`evaluation_status=not_evaluated` | 该规则在 Profile 里没写 criteria（默认 Profile 的三条事件规则如此） | 需要判定就在 Profile 里补 criteria，并升 `profile_version` |
+| 报 `PermissionError: ... pytest-current` | Windows 上系统临时目录的符号链接无法清理 | 仓库已通过 `--basetemp=.pytest_tmp` 规避 |
+
+---

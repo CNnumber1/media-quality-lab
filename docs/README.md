@@ -5,15 +5,16 @@ Media Quality Lab 的详细说明按主题拆分在本目录，`README.md` 只�
 | 文档 | 内容 | 适合谁 |
 | --- | --- | --- |
 | [architecture.md](architecture.md) | 包结构与分层、模块职责、依赖方向、数据流、错误模型、路径与配置约定、测试策略 | 要读懂或改造代码的人 |
-| [usage.md](usage.md) | 环境安装、工具链配置、CLI 用法、质检规则与阈值、三份报告字段、排错 | 要把工具跑起来的人 |
+| [usage.md](usage.md) | 环境安装、工具链配置、`inspect` 命令与退出码、Profile 规则表、`run_report.json` 字段、排错 | 要把工具跑起来的人 |
 | [quality-experiment.md](quality-experiment.md) | HEVC 码率梯度实验设计、指标口径、四档实测结果与结论、实验局限 | 关心"码率—质量"数据的人 |
 | [reproduction.md](reproduction.md) | 从零复现实验的完整步骤、校验点、产物清单与常见失败处置 | 要重跑实验或换素材的人 |
 | [rules-registry.md](rules-registry.md) | 规则注册表语义：默认参数归属、Registry digest、Runtime Prerequisites 与 Check Dependencies 的区别 | 要加规则或改默认值的人 |
 | [migration/quality_rules_json_to_profile.md](migration/quality_rules_json_to_profile.md) | 旧 `config/quality_rules.json` 到 `profiles/default.yaml` 的逐字段对照、被丢弃字段的理由、行为等价性验证方法 | 要弄清"配置为什么长这样"的人 |
+| [characterization/README.md](characterization/README.md) | 旧批量流程的 baseline 快照与已知缺口归档（S1-3.3 已退场，仅作历史依据） | 想弄清当前 Report 模型设计动机的人 |
 
 ## 推荐阅读顺序
 
-1. 只想跑通批量质检：`README.md` 的「快速开始」→ [usage.md](usage.md)。
+1. 只想跑通体检：`README.md` 的「快速开始」→ [usage.md](usage.md)。
 2. 想改代码或加规则：[architecture.md](architecture.md) → `tests/` 下的对应用例。
 3. 想复现或扩展码率实验：[quality-experiment.md](quality-experiment.md) → [reproduction.md](reproduction.md)。
 4. 想问"这条阈值凭什么这么定"：[migration/quality_rules_json_to_profile.md](migration/quality_rules_json_to_profile.md) → [rules-registry.md](rules-registry.md)。

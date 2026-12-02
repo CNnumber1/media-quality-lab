@@ -2,88 +2,137 @@
 
 ## 1. 设计目标
 
+- **规则只有一个来源**：判定条件全部写在显式指定的 Profile 里。没有默认 Profile，没有回退文件，没有隐藏阈值——缺参数就报错，不猜。
 - **可移植**：仓库内不出现本机绝对路径，换机器 / 换素材可直接复用。
-- **可验证**：核心判定逻辑（解析归一化、规则质检、报告展开）与外部进程调用分离，全部可用单元测试覆盖，测试不依赖真实 FFmpeg。
-- **可解释**：每个判定都带 `check / status / actual / expected / message` 五要素，报告能逐项回溯。
-- **失败不互相污染**：媒体解析、规则质检、异常分析三条处理线互不依赖，单条线失败不影响其余两条。
+- **可验证**：判定逻辑（Profile 解析、规则求值、覆盖度统计、退出码）与外部进程调用分离，全部可用单元测试覆盖，测试不依赖真实 FFmpeg。
+- **可解释**：每条检查都保留 `status / measurements / findings / criteria_applied`，报告能逐项回溯到 Profile 里的哪一行。
+- **失败不互相污染**：单个 asset 或单条规则失败不中断整轮，未执行的检查计入 coverage，而不是假装通过。
 
 ## 2. 目录分层
 
 ```
 src/media_quality_lab/
-├── __init__.py          # 公共 API 出口（对外唯一 import 面）
+├── __init__.py          # 公共 API 出口
 ├── __main__.py          # 支持 python -m media_quality_lab
-├── cli.py               # 批量质检入口：编排三条处理线 + 导出报告 + 汇总统计
+├── cli.py               # 参数解析与命令分发（profile validate / inspect）
 ├── paths.py             # 仓库级路径常量（全部由本文件位置推导）
 ├── py.typed             # PEP 561 类型标记
-├── core/                # 基础设施：进程调用、输入扫描、规则判定
-│   ├── toolchain.py     # 加载并校验 FFmpeg/FFprobe 配置
-│   ├── scanner.py       # 扫描输入目录（非递归）
-│   ├── probe.py         # FFprobe 元数据解析 + 字段归一化
-│   └── quality_analyzer.py  # 规则质检（8 项检查）
+├── commands/            # 命令实现：把一次调用翻译成一次运行
+│   ├── profile.py       # profile validate：解析 + 校验 + 打印 resolved profile
+│   └── inspect.py       # inspect：解析参数、调用 runner、输出摘要与报告路径
+├── inspection/          # 运行编排：计划、执行、判定、退出码
+│   ├── plan.py          # 由 Profile 生成执行计划（每条 check 一份任务）
+│   ├── runner.py        # 逐 asset 跑计划，汇总 RunReport，决定退出码
+│   └── verdict.py       # asset / run 级判定聚合（pass / warning / fail / not_evaluated）
+├── checks/              # 规则实现：把一条规则翻译成测量与判定
+│   ├── context.py       # 执行上下文（元数据、分析结果、工具链能力、已算量缓存）
+│   ├── executors.py     # 能力探测、执行调度、blocked / unsupported 归类
+│   ├── probe_checks.py  # 只读元数据的规则（扩展名、流、分辨率、时长、码率、编码……）
+│   ├── event_checks.py  # 依赖解码/滤镜的规则（黑屏、冻结、模糊）
+│   └── evaluation.py    # criteria 比较原语，产出 findings 与 severity
+├── rules/               # 规则身份：注册表、Profile 装载、规范化哈希
+│   ├── registry.py      # rule_id → 默认参数、依赖的测量值、默认 severity、执行能力要求
+│   ├── loader.py        # 读取 YAML、合并注册表默认值、产出 ResolvedProfile
+│   └── canonical.py     # 规范化序列化与 effective_config_sha256
+├── models/              # 数据模型：RunReport 及其组成（纯数据，无 IO）
+│   ├── run_report.py
+│   ├── asset_result.py
+│   ├── check_result.py
+│   ├── coverage.py
+│   ├── enums.py
+│   └── ...
+├── core/                # 基础设施：进程调用、输入扫描、元数据解析
+│   ├── toolchain.py
+│   ├── scanner.py
+│   └── probe.py
 ├── analysis/            # 媒体分析：需要解码/滤镜的深度检测
-│   └── video_analyzer.py    # 黑屏、冻结、模糊、信号统计
+│   └── video_analyzer.py
 └── reporting/           # 输出：结果落盘
-    └── reporter.py      # 通用 CSV 导出（UTF-8 BOM）
+    └── reporter.py
 ```
 
-`tests/` 按包内模块一一对应；`scripts/` 是码率梯度实验的三个可执行脚本；`examples/` 是直接调用包的示例。
+`tests/` 按包内模块一一对应；`scripts/` 是码率梯度实验的三个可执行脚本（生成样本 / 跑指标 / 画曲线）加一个迁移报告生成脚本；`examples/` 是直接调用包的示例。
 
 ## 3. 模块职责与依赖方向
 
 | 模块 | 职责 | 依赖 | 不负责 |
 | --- | --- | --- | --- |
-| `core/toolchain.py` | 读取 `config/toolchain.local.json`，校验字段非空、路径存在且为文件，相对路径按仓库根解析 | 仅标准库 | 不检查编码器/滤镜能力（见 `examples/inspect_toolchain.py`） |
+| `rules/loader.py` | 读取 Profile YAML，按 `rules/registry.py` 补默认参数，产出 `ResolvedProfile` 与 `effective_config_sha256` | `registry`、`canonical` | 不执行任何检查、不访问媒体文件 |
+| `rules/registry.py` | 登记 rule_id 的默认 criteria / params、依赖的测量值、默认 severity、所需执行能力 | 仅标准库 | 不做判定 |
+| `inspection/plan.py` | 把 `ResolvedProfile` 展平成每条 check 的执行计划 | `rules`、`models` | 不读媒体 |
+| `inspection/runner.py` | 逐 asset 执行计划、汇总 coverage 与 verdict、决定退出码 | `checks`、`core`、`analysis`、`models` | 不做参数解析、不打印用户界面 |
+| `checks/probe_checks.py` | 只依赖元数据的规则，同步返回测量值 | `models` | 不调用外部进程 |
+| `checks/event_checks.py` | 依赖 `analyze_video` 的规则，事件只测量不判定 | `analysis` | 不设置通用阈值（阈值全部来自 Profile） |
+| `checks/executors.py` | 探测运行时能力（ffmpeg 是否可用、滤镜是否存在），把无法执行的 check 归类为 blocked / unsupported | `core/toolchain` | 不解释 criteria |
+| `commands/inspect.py` | 参数校验、输入目录校验、调用 runner、打印摘要与退出码 | `inspection`、`paths` | 不含判定逻辑 |
+| `commands/profile.py` | 解析并校验 Profile，打印 resolved 结果 | `rules` | 不访问媒体 |
+| `core/toolchain.py` | 读取 `config/toolchain.local.json`，校验字段非空、路径存在且为文件 | 仅标准库 | 不检查滤镜能力 |
 | `core/scanner.py` | 列出目录第一层受支持扩展名的文件并排序 | 仅标准库 | 不递归、不校验文件是否真为视频 |
-| `core/probe.py` | 调 FFprobe 取流信息，把 `N/A`、空串、非整数等脏值归一化为 `None` | `toolchain` 提供的 ffprobe 路径 | 不做任何业务判定 |
-| `core/quality_analyzer.py` | 按 `config/quality_rules.json` 逐项判定，产出 `overall_status` 与 `checks[]` | `probe` 的输出字典 | 不调用外部进程 |
-| `analysis/video_analyzer.py` | 两遍 FFmpeg 滤镜：① 全帧率 `blackdetect` / `freezedetect`；② 每秒抽样 `blurdetect` / `signalstats` | 调用方传入的 ffmpeg 路径 | 不设置模糊通用阈值 |
-| `reporting/reporter.py` | 把字典列表写成 CSV（`utf-8-sig`，表头取首行键序） | 仅标准库 | 不做字段筛选与排序 |
-| `cli.py` | 编排三条处理线、展开扁平化行、导出三份 CSV、打印统计与错误清单 | 上述全部 + `paths` | 不含任何判定逻辑 |
+| `core/probe.py` | 调 FFprobe 取流信息，把脏值归一化为 `None` | `toolchain` 提供的 ffprobe 路径 | 不做业务判定 |
+| `analysis/video_analyzer.py` | 两遍 FFmpeg 滤镜：① 全帧率 `blackdetect` / `freezedetect`；② 每秒抽样 `blurdetect` / `signalstats` | 调用方传入的 ffmpeg 路径 | 不设置阈值 |
+| `reporting/reporter.py` | 把字典列表写成 CSV（`utf-8-sig`），供 `export_to_csv` 公共 API 使用 | 仅标准库 | 不做字段筛选；`inspect` 不用它，权威输出是 `run_report.json` |
 
-依赖方向是严格的单向：`cli → analysis/reporting → core → paths`，`core` 内部 `quality_analyzer → probe 的输出结构`（数据依赖，非模块依赖）。不存在反向 import，也不存在 `core` 依赖 `scripts` 的情况。
-
-## 4. 三条处理线的数据流
+依赖方向是严格的单向：
 
 ```
+cli → commands → inspection → checks → rules/models → core/analysis → paths
+```
+
+`models` 只被依赖、不依赖任何业务模块；`checks` 不 import `inspection`；`inspection` 不 import `commands`；不存在反向 import，也不存在业务模块依赖 `scripts` 的情况。
+
+## 4. 一次 inspect 的数据流
+
+```
+profiles/default.yaml
+   │ load_profile()               合并注册表默认值、算 effective_config_sha256
+   ▼
+ResolvedProfile
+   │ build_plan()                 每条 check 一份任务
+   ▼
 data/input/*.mp4
-   │ scanner.scan_videos()          非递归、排序
-   ├─ probe_video()     ──► metadata dict ──► video_report.csv
-   │        │
-   │        └─ analyze_quality() ──► {overall_status, checks[]} ──► quality_report.csv
-   │                                       （解析失败时写 FAIL + NOT_RUN 行）
-   └─ analyze_video()   ──► {black_screen, freeze, blur, signal_stats} ──► anomaly_report.csv
-                                    （与 FFprobe 无关，解析失败仍会尝试）
+   │ scan_videos()                非递归、排序
+   ├─ probe_video()   ──► metadata ──► probe checks（同步判定）
+   └─ analyze_video() ──► events   ──► event checks（只测量，除非 Profile 给了 criteria）
+   │
+   ▼
+RunReport ──► data/output/<run_id>/run_report.json
+   │
+   └─ exit code: 0 clean / 1 inspected and failed / 2 config error / 3 not fully inspected
 ```
 
-关键点：**异常分析不依赖解析结果**。即便 FFprobe 失败，`analyze_video` 仍会执行，因此 `anomaly_report.csv` 的文件数与输入视频数一致；而 `quality_report.csv` 在解析失败时写一条显式 FAIL 记录，而不是缺行。
+关键点：
+
+- **Probe 失败不再杀死整个 asset**：解析失败的 asset 记为 `execution_status=failed`，依赖元数据的 check 归为 `blocked`，事件类 check 若具备分析能力仍会尝试执行。
+- **事件规则默认只测量**：`video.black_screen` / `video.freeze` / `video.blur` 在默认 Profile 里没有 criteria，因此 `evaluation_status=not_evaluated`，只给测量值。想要判定就在 Profile 里显式写 criteria。
+- **退出码是契约**：只要有一条本该执行的 check 没执行（blocked / failed / unsupported），退出码就是 `3`——即使其余检查都通过。`not_applicable` 不算缺口（规则本身不适用于这个文件）。
 
 ## 5. 错误模型
 
 | 层 | 异常类型 | 触发条件 | 上层处理 |
 | --- | --- | --- | --- |
-| 工具链 | `ToolchainError` | 配置缺失、字段非字符串/空串、路径不存在或不是文件、JSON 非法 | CLI 启动阶段直接退出，不处理任何视频 |
-| 探测 | `ProbeError`（子类 `ProbeTimeoutError` / `ProbeExecutionError` / `ProbeOutputError`） | 文件不存在、进程启动失败、超时、输出无法解析 | 记入失败列表，该文件质检写 FAIL 行，继续下一个文件 |
-| 质检配置 | `QualityConfigError` | `rules` 结构非法、`severity` 不是 FAIL/WARNING | 该文件写 `NOT_EVALUATED` 行，继续下一个文件 |
-| 分析 | 普通 `Exception` | FFmpeg 失败、超时（默认 600 s） | 写 `analysis_status=FAILED` 行，继续下一个文件 |
+| 参数 | `InspectionError` | 缺 `--profile`、Profile 文件不存在、输入目录不存在 | 打印一行错误，退出码 `2` |
+| Profile | `ProfileError` / `UnknownRuleError` / `RuleError` | YAML 非法、schema 不符、未知 rule_id、criteria 类型错 | 退出码 `2`，不处理任何视频 |
+| 工具链 | `ToolchainError` | 配置缺失、字段非法、路径不存在 | 退出码 `2` |
+| 探测 | `ProbeError`（`ProbeTimeoutError` / `ProbeExecutionError` / `ProbeOutputError`） | 文件不存在、进程启动失败、超时、输出无法解析 | 该 asset 记 `failed`，继续下一个文件 |
+| 分析 | `VideoAnalysisError` / `VideoAnalysisTimeoutError` | FFmpeg 失败或超时 | 依赖它的 check 记 `failed`，不阻断其他 check |
 
-约定：**单文件失败永不中断批处理**，结束时统一打印"媒体解析失败 / 规则质检错误 / 异常分析错误"三张清单。
+约定：**单个 asset 或单条规则失败永不中断整轮**；结束时在 `run_report.json` 的 `coverage` 与退出码里如实体现。
 
 ## 6. 路径与配置约定
 
 - 所有仓库级路径集中在 `paths.py`，由 `Path(__file__).resolve().parents[2]` 推导出仓库根，因此**与调用时的工作目录无关**。
-- 该设计意味着 CLI 必须**在仓库内运行**（检出目录或 editable 安装）；若把包以普通方式装进 site-packages，`PROJECT_ROOT` 会指向 site-packages，`config/` 与 `data/` 将不可见。
-- 配置分三类：`config/quality_rules.json`（入库，业务阈值）、`config/toolchain.example.json`（入库，模板）、`config/toolchain.local.json`（不入库，含本机路径）。
+- 该设计意味着 CLI 必须**在仓库内运行**（检出目录或 editable 安装）；若把包以普通方式装进 site-packages，`PROJECT_ROOT` 会指向 site-packages，`profiles/` 与 `data/` 将不可见。
+- 配置分三类：`profiles/*.yaml`（入库，规则与阈值）、`config/toolchain.example.json`（入库，模板）、`config/toolchain.local.json`（不入库，含本机路径）。
 - 实验脚本同样不使用绝对路径：FFmpeg 以仓库根为工作目录，输入输出按仓库相对路径传入，报告里记录的也是相对路径。
 
 ## 7. 测试策略
 
-- `tests/` 共 6 个测试模块、57 个用例，覆盖 `probe` 的字段归一化与异常分支、`scanner` 的扩展名与目录校验、`quality_analyzer` 的 8 项规则与配置校验、`video_analyzer` 的事件解析、`reporter` 的编码与表头、`cli` 的扁平化与失败行构造。
-- 外部进程一律 monkeypatch，测试**不需要真实 FFmpeg**，因此可在任意 CI 机器上跑完整套件。
+- `tests/` 共 7 个测试模块 + `contract/` fixtures，208 个用例：`probe` 字段归一化与异常分支、`scanner` 扩展名与目录校验、`video_analyzer` 事件解析、`reporter` 编码与表头，以及 `inspect` / `profile validate` 的命令契约与 Profile 迁移 parity。
+- 外部进程一律 monkeypatch，测试**不需要真实 FFmpeg**，因此可在任意 CI 机器上跑完整套件。`inspect` 的端到端用例用固定探测/分析结果替代 FFmpeg，验证的是命令契约——退出码 `0/1/2/3`、Profile 是唯一规则来源、事件规则只测量、报告 JSON 可往返。
 - `pyproject.toml` 中 `pythonpath = ["src"]`，无需安装即可 `pytest`；`--basetemp=.pytest_tmp` 把临时目录留在仓库内（已被 `.gitignore` 忽略），规避 Windows 上系统临时目录符号链接清理失败的问题。
 
 ## 8. 扩展指引
 
-- **加一条质检规则**：在 `quality_rules.json` 的 `rules` 下加一项 → 在 `quality_analyzer.analyze_quality()` 里加一次 `add_check(...)` → 在 `cli.py` 的 `CHECK_NAMES` 元组登记名称（决定 CSV 列）→ 补 `tests/test_quality_analyzer.py` 用例。
-- **加一种视频扩展名**：改 `scanner.VIDEO_EXTENSIONS`；若同时属于"允许上传格式"，还要改 `quality_rules.json` 的 `allowed_extensions.values`（两者语义不同，不要混用）。
+- **加一条规则**：在 `checks/` 里实现测量与判定 → 在 `rules/registry.py` 登记 rule_id、默认参数、依赖的测量值、默认 severity 与所需执行能力 → 在 `profiles/default.yaml` 显式列出并给 criteria / severity → 补测试。跳过 Registry 的 rule_id 会在 `profile validate` 阶段直接报 `UnknownRuleError`。
+- **加一种视频扩展名**：改 `core/scanner.py` 的 `VIDEO_EXTENSIONS`；若同时属于"允许上传格式"，还要改 Profile 里 `file.allowed_extension` 的 `allowed_extensions`（两者语义不同，不要混用）。
 - **加一个实验指标**：在 `scripts/run_quality_ladder.py` 增加一档滤镜调用与校验分支，并在 `plot_quality_ladder.py` 的强校验中登记新指标的 `*_status` 与帧数要求，否则绘图阶段会把不完整数据当有效结果。

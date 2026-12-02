@@ -3,7 +3,9 @@
 The migration of ``config/quality_rules.json`` into ``profiles/default.yaml`` is
 only credible if the equivalence can be re-checked, not just claimed in prose.
 This script rebuilds that claim from the two files themselves and writes
-``docs/migration/migration_report.json``.
+``docs/migration/migration_report.json``. The legacy document now lives at
+``docs/migration/legacy_quality_rules.json`` (archived when S1-3.3 retired the
+JSON entry point); the archive is an artifact of this comparison, never config.
 
 What it compares, per legacy rule:
 
@@ -45,7 +47,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from media_quality_lab.rules.loader import load_profile  # noqa: E402
 
-DEFAULT_LEGACY = ROOT / "config" / "quality_rules.json"
+DEFAULT_LEGACY = ROOT / "docs" / "migration" / "legacy_quality_rules.json"
 DEFAULT_PROFILE = ROOT / "profiles" / "default.yaml"
 DEFAULT_OUT = ROOT / "docs" / "migration" / "migration_report.json"
 
@@ -144,8 +146,8 @@ def _declared_overrides(path: Path) -> set[str]:
 
 def build_report(legacy_path: Path, profile_path: Path) -> dict[str, Any]:
     """Compare the legacy rule document against the resolved profile."""
-    # ``utf-8-sig`` mirrors ``core.quality_analyzer.load_quality_rules``: the
-    # legacy reader tolerates a BOM, so the comparison must read the same bytes.
+    # ``utf-8-sig`` mirrors the legacy reader this document was written for: it
+    # tolerated a BOM, so the comparison must read the same bytes.
     legacy = json.loads(legacy_path.read_text(encoding="utf-8-sig"))
     profile = load_profile(str(profile_path))
 
