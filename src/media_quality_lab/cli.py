@@ -1,16 +1,27 @@
-﻿"""Batch video inspection entry point.
+﻿"""Command-line entry point.
 
-Scans ``data/input`` (non-recursive), runs three independent pipelines for
-each video — metadata probing, rule-based quality inspection and anomaly
-analysis — and writes ``video_report.csv``, ``quality_report.csv`` and
-``anomaly_report.csv`` into ``data/output``.
+Two things live here, on purpose kept apart:
+
+* the batch pipeline (``main``) - scans ``data/input`` (non-recursive), runs three
+  independent pipelines for each video (metadata probing, rule-based quality
+  inspection, anomaly analysis) and writes ``video_report.csv``,
+  ``quality_report.csv`` and ``anomaly_report.csv`` into ``data/output``;
+* the dispatcher (``cli``) - parses subcommands and routes them. Subcommands that
+  only read configuration, such as ``profile validate``, live in
+  ``media_quality_lab.commands`` and never touch FFmpeg.
+
+Running the tool with no subcommand keeps the original batch behaviour, so
+existing scripts and the recorded baseline console output keep working.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
+from collections.abc import Sequence
 
 from .analysis.video_analyzer import analyze_video
+from .commands.profile import EXIT_OK, run_validate
 from .core.probe import probe_video
 from .core.quality_analyzer import analyze_quality, load_quality_rules
 from .core.scanner import scan_videos
@@ -443,5 +454,63 @@ def main():
             print(f"- {item['filename']}: {item['error']}")
 
 
-if __name__ == "__main__":
+def build_parser() -> argparse.ArgumentParser:
+    """The command surface, in one place so ``--help`` cannot drift from reality."""
+    parser = argparse.ArgumentParser(
+        prog="media-quality-lab",
+        description=(
+            "Batch inspection of upload-ready videos, plus configuration tooling "
+            "that never decodes media."
+        ),
+        epilog=(
+            "With no subcommand the batch pipeline runs over data/input, as before. "
+            "Commands that only read configuration never invoke FFmpeg or FFprobe."
+        ),
+    )
+    subcommands = parser.add_subparsers(dest="command", metavar="COMMAND")
+
+    profile = subcommands.add_parser(
+        "profile",
+        help="work with quality profiles (configuration only, no media)",
+    )
+    profile_commands = profile.add_subparsers(
+        dest="profile_command",
+        metavar="COMMAND",
+        required=True,
+    )
+
+    validate = profile_commands.add_parser(
+        "validate",
+        help="check that a profile can be executed, and show how it would run",
+        description=(
+            "Run the three profile loading stages (parse, schema, semantic) and print the "
+            "resolved profile: which rules run, the effective parameters including registry "
+            "defaults, the criteria and severity in force, and both hashes. Exit code 0 means "
+            "the profile is executable as written; 2 means it is not."
+        ),
+    )
+    validate.add_argument(
+        "profile",
+        metavar="PROFILE",
+        help="path to a profile file (.yaml or .json)",
+    )
+    return parser
+
+
+def cli(argv: Sequence[str] | None = None) -> int:
+    """Parse subcommands and route them to their implementation.
+
+    Returns the process exit code, so the console-script wrapper and
+    ``python -m media_quality_lab`` both report it.
+    """
+    args = build_parser().parse_args(argv)
+
+    if args.command == "profile":
+        return run_validate(args.profile)
+
     main()
+    return EXIT_OK
+
+
+if __name__ == "__main__":
+    raise SystemExit(cli())

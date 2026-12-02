@@ -57,7 +57,7 @@ Copy-Item config\toolchain.example.json config\toolchain.local.json
 media-quality-lab
 ```
 
-CLI **不接受命令行参数**。行为约定：
+不带子命令时执行上述批量流程（与改造前完全一致）。行为约定：
 
 - 支持扩展名：`.mp4 .avi .mov .mkv .flv .wmv .webm .m4v .ts`；
 - 目录不存在 / 不是目录 / 无视频时打印提示后正常退出；
@@ -72,7 +72,62 @@ CLI **不接受命令行参数**。行为约定：
 .\.venv\Scripts\python.exe examples\batch_scan_custom_dir.py D:\clips --output report.csv
 ```
 
-## 4. 质检规则与阈值
+## 4. Profile 配置校验（`profile validate`）
+
+在跑视频之前先回答一个配置问题：**这份 Profile 能不能执行？执行起来到底长什么样？**
+
+```powershell
+.\.venv\Scripts\python.exe -m media_quality_lab profile validate tests\contract\fixtures\profiles\profile_ugc_short_video.yaml
+# 可编辑安装后：media-quality-lab profile validate <profile.yaml>
+```
+
+这条命令只做三件事，且**不调用 FFmpeg / FFprobe、不读任何视频**：
+
+1. 走完 Loader 的三阶段（解析 → Schema 校验 → 语义校验）；
+2. 打印解析后的 `ResolvedProfile`：规则清单与执行顺序、**生效参数**（Registry 补齐的默认值标 `(default)`）、判定条件与最终 severity；
+3. 打印身份 Hash：`profile_sha256`（作者写了什么）与 `effective_config_sha256`（实际怎么跑，含 Registry 补齐的默认值与 `registry_digest`）。
+
+成功输出示例（节选）：
+
+```text
+Profile
+  profile_id              ugc_short_video
+  profile_version         1.0.0
+  profile_schema_version  1
+
+Identity
+  profile_sha256           d3c51381...6cc1ab8d
+  effective_config_sha256  6b2f1773...e83233
+  registry_digest          acff73e3...5d3f115b6
+
+Resolved checks (11)
+   9. video.black_screen  [video]  severity=error
+    params:   black_picture_ratio=0.98, black_pixel_threshold=0.1, min_candidate_duration_seconds=0.5
+    criteria: max_single_interval_seconds=0.5, max_total_seconds=2.0
+    runtime:  probe_result, video_stream, ffmpeg_filter:blackdetect
+```
+
+判定与退出码：
+
+| 情况 | 退出码 | 输出位置 |
+| --- | --- | --- |
+| Profile 可执行 | `0` | stdout |
+| 读不到、非 UTF-8、Schema 不合法、语义矛盾、规则未知或重复、依赖缺失 | `2` | stderr |
+
+失败时会给出精确位置，例如：
+
+```text
+profile validate: FAILED: config/profiles/bad.yaml
+  config/profiles/bad.yaml: checks[0].criteria: min_fps=60 is above max_fps=24; no measurement can satisfy both
+  nothing was inspected; fix the entry above and run again
+```
+
+两点口径需要特别注意：
+
+- `runtime:` 行是**运行时能力**（是否有视频流、能否跑 `blackdetect` 滤镜等），缺失时该条 check 记为 `not_applicable`/`blocked`，**不会**被判成 PASS，也不会因为 Profile 没写而报错；
+- 校验阶段**不会**因为 asset 不具备某项能力而失败——那是执行阶段的事，退出码 `1`/`3` 留给 `inspect`。
+
+## 5. 质检规则与阈值
 
 规则位于 `config/quality_rules.json`，8 项检查如下（`enabled=false` 可停用，`severity` 只能是 `FAIL` 或 `WARNING`）：
 
@@ -89,7 +144,7 @@ CLI **不接受命令行参数**。行为约定：
 
 `overall_status` 取所有检查中最严重的一项：任一 `FAIL` 即 FAIL，否则任一 `WARNING` 即 WARNING，全部通过为 PASS。
 
-## 5. 三份报告的字段
+## 6. 三份报告的字段
 
 **`video_report.csv`**（媒体元数据，一行一文件）：`filename`、`format`、`duration`、`size`、`bit_rate`、`video_codec`、`width`、`height`、`fps`、`video_bit_rate`、`audio_codec`、`sample_rate`、`channels`、`has_video`、`has_audio`、`file_path`、`format_long_name`、`avg_frame_rate`、`r_frame_rate`、`fps_source`、`pixel_format`、`video_stream_count`、`audio_stream_count`、`subtitle_stream_count`、`video_streams_json`、`audio_streams_json`。
 
@@ -103,7 +158,7 @@ CLI **不接受命令行参数**。行为约定：
 
 CSV 均为 UTF-8 BOM，Excel 直接双击不乱码。
 
-## 6. 异常检测的口径
+## 7. 异常检测的口径
 
 | 项目 | 默认参数 | 说明 |
 | --- | --- | --- |
@@ -112,7 +167,7 @@ CSV 均为 UTF-8 BOM，Excel 直接双击不乱码。
 | 模糊 `blurdetect` | 1 fps 抽样 | 无参考模糊指标，**不设通用合格阈值**，需结合分辨率与内容校准 |
 | 信号统计 `signalstats` | 1 fps 抽样 | 记录 YAVG/YMIN/YMAX/UAVG/VAVG 的统计值 |
 
-## 7. 单元测试
+## 8. 单元测试
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest        # 57 passed
@@ -121,7 +176,7 @@ CSV 均为 UTF-8 BOM，Excel 直接双击不乱码。
 
 测试不需要 FFmpeg：所有外部进程调用都被 monkeypatch。
 
-## 8. 排错
+## 9. 排错
 
 | 现象 | 原因 | 处置 |
 | --- | --- | --- |

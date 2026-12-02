@@ -230,6 +230,13 @@ LoadedProfile = ResolvedProfile
 def _read_text(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        # A profile that is not UTF-8 is a parse-stage failure like any other; letting
+        # the raw codec error escape would surface a traceback instead of a location.
+        raise ProfileError(
+            f"profile is not valid UTF-8 ({exc.reason} at byte {exc.start})",
+            source=str(path),
+        ) from exc
     except OSError as exc:
         raise ProfileError(f"cannot read profile: {exc}", source=str(path)) from exc
 

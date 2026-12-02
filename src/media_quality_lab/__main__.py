@@ -1,8 +1,8 @@
-"""Allow ``python -m media_quality_lab`` to run the batch inspection."""
+"""Allow ``python -m media_quality_lab`` to run the CLI, subcommands included."""
 
 from __future__ import annotations
 
-from .cli import main
+from .cli import cli
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(cli())

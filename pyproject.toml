@@ -37,14 +37,15 @@ plot = ["matplotlib>=3.7"]
 dev = ["pytest>=8.0", "ruff>=0.6.2", "matplotlib>=3.7"]
 
 [project.scripts]
-media-quality-lab = "media_quality_lab.cli:main"
+media-quality-lab = "media_quality_lab.cli:cli"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
 packages = [
     "media_quality_lab",
-    "media_quality_lab.core",
     "media_quality_lab.analysis",
+    "media_quality_lab.commands",
+    "media_quality_lab.core",
     "media_quality_lab.reporting",
     "media_quality_lab.models",
     "media_quality_lab.rules",
