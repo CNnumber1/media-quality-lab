@@ -1,32 +1,43 @@
-"""Profile loading in three separate stages.
+"""Profile loading in three stages, ending in a *resolved* profile.
 
-The stages are kept apart on purpose, because they fail for different reasons and
-a single "invalid profile" message would hide which one:
+Stages are kept apart because they fail for different reasons:
 
 1. **Parse** - bytes to a document. Only syntax lives here (YAML repeated keys,
-   unreadable file). Neither the registry nor the schema is involved.
-2. **Schema** - shape of the document, checked against
-   ``Schemas/profile.v1.schema.json``. No rule knowledge yet.
-3. **Semantic** - meaning: does every ``rule_id`` exist, is it listed twice, are
-   ``params``/``criteria`` keys the ones the rule actually reads, are required
-   criteria present, are the values of the right type.
+   unreadable file).
+2. **Schema** - shape of the document, against ``schemas/profile.v1.schema.json``.
+3. **Semantic** - meaning: unknown rule, duplicate rule, params/criteria keys the
+   rule actually reads, required criteria, value types, self-contradicting
+   thresholds, and non-configuration content (local paths, non-finite numbers).
 
-Every error carries a location such as ``checks[2].criteria`` so a 300-line
-profile is fixable without bisecting it.
+The output is a :class:`ResolvedProfile`: every check carries the parameters that
+will *actually* be used, not merely the ones the author typed. Resolving here,
+rather than in the execution adapter, is what makes three questions answerable
+from the profile alone before any media is decoded:
 
-What the loader deliberately does *not* do: invent defaults. A parameter that is
-absent stays absent; the execution adapter (S1-6) is where a missing parameter
-gets the analyzer's own default and that resolution is recorded in the effective
-config hash. Merging silently here would make "not configured" and "configured to
-the default" indistinguishable in the report.
+* what will run (which rules);
+* how it will run (the complete parameter set, registry defaults included);
+* what counts as a failure (criteria plus effective severity).
+
+A parameter default that lives only in an analyzer signature is invisible to the
+report hash: changing it in code would change verdicts while
+``effective_config_sha256`` stayed identical. Defaults therefore live in the
+reviewed :class:`~media_quality_lab.rules.registry.RuleDescriptor`, are merged
+here, and enter the hash together with the registry digest.
+
+What the loader still does *not* do: invent criteria. A parameter always has a
+reviewed default; an acceptance threshold is a business decision and must be
+written down.
 """
 
 from __future__ import annotations
 
 import json
+import math
+import re
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any
 
 import yaml
@@ -46,12 +57,40 @@ from .canonical import effective_config_sha256, profile_sha256
 
 PROFILE_SCHEMA_PATH = SCHEMAS_DIR / "profile.v1.schema.json"
 
+#: min/max pairs inside one criteria block. A floor above its own ceiling is not a
+#: stricter rule, it is a contradictory one: no measurement can ever satisfy it.
+_ORDERED_CRITERIA_PAIRS: tuple[tuple[str, str], ...] = (
+    ("min_fps", "max_fps"),
+    ("min_seconds", "max_seconds"),
+)
+
+#: Rules where one criterion bounds another: a single event may not be allowed to
+#: be longer than the total allowance for that event type.
+_NESTED_BOUNDS: tuple[tuple[str, str], ...] = (
+    ("max_single_interval_seconds", "max_total_seconds"),
+)
+
+#: Event rules detect using a candidate-duration threshold. If that threshold sits
+#: above the accepted event length, the rule can only ever pass: configured,
+#: hashed, and useless.
+_EVENT_RULES: frozenset[str] = frozenset({"video.black_screen", "video.freeze"})
+
+#: ``(required_relationship)``: left value must be greater than or equal to right.
+_ORDERED_SHAPE: Mapping[str, tuple[str, str]] = {
+    "video.resolution": ("min_long_edge", "min_short_edge"),
+}
+
+#: A profile is configuration, not a place to record where this machine keeps its
+#: files. A local path is either a leak or a fixture that cannot travel.
+_SCHEME_PREFIX = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://")
+_LOCAL_PATH = re.compile(r"^(?:[A-Za-z]:[\\/]|\\\\|~[\\/]|/)|(?:[A-Za-z]:\\)")
+
 
 class ProfileError(ValueError):
     """A profile could not be parsed, did not match the schema, or was inconsistent.
 
-    ``location`` is a dotted/indexed path into the profile document, so callers
-    can point at the offending line instead of the whole file.
+    ``location`` is a dotted/indexed path into the profile document, so callers can
+    point at the offending entry instead of the whole file.
     """
 
     def __init__(self, message: str, *, location: str = "", source: str = "") -> None:
@@ -94,7 +133,14 @@ _StrictLoader.add_constructor(
 
 @dataclass(frozen=True)
 class ResolvedCheck:
-    """One entry of ``checks[]`` after the registry has been consulted."""
+    """One entry of ``checks[]`` after the registry has been consulted.
+
+    ``params`` is the *effective* set: registry defaults with the author's values
+    merged over them. ``declared_params`` keeps only what the author wrote, so a
+    report can distinguish "left at the reviewed default" from "chosen on purpose"
+    while ``profile_sha256`` and ``effective_config_sha256`` keep answering
+    different questions.
+    """
 
     rule_id: str
     category: str
@@ -102,8 +148,24 @@ class ResolvedCheck:
     criteria: Mapping[str, Any]
     severity: Severity
     descriptor: RuleDescriptor
+    declared_params: Mapping[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        # A caller that edited ``params`` after resolution would change what runs
+        # without changing the hash that claims to describe it. Freeze all three.
+        object.__setattr__(self, "params", MappingProxyType(dict(self.params)))
+        object.__setattr__(self, "criteria", MappingProxyType(dict(self.criteria)))
+        object.__setattr__(
+            self, "declared_params", MappingProxyType(dict(self.declared_params))
+        )
+
+    @property
+    def defaulted_keys(self) -> tuple[str, ...]:
+        """Parameters the profile did not set and the registry supplied."""
+        return tuple(sorted(set(self.params) - set(self.declared_params)))
 
     def to_dict(self) -> dict[str, Any]:
+        """Effective configuration of this check, as it enters the report hash."""
         return {
             "rule_id": self.rule_id,
             "category": self.category,
@@ -114,8 +176,8 @@ class ResolvedCheck:
 
 
 @dataclass(frozen=True)
-class LoadedProfile:
-    """A profile that has passed all three stages."""
+class ResolvedProfile:
+    """A profile that passed all three stages and can be executed as written."""
 
     profile_schema_version: str
     profile_id: str
@@ -127,14 +189,21 @@ class LoadedProfile:
     source_path: str = ""
     #: Identity of the authored document (prose included, checks order ignored).
     profile_sha256: str = ""
-    #: Identity of what the evaluator consumes (resolved checks with severity).
+    #: Identity of what the evaluator consumes: effective params, criteria, severity,
+    #: plus the registry digest that supplied the defaults.
     effective_config_sha256: str = ""
+    #: Digest of the registry used to resolve this profile.
+    registry_digest: str = ""
 
     def check(self, rule_id: str) -> ResolvedCheck:
         for item in self.checks:
             if item.rule_id == rule_id:
                 return item
         raise KeyError(f"profile {self.profile_id!r} does not run rule {rule_id!r}")
+
+    @property
+    def rule_ids(self) -> tuple[str, ...]:
+        return tuple(check.rule_id for check in self.checks)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -143,11 +212,19 @@ class LoadedProfile:
             "profile_version": self.profile_version,
             "name": self.name,
             "description": self.description,
-            "checks": [check.to_dict() for check in self.checks],
+            "checks": [
+                {**check.to_dict(), "declared_params": dict(check.declared_params)}
+                for check in self.checks
+            ],
             "notes": dict(self.notes),
             "profile_sha256": self.profile_sha256,
             "effective_config_sha256": self.effective_config_sha256,
+            "registry_digest": self.registry_digest,
         }
+
+
+#: Backwards-compatible alias: earlier S1-2 code names it ``LoadedProfile``.
+LoadedProfile = ResolvedProfile
 
 
 def _read_text(path: Path) -> str:
@@ -161,8 +238,8 @@ def parse_profile_document(text: str, *, source: str = "") -> dict[str, Any]:
     """Stage 1 - turn profile text into a document.
 
     The suffix decides the parser only when a file was given; text without a
-    suffix is parsed as YAML, because YAML is a superset of JSON for the shapes a
-    profile uses and keeps one code path for both.
+    suffix is parsed as YAML, which covers JSON for the shapes a profile uses and
+    keeps one code path for both.
     """
     try:
         if source.lower().endswith(".json"):
@@ -213,6 +290,48 @@ def _location(parts: Iterator[Any] | list[Any]) -> str:
     return out
 
 
+def _iter_scalars(value: Any, prefix: str = "") -> Iterator[tuple[str, str, Any]]:
+    """Yield ``(location, leaf_key, value)`` for every scalar in the document."""
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            child = f"{prefix}.{key}" if prefix else str(key)
+            yield from _iter_scalars(item, child)
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _iter_scalars(item, f"{prefix}[{index}]")
+    else:
+        leaf = prefix.rsplit(".", 1)[-1] if prefix else ""
+        yield prefix, leaf, value
+
+
+def _reject_non_finite(document: Mapping[str, Any], *, source: str) -> None:
+    """``.inf``/``.nan`` parse in YAML and mean nothing as a threshold."""
+    for location, _key, value in _iter_scalars(document):
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ProfileError(
+                f"{value!r} is not a finite number; thresholds must be finite",
+                location=location,
+                source=source,
+            )
+
+
+def _reject_local_paths(document: Mapping[str, Any], *, source: str) -> None:
+    """No machine-local absolute paths: they leak hosts and never travel."""
+    for location, _key, value in _iter_scalars(document):
+        if not isinstance(value, str):
+            continue
+        candidate = value.strip()
+        if not candidate or _SCHEME_PREFIX.match(candidate):
+            continue
+        if _LOCAL_PATH.search(candidate):
+            raise ProfileError(
+                "local filesystem paths must not appear in a profile "
+                f"(found {candidate!r}); profiles travel between machines",
+                location=location,
+                source=source,
+            )
+
+
 def validate_profile_document(
     document: Mapping[str, Any],
     *,
@@ -228,6 +347,9 @@ def validate_profile_document(
             location=_location(list(error.absolute_path)),
             source=source,
         )
+    # Things a JSON Schema cannot police but a reviewer still needs refused.
+    _reject_non_finite(document, source=source)
+    _reject_local_paths(document, source=source)
 
 
 def _fragment_validator(fragment: Mapping[str, Any]) -> Draft202012Validator:
@@ -253,6 +375,62 @@ def _check_rule_fragment(
             location=location,
             source=source,
         )
+
+
+def _check_cross_field(
+    *,
+    rule_id: str,
+    params: Mapping[str, Any],
+    criteria: Mapping[str, Any],
+    index: int,
+    source: str,
+) -> None:
+    """Reject thresholds that contradict each other.
+
+    Each of these patterns passes the fragment schemas on its own, then produces a
+    rule that cannot fail, cannot pass, or fails for the wrong reason. That is a
+    configuration bug, not a strict profile.
+    """
+    for lower, upper in _ORDERED_CRITERIA_PAIRS:
+        if lower in criteria and upper in criteria and criteria[lower] > criteria[upper]:
+            raise ProfileError(
+                f"{lower}={criteria[lower]!r} is above {upper}={criteria[upper]!r}; "
+                "no measurement can satisfy both",
+                location=f"checks[{index}].criteria",
+                source=source,
+            )
+
+    for lower, upper in _NESTED_BOUNDS:
+        if lower in criteria and upper in criteria and criteria[lower] > criteria[upper]:
+            raise ProfileError(
+                f"{lower}={criteria[lower]!r} exceeds {upper}={criteria[upper]!r}; "
+                "a single event cannot be allowed longer than the total allowance",
+                location=f"checks[{index}].criteria",
+                source=source,
+            )
+
+    shape = _ORDERED_SHAPE.get(rule_id)
+    if shape is not None:
+        larger, smaller = shape
+        if larger in criteria and smaller in criteria and criteria[larger] < criteria[smaller]:
+            raise ProfileError(
+                f"{larger}={criteria[larger]!r} is below {smaller}={criteria[smaller]!r}; "
+                "the long edge cannot be shorter than the short edge",
+                location=f"checks[{index}].criteria",
+                source=source,
+            )
+
+    if rule_id in _EVENT_RULES and criteria:
+        detection = params.get("min_candidate_duration_seconds")
+        tolerance = criteria.get("max_single_interval_seconds")
+        if detection is not None and tolerance is not None and detection > tolerance:
+            raise ProfileError(
+                f"detection threshold min_candidate_duration_seconds={detection!r} is above "
+                f"max_single_interval_seconds={tolerance!r}; every detected event would "
+                "already pass, so the check can never fail",
+                location=f"checks[{index}]",
+                source=source,
+            )
 
 
 def resolve_checks(
@@ -291,22 +469,23 @@ def resolve_checks(
             descriptor = registry.get(rule_id)
         except UnknownRuleError as exc:
             hint = ""
-            if rule_id in PLANNED_RULES:
-                hint = f" ({PLANNED_RULES[rule_id]})"
+            planned = PLANNED_RULES.get(rule_id)
+            if planned is not None:
+                hint = f" (planned for category {planned.category!r}: {planned.summary})"
             raise ProfileError(f"{exc}{hint}", location=location, source=source) from None
 
-        params = raw.get("params") or {}
+        declared_params = raw.get("params") or {}
         criteria = raw.get("criteria") or {}
-        if not isinstance(params, Mapping):
+        if not isinstance(declared_params, Mapping):
             raise ProfileError("params must be a mapping", location=location, source=source)
         if not isinstance(criteria, Mapping):
             raise ProfileError("criteria must be a mapping", location=location, source=source)
 
-        if params:
+        if declared_params:
             _check_rule_fragment(
                 rule_id=rule_id,
                 field_name="params",
-                value=params,
+                value=declared_params,
                 fragment=descriptor.params_schema,
                 index=index,
                 source=source,
@@ -316,6 +495,20 @@ def resolve_checks(
             field_name="criteria",
             value=criteria,
             fragment=descriptor.criteria_schema,
+            index=index,
+            source=source,
+        )
+
+        # Effective parameters: the reviewed defaults, overridden one key at a time.
+        # Anything the registry declares without a default was already rejected at
+        # import time, so the merged set is complete and copy-safe.
+        effective_params: dict[str, Any] = dict(descriptor.default_params)
+        effective_params.update(declared_params)
+
+        _check_cross_field(
+            rule_id=rule_id,
+            params=effective_params,
+            criteria=criteria,
             index=index,
             source=source,
         )
@@ -337,38 +530,38 @@ def resolve_checks(
             ResolvedCheck(
                 rule_id=rule_id,
                 category=descriptor.category,
-                params=dict(params),
+                params=effective_params,
                 criteria=dict(criteria),
                 severity=severity,
                 descriptor=descriptor,
+                declared_params=dict(declared_params),
             )
         )
 
     return tuple(resolved)
 
 
-def load_profile(
-    path: str | Path,
+def resolve_profile(
+    document: Mapping[str, Any],
     *,
+    source: str = "",
     registry: RuleRegistry = DEFAULT_REGISTRY,
     validator: Draft202012Validator | None = None,
-) -> LoadedProfile:
-    """Run all three stages over ``path`` and return a resolved profile."""
-    profile_path = Path(path)
-    source = str(profile_path)
-    document = parse_profile_document(_read_text(profile_path), source=source)
+) -> ResolvedProfile:
+    """Run stages 2 and 3 over an already-parsed document."""
     validate_profile_document(document, source=source, validator=validator)
     checks = resolve_checks(document, source=source, registry=registry)
 
-    # Hashes are computed from the document, never from the file bytes: comments,
-    # key order and the YAML/JSON choice must not change an identity.
+    # Hashes come from the document, never from file bytes: comments, key order and
+    # the YAML/JSON choice must not change an identity.
     document_hash = profile_sha256(document)
     config_hash = effective_config_sha256(
         profile_schema_version=str(document["profile_schema_version"]),
         checks=[check.to_dict() for check in checks],
+        registry_digest=registry.digest,
     )
 
-    return LoadedProfile(
+    return ResolvedProfile(
         profile_schema_version=str(document["profile_schema_version"]),
         profile_id=str(document["profile_id"]),
         profile_version=str(document["profile_version"]),
@@ -379,7 +572,21 @@ def load_profile(
         source_path=source,
         profile_sha256=document_hash,
         effective_config_sha256=config_hash,
+        registry_digest=registry.digest,
     )
+
+
+def load_profile(
+    path: str | Path,
+    *,
+    registry: RuleRegistry = DEFAULT_REGISTRY,
+    validator: Draft202012Validator | None = None,
+) -> ResolvedProfile:
+    """Run all three stages over ``path`` and return a resolved profile."""
+    profile_path = Path(path)
+    source = str(profile_path)
+    document = parse_profile_document(_read_text(profile_path), source=source)
+    return resolve_profile(document, source=source, registry=registry, validator=validator)
 
 
 __all__ = [
@@ -387,9 +594,11 @@ __all__ = [
     "LoadedProfile",
     "ProfileError",
     "ResolvedCheck",
+    "ResolvedProfile",
     "load_profile",
     "parse_profile_document",
     "profile_validator",
     "resolve_checks",
+    "resolve_profile",
     "validate_profile_document",
 ]

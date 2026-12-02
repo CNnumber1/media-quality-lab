@@ -4,7 +4,7 @@ Two entry points matter:
 
 * :data:`DEFAULT_REGISTRY` resolves a ``rule_id`` into executable metadata.
 * :func:`load_profile` runs the three loading stages (parse, schema, semantic)
-  over a profile file and returns a :class:`LoadedProfile`.
+  over a profile file and returns a :class:`ResolvedProfile`.
 """
 
 from __future__ import annotations
@@ -21,10 +21,12 @@ from .loader import (
     LoadedProfile,
     ProfileError,
     ResolvedCheck,
+    ResolvedProfile,
     load_profile,
     parse_profile_document,
     profile_validator,
     resolve_checks,
+    resolve_profile,
     validate_profile_document,
 )
 from .registry import (
@@ -50,6 +52,7 @@ __all__ = [
     "LoadedProfile",
     "ProfileError",
     "ResolvedCheck",
+    "ResolvedProfile",
     "RuleDescriptor",
     "RuleError",
     "RuleRegistry",
@@ -58,5 +61,6 @@ __all__ = [
     "parse_profile_document",
     "profile_validator",
     "resolve_checks",
+    "resolve_profile",
     "validate_profile_document",
 ]

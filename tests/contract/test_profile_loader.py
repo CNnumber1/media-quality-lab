@@ -69,11 +69,29 @@ def test_severity_defaults_come_from_the_registry() -> None:
     assert profile.check("video.codec").severity is Severity.WARNING
 
 
-def test_absent_params_stay_absent_instead_of_being_defaulted() -> None:
-    """Silently filling in defaults would make "unset" look "configured"."""
+def test_registry_defaults_are_merged_but_declared_params_are_kept() -> None:
+    """The effective set is complete; the authored set stays visible beside it."""
     profile = load_profile(YAML_PROFILE)
+    # No params_schema, so nothing to merge: an empty mapping is the whole truth.
     assert profile.check("video.resolution").params == {}
-    assert profile.check("video.blur").params == {"sample_interval_seconds": 1.0}
+    assert profile.check("video.resolution").declared_params == {}
+
+    blur = profile.check("video.blur")
+    assert blur.params == {"sample_interval_seconds": 1.0}
+    assert blur.declared_params == {"sample_interval_seconds": 1.0}
+    assert blur.defaulted_keys == ()
+
+    # Declared on purpose here vs supplied by the registry: same effective params,
+    # different provenance.
+    freeze = profile.check("video.freeze")
+    assert freeze.params == {
+        "freeze_noise_threshold": 0.001,
+        "min_candidate_duration_seconds": 1.0,
+    }
+    assert freeze.declared_params == {
+        "freeze_noise_threshold": 0.001,
+        "min_candidate_duration_seconds": 1.0,
+    }
 
 
 def test_profile_lookup_of_a_rule_it_does_not_run() -> None:

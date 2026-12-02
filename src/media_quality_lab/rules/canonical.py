@@ -82,6 +82,16 @@ def _encode(value: Any) -> str:
     if value is False:
         return "false"
     if isinstance(value, str):
+        # RFC 8785 operates on UTF-8 text. A lone surrogate cannot be encoded as
+        # UTF-8, so it must be refused rather than escaped into "\ud800": two
+        # strings that differ only in an unpaired surrogate must never hash alike
+        # by accident, and a report that cannot be encoded is not a valid report.
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError as exc:
+            raise CanonicalJSONError(
+                f"string contains an unpaired surrogate and cannot be encoded as UTF-8: {exc}"
+            ) from None
         return json.dumps(value, ensure_ascii=False)
     if isinstance(value, int):
         return str(value)
@@ -142,12 +152,22 @@ def effective_config_sha256(
     *,
     profile_schema_version: str,
     checks: Sequence[Mapping[str, Any]],
+    registry_digest: str = "",
 ) -> str:
-    """Hash only what the evaluator consumes: resolved checks with their severity."""
-    payload = {
+    """Hash only what the evaluator consumes: resolved checks with their severity.
+
+    ``registry_digest`` is included because a resolved parameter is only meaningful
+    together with the registry that resolved it: if a default value changes in
+    code, every report produced afterwards must hash differently even when the
+    profile text is untouched. Code and tool versions are traced separately in
+    ``RunContext``; this hash covers configuration, not builds.
+    """
+    payload: dict[str, Any] = {
         "profile_schema_version": profile_schema_version,
         "checks": _ordered_checks(checks),
     }
+    if registry_digest:
+        payload["registry_digest"] = registry_digest
     return sha256_hex(canonical_json(payload))
 
 

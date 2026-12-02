@@ -132,7 +132,9 @@ def test_editing_prose_moves_the_document_hash_only() -> None:
 
     assert profile_sha256(edited) != base.profile_sha256
     assert effective_config_sha256(
-        profile_schema_version="1", checks=checks_payload(base)
+        profile_schema_version="1",
+        checks=checks_payload(base),
+        registry_digest=base.registry_digest,
     ) == base.effective_config_sha256
 
 
@@ -183,6 +185,10 @@ def test_effective_hash_ignores_profile_identity() -> None:
     """``profile_ref`` records identity; the effective config only covers settings."""
     base = load_profile(YAML_PROFILE)
     assert (
-        effective_config_sha256(profile_schema_version="1", checks=checks_payload(base))
+        effective_config_sha256(
+            profile_schema_version="1",
+            checks=checks_payload(base),
+            registry_digest=base.registry_digest,
+        )
         == base.effective_config_sha256
     )
