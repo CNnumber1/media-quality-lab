@@ -1,0 +1,284 @@
+{
+  "report_schema_version": "1",
+  "generated_by": "scripts/emit_migration_report.py",
+  "source": {
+    "legacy_rules": "config/quality_rules.json",
+    "legacy_rules_sha256": "e6b2c4adf2727def9b8d20036a23a3b7288c402ec9dafc5d136e9d2fee1b84cd",
+    "profile": "profiles/default.yaml"
+  },
+  "profile_identity": {
+    "profile_id": "short_video_upload",
+    "profile_version": "1.0.0",
+    "profile_schema_version": "1",
+    "profile_sha256": "6d911abcd6cbac8e638abee1ad341ae654933786d7a0fc2a8e45ff948d4615ec",
+    "effective_config_sha256": "a886412b2701c8bd525feecaf051a3aaece3b2d9e736b8eb35ad53a42c21f975",
+    "registry_digest": "acff73e352c653e54755cb6be350b47e25325eb912c238f3522a4e95d3f115b6"
+  },
+  "summary": {
+    "legacy_rules": 8,
+    "migrated_rules": 8,
+    "added_declarations": 3,
+    "profile_checks": 11,
+    "unexplained_checks": [],
+    "behavior_parity": true,
+    "mismatch_count": 0
+  },
+  "mismatches": [],
+  "rules": [
+    {
+      "legacy_key": "allowed_extensions",
+      "rule_id": "file.allowed_extension",
+      "legacy_severity": "FAIL",
+      "severity": "error",
+      "severity_origin": "registry_default",
+      "criteria": [
+        {
+          "legacy_field": "values",
+          "criteria_field": "allowed_extensions",
+          "legacy_value": [
+            ".mp4",
+            ".mov"
+          ],
+          "profile_value": [
+            ".mp4",
+            ".mov"
+          ],
+          "matched": true
+        }
+      ],
+      "params": {},
+      "verdict": "identical"
+    },
+    {
+      "legacy_key": "video_stream",
+      "rule_id": "file.video_stream_required",
+      "legacy_severity": "FAIL",
+      "severity": "error",
+      "severity_origin": "registry_default",
+      "criteria": [
+        {
+          "legacy_field": "required",
+          "criteria_field": "required",
+          "legacy_value": true,
+          "profile_value": true,
+          "matched": true
+        }
+      ],
+      "params": {},
+      "verdict": "identical"
+    },
+    {
+      "legacy_key": "resolution",
+      "rule_id": "video.resolution",
+      "legacy_severity": "FAIL",
+      "severity": "error",
+      "severity_origin": "registry_default",
+      "criteria": [
+        {
+          "legacy_field": "min_long_edge",
+          "criteria_field": "min_long_edge",
+          "legacy_value": 1280,
+          "profile_value": 1280,
+          "matched": true
+        },
+        {
+          "legacy_field": "min_short_edge",
+          "criteria_field": "min_short_edge",
+          "legacy_value": 720,
+          "profile_value": 720,
+          "matched": true
+        }
+      ],
+      "params": {},
+      "verdict": "identical"
+    },
+    {
+      "legacy_key": "frame_rate",
+      "rule_id": "video.frame_rate",
+      "legacy_severity": "FAIL",
+      "severity": "error",
+      "severity_origin": "registry_default",
+      "criteria": [
+        {
+          "legacy_field": "min_fps",
+          "criteria_field": "min_fps",
+          "legacy_value": 24,
+          "profile_value": 24,
+          "matched": true
+        },
+        {
+          "legacy_field": "max_fps",
+          "criteria_field": "max_fps",
+          "legacy_value": 60,
+          "profile_value": 60,
+          "matched": true
+        }
+      ],
+      "params": {},
+      "verdict": "identical"
+    },
+    {
+      "legacy_key": "duration",
+      "rule_id": "video.duration",
+      "legacy_severity": "FAIL",
+      "severity": "error",
+      "severity_origin": "registry_default",
+      "criteria": [
+        {
+          "legacy_field": "min_seconds",
+          "criteria_field": "min_seconds",
+          "legacy_value": 1,
+          "profile_value": 1,
+          "matched": true
+        },
+        {
+          "legacy_field": "max_seconds",
+          "criteria_field": "max_seconds",
+          "legacy_value": 180,
+          "profile_value": 180,
+          "matched": true
+        }
+      ],
+      "params": {},
+      "verdict": "identical"
+    },
+    {
+      "legacy_key": "audio_stream",
+      "rule_id": "file.audio_stream_required",
+      "legacy_severity": "WARNING",
+      "severity": "warning",
+      "severity_origin": "profile_override",
+      "criteria": [
+        {
+          "legacy_field": "required",
+          "criteria_field": "required",
+          "legacy_value": true,
+          "profile_value": true,
+          "matched": true
+        }
+      ],
+      "params": {},
+      "verdict": "identical"
+    },
+    {
+      "legacy_key": "video_codec",
+      "rule_id": "video.codec",
+      "legacy_severity": "WARNING",
+      "severity": "warning",
+      "severity_origin": "profile_override",
+      "criteria": [
+        {
+          "legacy_field": "allowed",
+          "criteria_field": "allowed",
+          "legacy_value": [
+            "h264",
+            "hevc"
+          ],
+          "profile_value": [
+            "h264",
+            "hevc"
+          ],
+          "matched": true
+        }
+      ],
+      "params": {},
+      "verdict": "identical"
+    },
+    {
+      "legacy_key": "video_bitrate",
+      "rule_id": "video.bitrate",
+      "legacy_severity": "WARNING",
+      "severity": "warning",
+      "severity_origin": "profile_override",
+      "criteria": [
+        {
+          "legacy_field": "min_bps",
+          "criteria_field": "min_bps",
+          "legacy_value": 1000000,
+          "profile_value": 1000000,
+          "matched": true
+        }
+      ],
+      "params": {},
+      "verdict": "identical"
+    }
+  ],
+  "added_declarations": [
+    {
+      "rule_id": "video.black_screen",
+      "reason": "legacy 流程未参数化，值来自 video_analyzer 的函数默认参数",
+      "params": [
+        {
+          "analyzer_argument": "black_min_duration",
+          "profile_param": "min_candidate_duration_seconds",
+          "value": 2.0,
+          "declared": true
+        },
+        {
+          "analyzer_argument": "black_picture_ratio",
+          "profile_param": "black_picture_ratio",
+          "value": 0.98,
+          "declared": true
+        },
+        {
+          "analyzer_argument": "black_pixel_threshold",
+          "profile_param": "black_pixel_threshold",
+          "value": 0.1,
+          "declared": true
+        }
+      ],
+      "criteria": {}
+    },
+    {
+      "rule_id": "video.freeze",
+      "reason": "legacy 流程未参数化，值来自 video_analyzer 的函数默认参数",
+      "params": [
+        {
+          "analyzer_argument": "freeze_min_duration",
+          "profile_param": "min_candidate_duration_seconds",
+          "value": 2.0,
+          "declared": true
+        },
+        {
+          "analyzer_argument": "freeze_noise",
+          "profile_param": "freeze_noise_threshold",
+          "value": 0.001,
+          "declared": true
+        }
+      ],
+      "criteria": {}
+    },
+    {
+      "rule_id": "video.blur",
+      "reason": "legacy 流程未参数化，值来自 video_analyzer 的函数默认参数",
+      "params": [
+        {
+          "analyzer_argument": "sample_fps",
+          "profile_param": "sample_interval_seconds",
+          "value": 1.0,
+          "declared": true
+        }
+      ],
+      "criteria": {}
+    }
+  ],
+  "dropped_legacy_fields": {
+    "enabled": "checks[] 的存在与否就是开关，不需要显式字段",
+    "message": "自由文本改由 Finding.message_code + 报告渲染层负责，配置不再持有文案",
+    "severity": "拆成 severity_override：只有偏离 Registry 默认值时才写"
+  },
+  "known_differences": [
+    {
+      "area": "报告文案",
+      "detail": "旧流程把 message 直接写进 CSV，新模型由 Finding.message_code 生成文案；判定口径不变，文本措辞会变。基线 CSV 因此不可逐字符比对。"
+    },
+    {
+      "area": "状态语义",
+      "detail": "旧 overall_status 把“未检查”和“通过”混在一起；新模型拆成 ExecutionStatus 与 EvaluationStatus，未执行不再计为 PASS。"
+    },
+    {
+      "area": "规则生效范围",
+      "detail": "旧流程固定执行 8 条规则；Profile 决定执行哪些规则，本文件 11 条即当前默认集合。"
+    }
+  ]
+}

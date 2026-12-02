@@ -1,0 +1,113 @@
+# 短视频平台上传质检 —— 仓库默认 Profile（S1-3.2 起唯一的配置入口）。
+#
+# 这份文件是 config/quality_rules.json 的迁移结果：8 条规则的阈值与严重级别逐项
+# 对齐旧配置，另把原先硬编码在 analysis/video_analyzer.py 函数签名里的黑屏、冻结、
+# 模糊测量参数提成显式声明。逐字段对照与验证命令见
+# docs/migration/quality_rules_json_to_profile.md。
+#
+# 三个值得写下来的约定：
+#
+# 1. checks[] 的存在与否就是开关。旧配置用 `enabled: false` 停用规则，新模型里
+#    不写这条 check 即可；开关状态因此不再需要额外字段，也不会出现
+#    "enabled=false 但仍被别的字段引用" 这种半开状态。
+# 2. severity 只在需要偏离 Registry 默认值时才写。旧配置里三条 WARNING 规则
+#    （音频流、编码、码率）显式钉住 warning：这不是冗余，而是把"我们验证过的
+#    响度"固定下来，避免 Registry 默认值日后提高时静默变严。
+# 3. criteria 是业务判断，params 是测量口径。事件规则（黑屏/冻结/模糊）本阶段只
+#    迁移测量参数、criteria 留空：旧流程只记录异常、不下判定，迁移不替业务方
+#    发明阈值。补判定时同时升 profile_version。
+#
+# 任何 criteria / params / checks 变化都会改变 effective_config_sha256，等于换
+# 了一份报告身份，历史 run 的可比性必须重新确认。
+profile_schema_version: "1"
+profile_id: short_video_upload
+profile_version: "1.0.0"
+name: 短视频平台上传质检
+description: >-
+  模拟短视频平台对上传成品的基础准出检查：容器与流布局、分辨率、帧率、时长、
+  编码与码率，加上黑屏、冻结、模糊三项异常测量。阈值沿用迁移前的
+  config/quality_rules.json，事件类规则只测量不判定。
+notes:
+  migrated_from: config/quality_rules.json（schema_version 1）
+  parity: >-
+    8 条旧规则的阈值与严重级别逐项保持不变，等同于把旧配置换一种写法；三条事件
+    规则是新增的显式声明，参数取自 video_analyzer 迁移前的硬编码默认值，因此检测
+    行为同样不变。
+  criteria_policy: >-
+    事件规则的判定条件留空属于显式决定，不是遗漏：旧流程只记录异常、不下判定，
+    迁移不替业务方发明阈值。
+  review: docs/migration/quality_rules_json_to_profile.md
+
+checks:
+  # ---------- 容器与流布局 ----------
+  - rule_id: file.allowed_extension
+    criteria:
+      allowed_extensions:
+        - ".mp4"
+        - ".mov"
+
+  - rule_id: file.video_stream_required
+    criteria:
+      required: true
+
+  # 旧配置 severity: WARNING。钉住 override，避免 Registry 默认值变化后静默变严。
+  - rule_id: file.audio_stream_required
+    criteria:
+      required: true
+    severity_override: warning
+
+  # ---------- 画面几何 ----------
+  - rule_id: video.resolution
+    criteria:
+      min_long_edge: 1280
+      min_short_edge: 720
+
+  - rule_id: video.frame_rate
+    criteria:
+      min_fps: 24
+      max_fps: 60
+
+  - rule_id: video.duration
+    criteria:
+      min_seconds: 1
+      max_seconds: 180
+
+  # ---------- 编码与码率（推荐项，不阻断上传） ----------
+  - rule_id: video.codec
+    criteria:
+      allowed:
+        - h264
+        - hevc
+    severity_override: warning
+
+  - rule_id: video.bitrate
+    criteria:
+      min_bps: 1000000
+    severity_override: warning
+
+  # ---------- 异常测量（本阶段只测量，不下判定） ----------
+  # 参数与 video_analyzer 迁移前的默认值一一对应：
+  #   black_min_duration        -> min_candidate_duration_seconds
+  #   black_picture_ratio       -> black_picture_ratio
+  #   black_pixel_threshold     -> black_pixel_threshold
+  # 显式写出而不是依赖 Registry 默认值，是为了让"迁移来的口径"在文件里可见。
+  - rule_id: video.black_screen
+    params:
+      min_candidate_duration_seconds: 2.0
+      black_picture_ratio: 0.98
+      black_pixel_threshold: 0.10
+    criteria: {}
+
+  #   freeze_min_duration -> min_candidate_duration_seconds
+  #   freeze_noise        -> freeze_noise_threshold
+  - rule_id: video.freeze
+    params:
+      min_candidate_duration_seconds: 2.0
+      freeze_noise_threshold: 0.001
+    criteria: {}
+
+  #   sample_fps -> sample_interval_seconds
+  - rule_id: video.blur
+    params:
+      sample_interval_seconds: 1.0
+    criteria: {}

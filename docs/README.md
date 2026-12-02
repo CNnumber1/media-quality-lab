@@ -9,12 +9,14 @@ Media Quality Lab 的详细说明按主题拆分在本目录，`README.md` 只�
 | [quality-experiment.md](quality-experiment.md) | HEVC 码率梯度实验设计、指标口径、四档实测结果与结论、实验局限 | 关心"码率—质量"数据的人 |
 | [reproduction.md](reproduction.md) | 从零复现实验的完整步骤、校验点、产物清单与常见失败处置 | 要重跑实验或换素材的人 |
 | [rules-registry.md](rules-registry.md) | 规则注册表语义：默认参数归属、Registry digest、Runtime Prerequisites 与 Check Dependencies 的区别 | 要加规则或改默认值的人 |
+| [migration/quality_rules_json_to_profile.md](migration/quality_rules_json_to_profile.md) | 旧 `config/quality_rules.json` 到 `profiles/default.yaml` 的逐字段对照、被丢弃字段的理由、行为等价性验证方法 | 要弄清"配置为什么长这样"的人 |
 
 ## 推荐阅读顺序
 
 1. 只想跑通批量质检：`README.md` 的「快速开始」→ [usage.md](usage.md)。
 2. 想改代码或加规则：[architecture.md](architecture.md) → `tests/` 下的对应用例。
 3. 想复现或扩展码率实验：[quality-experiment.md](quality-experiment.md) → [reproduction.md](reproduction.md)。
+4. 想问"这条阈值凭什么这么定"：[migration/quality_rules_json_to_profile.md](migration/quality_rules_json_to_profile.md) → [rules-registry.md](rules-registry.md)。
 
 ## 文档约定
 

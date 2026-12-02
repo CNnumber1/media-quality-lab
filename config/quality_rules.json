@@ -1,4 +1,7 @@
-﻿{
+{
+  "_deprecated": true,
+  "_deprecated_by": "profiles/default.yaml",
+  "_deprecated_note": "自 S1-3.2 起 Profile 是唯一配置入口，本文件仅由尚未切换的旧批量流程读取，S1-3.3 接通 inspect 后删除。逐字段对照见 docs/migration/quality_rules_json_to_profile.md。",
   "schema_version": 1,
   "profile_id": "short_video_upload",
   "profile_name": "短视频平台上传质检（初版）",
