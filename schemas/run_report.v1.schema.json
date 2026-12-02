@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "run_report.v1.schema.json",
   "title": "RunReport v1",
-  "description": "The authoritative machine-readable result of one batch run. CSV files are exports of this document, not a parallel source of truth.",
+  "description": "The authoritative machine-readable result of one batch run. This JSON document is the only report output the inspect command produces.",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -98,8 +98,7 @@ MediaQualityLab/
 │   ├── rules/                  # Profile Loader（解析 / Schema / 语义校验）与规则 Registry
 │   ├── models/                 # RunReport、AssetResult、CheckResult、Finding 等数据模型
 │   ├── core/                   # toolchain / scanner / probe
-│   ├── analysis/               # video_analyzer（黑屏、冻结、模糊、信号统计）
-│   └── reporting/              # reporter（CSV 导出）
+│   └── analysis/               # video_analyzer（黑屏、冻结、模糊、信号统计）
 ├── profiles/                   # quality profile（default.yaml 是唯一默认规则来源）
 ├── scripts/                    # 码率梯度实验三步 + 迁移报告生成 + 发布卫生检查
 ├── examples/                   # 可直接运行的最小示例

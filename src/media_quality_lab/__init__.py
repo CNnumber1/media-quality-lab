@@ -14,8 +14,6 @@ The package is organised by responsibility:
     The CLI subcommands: ``inspect`` and ``profile validate``.
 ``media_quality_lab.rules``
     Profile loading, resolution and the rule registry.
-``media_quality_lab.reporting``
-    CSV export used by the bitrate-ladder experiment scripts.
 ``media_quality_lab.cli``
     The command-line entry point (``python -m media_quality_lab``).
 
@@ -33,7 +31,6 @@ from .core.scanner import scan_videos
 from .core.toolchain import Toolchain, ToolchainError, load_toolchain
 from .inspection.runner import inspect_directory
 from .paths import PROJECT_ROOT
-from .reporting.reporter import export_to_csv
 
 __version__ = "0.2.0"
 
@@ -43,7 +40,6 @@ __all__ = [
     "Toolchain",
     "ToolchainError",
     "analyze_video",
-    "export_to_csv",
     "inspect_directory",
     "load_toolchain",
     "probe_video",

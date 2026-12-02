@@ -45,10 +45,8 @@ src/media_quality_lab/
 │   ├── toolchain.py
 │   ├── scanner.py
 │   └── probe.py
-├── analysis/            # 媒体分析：需要解码/滤镜的深度检测
-│   └── video_analyzer.py
-└── reporting/           # 输出：结果落盘
-    └── reporter.py
+└── analysis/            # 媒体分析：需要解码/滤镜的深度检测
+    └── video_analyzer.py
 ```
 
 `tests/` 按包内模块一一对应；`scripts/` 是码率梯度实验的三个可执行脚本（生成样本 / 跑指标 / 画曲线）加一个迁移报告生成脚本；`examples/` 是直接调用包的示例。
@@ -70,7 +68,6 @@ src/media_quality_lab/
 | `core/scanner.py` | 列出目录第一层受支持扩展名的文件并排序 | 仅标准库 | 不递归、不校验文件是否真为视频 |
 | `core/probe.py` | 调 FFprobe 取流信息，把脏值归一化为 `None` | `toolchain` 提供的 ffprobe 路径 | 不做业务判定 |
 | `analysis/video_analyzer.py` | 两遍 FFmpeg 滤镜：① 全帧率 `blackdetect` / `freezedetect`；② 每秒抽样 `blurdetect` / `signalstats` | 调用方传入的 ffmpeg 路径 | 不设置阈值 |
-| `reporting/reporter.py` | 把字典列表写成 CSV（`utf-8-sig`），供 `export_to_csv` 公共 API 使用 | 仅标准库 | 不做字段筛选；`inspect` 不用它，权威输出是 `run_report.json` |
 
 依赖方向是严格的单向：
 
