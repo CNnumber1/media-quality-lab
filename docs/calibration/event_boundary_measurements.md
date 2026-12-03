@@ -180,7 +180,48 @@ KoNViD 那 200 条里 9 条无音轨、产出 67 条 `not_applicable`，说明�
 | G18 | 全片静音被分类为 `leading`，且累计时长略大于素材 | "整段无声是否违规"缺少直接信号 |
 | G19 | 片尾未结束的事件不进累计时长 | "整段黑屏/整段冻结"在累计口径下为 0，规则会放过 |
 
-## 11. 复现
+## 11. 断言覆盖矩阵（23 个样本）
+
+`tests/integration/test_event_detection_fixtures.py` 对 23 个样本全部有断言，
+每个样本至少被一条测试锁定。写这张表的目的很直接：样本存在但没有断言，等于
+测量结论没有任何保护，"文档说有、代码不管"的偏差没人会发现。
+
+| 样本 | 类型 | 锁定的断言 | 性质 |
+| --- | --- | --- | --- |
+| `black_none` | 黑屏 | `test_black_screen_absent_has_no_event` | 无事件（防误报） |
+| `black_1f_0p033` | 黑屏 | `test_black_screen_duration_matches_construction` | 半帧精度时长 |
+| `black_14f_0p467` | 黑屏 | 同上 | 半帧精度时长 |
+| `black_15f_0p500` | 黑屏 | 同上 | 半帧精度时长 |
+| `black_24f_0p800` | 黑屏 | 同上 | 半帧精度时长 |
+| `black_eof_0p600` | 黑屏 | `test_black_screen_at_eof_is_unclosed_and_uncounted` | EOF 未闭合（G19） |
+| `freeze_none` | 冻结 | `test_freeze_absent_has_no_event` | 无事件（防误报） |
+| `freeze_15f_0p500` | 冻结 | `test_freeze_duration_matches_construction` | 半帧精度时长 |
+| `freeze_45f_1p500` | 冻结 | `test_freeze_long_duration_is_a_single_closed_event` | 长事件不拆分（宽松容差） |
+| `freeze_eof_0p600` | 冻结 | `test_freeze_at_eof_is_unclosed` | EOF 未闭合 |
+| `blur_sigma0` | 模糊 | `test_blur_score_increases_with_sigma`、`test_blur_sigma1_is_measured_and_sits_between_neighbours` | 基线参照 + 单调性 |
+| `blur_sigma1` | 模糊 | `test_blur_sigma1_is_measured_and_sits_between_neighbours` | 有效测量 + 落在相邻档之间 |
+| `blur_sigma3` | 模糊 | 同 blur 两条 | 单调性中间档 |
+| `blur_sigma6` | 模糊 | `test_blur_score_increases_with_sigma` | 单调性上沿 |
+| `silence_none` | 音频 | `test_silence_absent_has_no_event_but_metrics_are_measured` | 无事件 + 测量确实完成 |
+| `silence_internal_2s` | 音频 | `test_silence_position_is_classified` | 位置 = internal |
+| `silence_leading_1p5s` | 音频 | 同上 | 位置 = leading |
+| `silence_trailing_1p5s` | 音频 | 同上 | 位置 = trailing |
+| `silence_whole_3s` | 音频 | `test_silence_whole_file_is_one_interval_covering_the_file`、`test_silence_whole_file_position_is_leading_only_known_gap` | 覆盖整段 + G18 现状回归锁 |
+| `audio_absent` | 音频 | `test_absent_audio_track_raises_instead_of_returning_empty_metrics` | 契约：抛错而非空指标 |
+| `clip_reference` | 音频 | `test_clipping_ratio_is_blind_on_lossy_media` | 对照组 |
+| `clip_saturated` | 音频 | 同上 | 有损链路削波盲区（G16） |
+| `clip_hard_clipped` | 音频 | 同上 | 有损链路削波盲区（G16） |
+
+两点需要说清楚：
+
+* `freeze_45f_1p500` 用 0.1 s 的宽松容差，不用半帧。它是"长冻结不被拆段"的
+  证据，帧级边界依赖 FFmpeg 构建版本，写死会在换构建时误报——这是 N1 结论
+  只对已验证工具链成立（P2）在测试层的对应处理。
+* `silence_whole_3s` 的 position 断言锁的是**当前行为**（`leading`），不是期望
+  行为，见 G18。修 `position` 语义要动枚举与判定口径，属于需要裁决的设计变更，
+  工程侧不擅自改；这条断言变红就说明有人动了它，应同步改写覆盖断言与缺口登记。
+
+## 12. 复现
 
 ```powershell
 # 生成 23 个样本并回填实测值（约 8 秒）

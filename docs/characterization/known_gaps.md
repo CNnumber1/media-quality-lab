@@ -210,6 +210,26 @@ direct signal; it can only be inferred from "one silence event covers ~100 % of 
 This is exactly the question GPT flagged as a business prerequisite ("is a fully silent
 asset a violation?") — the current implementation cannot answer it from a dedicated field.
 
+Status: **open, not doc-only closable.** A silence interval that starts at 0 and ends at
+the file boundary is semantically both a leading and a trailing silence; reporting only
+`leading` means a profile that constrains `max_trailing_seconds` alone passes an asset with
+no audio at all. That is the "wrong measurement read as a normal measurement → wrong PASS"
+class, so recording it here is not enough by itself.
+
+Two tests now pin the behaviour:
+
+* `test_silence_whole_file_is_one_interval_covering_the_file` — the interval must cover
+  0 → end and the total must equal the asset length.
+* `test_silence_whole_file_position_is_leading_only_known_gap` — a characterization lock:
+  it asserts the current `leading`, so any change to position semantics turns red instead
+  of drifting silently.
+
+The fix itself is not applied: adding `whole` (or reporting both `leading` and `trailing`)
+changes the position enum and which rules fire, and whether a fully silent asset is a
+violation is a business call. Scope of the decision to make: position enum + whether the
+interval counts against one limit, both limits, or a dedicated one. Until then, any profile
+that relies on trailing silence must be treated as blind to fully silent assets.
+
 ## G19 — Events still open at EOF are excluded from total duration
 
 `blackdetect`/`freezedetect` only print an end time when the event closes, so an anomaly

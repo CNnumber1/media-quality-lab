@@ -36,6 +36,10 @@ FRAME = 1 / FPS
 #: 测量侧只允许半个帧的误差：多出来的部分意味着检测器改了口径，不是噪声。
 TOLERANCE = FRAME / 2
 
+#: 长事件的宽松容差：帧级精度依赖 FFmpeg 构建版本，跨版本断言的只有量级和
+#: 闭合性，不是最后一位小数（见 known_gaps 中关于工具链基线的记录）。
+LOOSE_TOLERANCE = 0.1
+
 CASES_UNDER_TEST = (
     "black_none",
     "black_1f_0p033",
@@ -45,13 +49,17 @@ CASES_UNDER_TEST = (
     "black_eof_0p600",
     "freeze_none",
     "freeze_15f_0p500",
+    "freeze_45f_1p500",
     "freeze_eof_0p600",
     "blur_sigma0",
+    "blur_sigma1",
     "blur_sigma3",
     "blur_sigma6",
+    "silence_none",
     "silence_internal_2s",
     "silence_leading_1p5s",
     "silence_trailing_1p5s",
+    "silence_whole_3s",
     "clip_reference",
     "clip_saturated",
     "clip_hard_clipped",
@@ -204,6 +212,22 @@ def test_freeze_at_eof_is_unclosed(
     assert events[0].get("end_seconds") is None
 
 
+def test_freeze_long_duration_is_a_single_closed_event(
+    fixtures: dict[str, Path], ffmpeg_pair: tuple[Path, Path]
+) -> None:
+    """1.5 秒（45 帧）冻结必须报成一段闭合事件，且只锁定量级而非帧级边界。
+
+    这条与 ``freeze_15f_0p500`` 分开写，是因为它验证的是另一类事实：长冻结
+    不会被检测器自己拆成多段。起止点的帧级精度依赖 FFmpeg 构建版本，写死
+    会让 CI 在换构建时误报（见 P2 与工具链基线记录）。
+    """
+    report = _video(fixtures["freeze_45f_1p500"], ffmpeg_pair[0])["freeze"]
+    durations = _closed_durations(report)
+    assert len(durations) == 1, f"45 帧冻结期望 1 段闭合事件，实测 {durations}"
+    assert durations[0] == pytest.approx(1.5, abs=LOOSE_TOLERANCE)
+    assert report["event_count"] == 1
+
+
 def test_blur_score_increases_with_sigma(
     fixtures: dict[str, Path], ffmpeg_pair: tuple[Path, Path]
 ) -> None:
@@ -217,6 +241,23 @@ def test_blur_score_increases_with_sigma(
         for case_id in ("blur_sigma0", "blur_sigma3", "blur_sigma6")
     ]
     assert scores[0] < scores[1] < scores[2]
+
+
+def test_blur_sigma1_is_measured_and_sits_between_neighbours(
+    fixtures: dict[str, Path], ffmpeg_pair: tuple[Path, Path]
+) -> None:
+    """弱模糊（sigma=1）必须真的测出分数，并落在清晰基线与更强模糊之间。
+
+    断言的是"有效且有序"，不是具体数值：6.10 只在这套 320x240、testsrc2
+    素材上成立，换分辨率或内容绝对值就会漂移——这也是 KoNViD 上的绝对值
+    不能直接当业务阈值的原因。分数在下沿位置同时说明一件事：合成样本对
+    弱模糊的敏感度有限，``blur`` 的分辨能力不能靠这一条外推到真实素材。
+    """
+    score = float(_video(fixtures["blur_sigma1"], ffmpeg_pair[0])["blur"]["score_mean"])
+    reference = float(_video(fixtures["blur_sigma0"], ffmpeg_pair[0])["blur"]["score_mean"])
+    stronger = float(_video(fixtures["blur_sigma3"], ffmpeg_pair[0])["blur"]["score_mean"])
+    assert score > 0.0, "弱模糊样本没有测出有效分数"
+    assert reference < score < stronger
 
 
 @pytest.mark.parametrize(
@@ -237,6 +278,66 @@ def test_silence_position_is_classified(
     events = [event for event in audio["silence"]["events"] if isinstance(event, dict)]
     assert len(events) == 1
     assert events[0]["position"] == position
+
+
+def test_silence_absent_has_no_event_but_metrics_are_measured(
+    fixtures: dict[str, Path], ffmpeg_pair: tuple[Path, Path]
+) -> None:
+    """全程有声的素材不许报静音，同时音频侧必须真的测出了东西。
+
+    第二条和第一条同等重要：一份"零静音事件"的报告如果是靠测量失败换来的，
+    它和"真的没有静音"在报告里长得一模一样，但结论完全不可信。
+    """
+    audio = analyze_audio(fixtures["silence_none"], ffmpeg_pair[0], duration_seconds=3.0)
+    silence = audio["silence"]
+    assert silence["event_count"] == 0
+    assert [event for event in silence["events"] if isinstance(event, dict)] == []
+    assert silence["total_duration_seconds"] == pytest.approx(0.0, abs=1e-9)
+    assert audio["loudness"]["integrated_lufs"] == pytest.approx(-23.7, abs=1.0)
+    assert audio["loudness"]["true_peak_dbfs"] is not None
+    assert audio["samples"]["clipping_ratio"] == pytest.approx(0.0, abs=1e-9)
+
+
+def test_silence_whole_file_is_one_interval_covering_the_file(
+    fixtures: dict[str, Path], ffmpeg_pair: tuple[Path, Path]
+) -> None:
+    """整段无声必须报成一段覆盖全片的区间，且累计时长就是片长。
+
+    只要累计时长掉到 0，任何靠 ``max_total_seconds`` 拦静音的规则都会放过
+    一份全片无声的素材——这正是 EOF 未闭合事件在视频侧暴露的同一类语义。
+    """
+    audio = analyze_audio(fixtures["silence_whole_3s"], ffmpeg_pair[0], duration_seconds=3.0)
+    silence = audio["silence"]
+    events = [event for event in silence["events"] if isinstance(event, dict)]
+    assert silence["event_count"] == 1
+    assert len(events) == 1
+    event = events[0]
+    assert event["start_seconds"] == pytest.approx(0.0, abs=LOOSE_TOLERANCE / 2)
+    assert event["end_seconds"] == pytest.approx(3.0, abs=LOOSE_TOLERANCE)
+    assert event["duration_seconds"] == pytest.approx(3.0, abs=LOOSE_TOLERANCE)
+    assert silence["total_duration_seconds"] == pytest.approx(3.0, abs=LOOSE_TOLERANCE)
+
+
+def test_silence_whole_file_position_is_leading_only_known_gap(
+    fixtures: dict[str, Path], ffmpeg_pair: tuple[Path, Path]
+) -> None:
+    """已知缺口 G18 的回归锁：全片静音当前只被标成 ``leading``。
+
+    这不是期望行为，是当前行为，写在这里是为了不让它静默漂移。覆盖 0 到片尾
+    的区间在语义上同时贴着片头和片尾，只标 ``leading`` 会让"只看 ``trailing``
+    的规则"漏掉整段无声的素材，属于可能产出错误 PASS 的测量语义缺陷。
+
+    修法要动 ``position`` 的枚举与判定口径（是否新增 whole、是否在 leading 和
+    trailing 两侧双算），那是需要裁决的设计变更，工程侧不擅自改；本条断言一旦
+    变红，说明位置语义已经动了，应同步改写 ``test_silence_whole_file_is_one_
+    interval_covering_the_file`` 并更新 G18 的登记状态。
+    """
+    audio = analyze_audio(fixtures["silence_whole_3s"], ffmpeg_pair[0], duration_seconds=3.0)
+    events = [event for event in audio["silence"]["events"] if isinstance(event, dict)]
+    assert len(events) == 1
+    assert events[0]["position"] == "leading", (
+        "全片静音的位置分类变了：请确认是否已修复 G18，并同步更新覆盖整段的断言"
+    )
 
 
 def test_clipping_ratio_is_blind_on_lossy_media(
