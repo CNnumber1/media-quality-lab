@@ -15,18 +15,20 @@
 #    响度"固定下来，避免 Registry 默认值日后提高时静默变严。
 # 3. criteria 是业务判断，params 是测量口径。事件规则（黑屏/冻结/模糊）本阶段只
 #    迁移测量参数、criteria 留空：旧流程只记录异常、不下判定，迁移不替业务方
-#    发明阈值。补判定时同时升 profile_version。
+#    发明阈值。S1-5 加入的音频规则与容器时序规则同理，只测量。补判定时同时升
+#    profile_version。
 #
 # 任何 criteria / params / checks 变化都会改变 effective_config_sha256，等于换
 # 了一份报告身份，历史 run 的可比性必须重新确认。
 profile_schema_version: "1"
 profile_id: short_video_upload
-profile_version: "1.0.0"
+profile_version: "1.1.0"
 name: 短视频平台上传质检
 description: >-
   模拟短视频平台对上传成品的基础准出检查：容器与流布局、分辨率、帧率、时长、
-  编码与码率，加上黑屏、冻结、模糊三项异常测量。阈值沿用迁移前的
-  config/quality_rules.json，事件类规则只测量不判定。
+  编码与码率，加上黑屏、冻结、模糊三项画面异常测量，以及 S1-5 接入的六项音频
+  测量与音视频流时长差。判定阈值沿用迁移前的 config/quality_rules.json；事件
+  类与音频类规则只测量不判定。
 notes:
   migrated_from: config/quality_rules.json（schema_version 1）
   parity: >-
@@ -34,8 +36,12 @@ notes:
     规则是新增的显式声明，参数取自 video_analyzer 迁移前的硬编码默认值，因此检测
     行为同样不变。
   criteria_policy: >-
-    事件规则的判定条件留空属于显式决定，不是遗漏：旧流程只记录异常、不下判定，
-    迁移不替业务方发明阈值。
+    事件规则与音频规则的判定条件留空属于显式决定，不是遗漏：旧流程只记录异常、
+    不下判定，迁移不替业务方发明阈值。
+  s15_audio_chain: >-
+    1.1.0 加入六条音频规则（响度、LRA、样本峰值、真峰值、削波、静音）与音视频流
+    时长差，全部 criteria 为空。profile_version 提升是因为 checks 集合变化改变了
+    effective_config_sha256，1.0.0 的历史 run 与本版本不具备逐字节可比性。
   review: docs/migration/quality_rules_json_to_profile.md
 
 checks:
@@ -110,4 +116,36 @@ checks:
   - rule_id: video.blur
     params:
       sample_interval_seconds: 1.0
+    criteria: {}
+
+  # ---------- 音频测量链与容器时序（S1-5 接入，本阶段只测量，不下判定） ----------
+  # 六条音频规则各占一个数字，是为了让 Profile 能单独要响度而不同时继承一个
+  # 它没同意过的峰值上限。测量本身共用两次 FFmpeg 解码：ebur128 出响度、LRA 与
+  # 真峰值，astats + silencedetect 出样本峰值、削波比例与静音区间。
+  # criteria 仍留空：见文件开头第 3 条约定，阈值等真实数据集分布出来再定。
+  - rule_id: audio.integrated_loudness
+    criteria: {}
+
+  - rule_id: audio.loudness_range
+    criteria: {}
+
+  - rule_id: audio.sample_peak
+    criteria: {}
+
+  - rule_id: audio.true_peak
+    criteria: {}
+
+  - rule_id: audio.clipping
+    criteria: {}
+
+  # 静音是"一条规则、三种位置"，位置是事件的属性而不是另一套算法；
+  # 噪声门限与最短候选时长属于测量口径，所以显式写出。
+  - rule_id: audio.silence
+    params:
+      silence_noise_threshold_db: -50.0
+      min_candidate_duration_seconds: 1.0
+    criteria: {}
+
+  # 容器层面的时序观察：音视频流时长差。它只报告差值，不宣称 A/V 同步。
+  - rule_id: av_timing.stream_duration_consistency
     criteria: {}

@@ -137,6 +137,23 @@ told apart only by their absolute path — exactly what must not be published.
 Identity should be a run-scoped `asset_id` backed by the content hash plus a
 relative display name, not the file name.
 
+## G15 — A `not_applicable` check does not say why it did not run
+
+`ensure_prerequisites()` raises `CheckSkipped` with a code (`NO_AUDIO_STREAM`,
+`NO_VIDEO_STREAM`, `FFMPEG_FILTER_MISSING`, …), but `CheckResult` has no field to
+carry it: the report records `execution_status = not_applicable` and nothing else.
+`error` is reserved for `failed` and rejected by the model for any other status, and
+`check_result.v1.schema.json` is `additionalProperties: false`, so the reason is
+dropped at the model boundary. A reader cannot tell "this asset has no audio track"
+from "this build's FFmpeg lacks `ebur128`" — both surface as the same status and both
+make the run `partial`.
+
+Cost is rising with S1-5: seven of the eighteen default-profile checks now depend on an
+audio stream, so an audio-less asset produces seven unexplained `not_applicable` rows.
+Closing it means an optional `skip_reason` object (`code`, `message`) on `CheckResult`,
+a schema revision, and reporting it next to the status in the CLI summary. Not done in
+S1-5 because the report contract is frozen at 1.0 and widening it needs its own review.
+
 ## Observations that are not defects
 
 * `defective_black_freeze.mp4` reports `duration = 7.04 s` for 7.0 s of source:

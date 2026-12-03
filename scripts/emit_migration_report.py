@@ -92,6 +92,22 @@ ANALYZER_PARAMS: dict[str, dict[str, str]] = {
     "video.blur": {"sample_interval_seconds": "sample_fps"},
 }
 
+#: Checks a later scope added to the default profile. They are not migration
+#: claims, so they are named here instead of being silently tolerated: the report
+#: has to say which rules the default profile runs that the legacy document never
+#: had. They must also carry no criteria - an uncalibrated threshold riding into
+#: the default profile under the banner of "same as before" is exactly the defect
+#: this list exists to prevent.
+SCOPE_ADDITIONS: dict[str, str] = {
+    "audio.integrated_loudness": "S1-5 音频测量链：响度只报数值，目标与容差等数据集标定",
+    "audio.loudness_range": "S1-5 音频测量链：LRA 描述动态，不与响度互换",
+    "audio.sample_peak": "S1-5 音频测量链：样本峰值，与真峰值分开量",
+    "audio.true_peak": "S1-5 音频测量链：真峰值，越界是转码风险信号而非削波证据",
+    "audio.clipping": "S1-5 音频测量链：满幅样本比例与 flat factor",
+    "audio.silence": "S1-5 音频测量链：静音按 leading/internal/trailing 三种位置报",
+    "av_timing.stream_duration_consistency": "S1-5 容器时序观察：只报音视频流时长差",
+}
+
 
 # ---------------------------------------------------------------------------
 # helpers
@@ -214,13 +230,41 @@ def build_report(legacy_path: Path, profile_path: Path) -> dict[str, Any]:
             }
         )
 
-    explained = set(LEGACY_RULES[key][0] for key in LEGACY_RULES) | set(ANALYZER_PARAMS)
+    explained = (
+        set(LEGACY_RULES[key][0] for key in LEGACY_RULES)
+        | set(ANALYZER_PARAMS)
+        | set(SCOPE_ADDITIONS)
+    )
     for rule_id in resolved:
         if rule_id not in explained:
             mismatches.append(
                 f"{rule_id}: present in the profile but neither migrated from the legacy "
                 "document nor explained by an analyzer default"
             )
+
+    scoped: list[dict[str, Any]] = []
+    for rule_id, reason in SCOPE_ADDITIONS.items():
+        check = resolved.get(rule_id)
+        if check is None:
+            mismatches.append(
+                f"{rule_id}: named as a later-scope addition but the profile does not run it"
+            )
+            continue
+        criteria = dict(check.criteria)
+        if criteria:
+            mismatches.append(
+                f"{rule_id}: a later-scope addition carries criteria {sorted(criteria)}; "
+                "an uncalibrated threshold must not enter the default profile"
+            )
+        scoped.append(
+            {
+                "rule_id": rule_id,
+                "reason": reason,
+                "criteria": criteria,
+                "params": dict(check.params),
+                "declared_params": sorted(check.declared_params),
+            }
+        )
 
     added: list[dict[str, Any]] = []
     for rule_id, param_map in ANALYZER_PARAMS.items():
@@ -255,7 +299,9 @@ def build_report(legacy_path: Path, profile_path: Path) -> dict[str, Any]:
                 )
 
     migrated_ids = {rule[0] for rule in LEGACY_RULES.values()}
-    missing = sorted(set(resolved) - migrated_ids - set(ANALYZER_PARAMS))
+    missing = sorted(
+        set(resolved) - migrated_ids - set(ANALYZER_PARAMS) - set(SCOPE_ADDITIONS)
+    )
     return {
         "report_schema_version": "1",
         "generated_by": "scripts/emit_migration_report.py",
@@ -276,6 +322,7 @@ def build_report(legacy_path: Path, profile_path: Path) -> dict[str, Any]:
             "legacy_rules": len(LEGACY_RULES),
             "migrated_rules": len(rules),
             "added_declarations": len(added),
+            "scope_additions": len(scoped),
             "profile_checks": len(profile.checks),
             "unexplained_checks": missing,
             "behavior_parity": not mismatches,
@@ -284,6 +331,7 @@ def build_report(legacy_path: Path, profile_path: Path) -> dict[str, Any]:
         "mismatches": mismatches,
         "rules": rules,
         "added_declarations": added,
+        "scope_additions": scoped,
         "dropped_legacy_fields": LEGACY_DROPPED,
         "known_differences": [
             {
@@ -303,8 +351,9 @@ def build_report(legacy_path: Path, profile_path: Path) -> dict[str, Any]:
             {
                 "area": "规则生效范围",
                 "detail": (
-                    "旧流程固定执行 8 条规则；Profile 决定执行哪些规则，"
-                    "本文件 11 条即当前默认集合。"
+                    "旧流程固定执行 8 条规则；Profile 决定执行哪些规则。默认 Profile 当前"
+                    f"执行 {len(profile.checks)} 条，其中 8 条来自迁移、3 条把分析器默认参数"
+                    f"显式化、{len(scoped)} 条由后续阶段加入（见 scope_additions）。"
                 ),
             },
         ],

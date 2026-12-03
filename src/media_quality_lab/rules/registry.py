@@ -386,6 +386,90 @@ _IMPLEMENTED: tuple[RuleDescriptor, ...] = (
         runtime_prerequisites=("probe_result", "video_stream", "frame_sampling"),
         default_severity=Severity.WARNING,
     ),
+    # -- audio: the measurement chain S1-5 landed. Each rule owns one number, so
+    # -- a profile can ask for loudness without inheriting a peak ceiling it never
+    # -- agreed to. They share two FFmpeg passes, not one rule per pass.
+    RuleDescriptor(
+        rule_id="audio.integrated_loudness",
+        category="audio",
+        summary="Integrated loudness against a declared target and tolerance. A target "
+        "such as -23 LUFS is a broadcast recommendation, not a universal quality law.",
+        criteria_schema=_criteria(
+            _field("target_lufs", "number"),
+            _field("tolerance_lu", "number", minimum=0),
+        ),
+        produces_metrics=("integrated_loudness_lufs",),
+        runtime_prerequisites=("probe_result", "audio_stream", "ffmpeg_filter:ebur128"),
+    ),
+    RuleDescriptor(
+        rule_id="audio.loudness_range",
+        category="audio",
+        summary="Loudness range (LRA) of the programme. It describes dynamics and is not "
+        "interchangeable with integrated loudness.",
+        criteria_schema=_criteria(_field("max_lu", "number", minimum=0)),
+        produces_metrics=("loudness_range_lu",),
+        runtime_prerequisites=("probe_result", "audio_stream", "ffmpeg_filter:ebur128"),
+    ),
+    RuleDescriptor(
+        rule_id="audio.sample_peak",
+        category="audio",
+        summary="Sample peak, measured on the decoded samples. Kept apart from true peak, "
+        "which needs inter-sample reconstruction.",
+        criteria_schema=_criteria(_field("max_dbfs", "number", maximum=0)),
+        produces_metrics=("sample_peak_dbfs",),
+        runtime_prerequisites=("probe_result", "audio_stream", "ffmpeg_filter:astats"),
+    ),
+    RuleDescriptor(
+        rule_id="audio.true_peak",
+        category="audio",
+        summary="True peak ceiling. Exceeding it is a risk signal for downstream codecs, "
+        "not proof of clipping.",
+        criteria_schema=_criteria(_field("max_dbfs", "number", maximum=0)),
+        produces_metrics=("true_peak_dbfs",),
+        runtime_prerequisites=("probe_result", "audio_stream", "ffmpeg_filter:ebur128"),
+    ),
+    RuleDescriptor(
+        rule_id="audio.clipping",
+        category="audio",
+        summary="Sample-level clipping ratio from full-scale samples and flat factors. "
+        "Independent detection even where it shares a decode pass with the peak rules.",
+        criteria_schema=_criteria(_field("max_ratio", "number", minimum=0, maximum=1)),
+        produces_metrics=("clipping_ratio", "flat_factor"),
+        runtime_prerequisites=("probe_result", "audio_stream", "ffmpeg_filter:astats"),
+    ),
+    RuleDescriptor(
+        rule_id="audio.silence",
+        category="audio",
+        summary="Silence as one rule with three event positions (leading, internal, "
+        "trailing); the position is a property of the event, not a separate algorithm.",
+        params_schema=_params(
+            _field("silence_noise_threshold_db", "number", maximum=0),
+            _field("min_candidate_duration_seconds", "number", minimum=0),
+        ),
+        default_params={
+            "silence_noise_threshold_db": -50.0,
+            "min_candidate_duration_seconds": 1.0,
+        },
+        criteria_schema=_criteria(
+            _field("max_leading_seconds", "number", minimum=0),
+            _field("max_internal_seconds", "number", minimum=0),
+            _field("max_trailing_seconds", "number", minimum=0),
+            _field("max_total_seconds", "number", minimum=0),
+            _field("max_event_count", "integer", minimum=0),
+        ),
+        produces_metrics=("silence_interval_duration_seconds", "event_count"),
+        runtime_prerequisites=("probe_result", "audio_stream", "ffmpeg_filter:silencedetect"),
+    ),
+    RuleDescriptor(
+        rule_id="av_timing.stream_duration_consistency",
+        category="av_timing",
+        summary="Start/end and duration difference between the audio and video streams. "
+        "A container-level timing observation, never a claim about A/V sync.",
+        criteria_schema=_criteria(_field("max_delta_seconds", "number", minimum=0)),
+        produces_metrics=("stream_duration_delta_seconds",),
+        runtime_prerequisites=("probe_result", "video_stream", "audio_stream"),
+        default_severity=Severity.WARNING,
+    ),
 )
 
 
@@ -402,54 +486,11 @@ class PlannedRule:
     summary: str
 
 
-#: Seven planned rules: six audio rules and one A/V stream timing rule. Silence
-#: is *one* rule with three event positions (leading / internal / trailing), not
-#: three algorithms; splitting it would have made the profile carry the same
-#: threshold three times under three different names.
-_PLANNED: tuple[PlannedRule, ...] = (
-    PlannedRule(
-        rule_id="audio.integrated_loudness",
-        category="audio",
-        summary="Integrated loudness against a declared target and tolerance. A target "
-        "such as -23 LUFS is a broadcast recommendation, not a universal quality law.",
-    ),
-    PlannedRule(
-        rule_id="audio.loudness_range",
-        category="audio",
-        summary="Loudness range (LRA) of the programme. It describes dynamics and is not "
-        "interchangeable with integrated loudness.",
-    ),
-    PlannedRule(
-        rule_id="audio.sample_peak",
-        category="audio",
-        summary="Sample peak, measured on the decoded samples. Kept apart from true peak, "
-        "which needs inter-sample reconstruction.",
-    ),
-    PlannedRule(
-        rule_id="audio.true_peak",
-        category="audio",
-        summary="True peak ceiling. Exceeding it is a risk signal for downstream codecs, "
-        "not proof of clipping.",
-    ),
-    PlannedRule(
-        rule_id="audio.clipping",
-        category="audio",
-        summary="Sample-level clipping ratio from full-scale samples and flat factors. "
-        "Independent detection even where it shares a decode pass with the peak rules.",
-    ),
-    PlannedRule(
-        rule_id="audio.silence",
-        category="audio",
-        summary="Silence as one rule with three event positions (leading, internal, "
-        "trailing); the position is a property of the event, not a separate algorithm.",
-    ),
-    PlannedRule(
-        rule_id="av_timing.stream_duration_consistency",
-        category="file",
-        summary="Start/end and duration difference between the audio and video streams. "
-        "A container-level timing observation, never a claim about A/V sync.",
-    ),
-)
+#: Planned rules: names the project commits to before their measurement exists.
+#: Empty since S1-5 landed the audio chain and the A/V stream timing rule; the
+#: mechanism stays because the next rule added to the scope needs the same
+#: "known but not implemented" answer instead of "unknown rule".
+_PLANNED: tuple[PlannedRule, ...] = ()
 
 #: Rules this build knows by name but cannot evaluate yet.
 PLANNED_RULES: Mapping[str, PlannedRule] = MappingProxyType(

@@ -31,6 +31,13 @@ def test_registry_covers_the_rules_this_build_can_measure() -> None:
         "video.black_screen",
         "video.freeze",
         "video.blur",
+        "audio.integrated_loudness",
+        "audio.loudness_range",
+        "audio.sample_peak",
+        "audio.true_peak",
+        "audio.clipping",
+        "audio.silence",
+        "av_timing.stream_duration_consistency",
     }
     assert set(DEFAULT_REGISTRY.ids) == expected
 
@@ -48,9 +55,28 @@ def test_lookup_of_an_unknown_rule_says_so() -> None:
         DEFAULT_REGISTRY.get("video.does_not_exist")
 
 
-def test_lookup_of_a_planned_rule_explains_that_it_is_not_implemented() -> None:
+def test_lookup_of_a_planned_rule_explains_that_it_is_not_implemented(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The planned list is empty since S1-5, so the hint has to be provoked.
+
+    The behaviour still matters: it is what a future scope extension gets when it
+    names a rule before the build can execute it, and it must never look like a
+    typo in the profile.
+    """
+    from media_quality_lab.rules import registry as registry_module
+
+    monkeypatch.setattr(
+        registry_module,
+        "PLANNED_RULES",
+        {
+            "audio.does_not_exist_yet": registry_module.PlannedRule(
+                "audio.does_not_exist_yet", "audio", "not yet"
+            )
+        },
+    )
     with pytest.raises(UnknownRuleError, match="planned but not implemented"):
-        DEFAULT_REGISTRY.get("audio.integrated_loudness")
+        DEFAULT_REGISTRY.get("audio.does_not_exist_yet")
 
 
 def test_planned_rules_never_shadow_implemented_ones() -> None:
@@ -66,9 +92,10 @@ def test_planned_rule_names_are_namespaced_too() -> None:
 
 def test_by_category_selects_only_that_category() -> None:
     audio = DEFAULT_REGISTRY.by_category("audio")
-    assert audio == ()
+    assert audio and all(item.category == "audio" for item in audio)
     video = DEFAULT_REGISTRY.by_category("video")
     assert video and all(item.category == "video" for item in video)
+    assert DEFAULT_REGISTRY.by_category("encoding") == ()
 
 
 def test_duplicate_rule_ids_are_rejected_at_construction() -> None:

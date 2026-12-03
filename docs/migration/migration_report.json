@@ -8,17 +8,18 @@
   },
   "profile_identity": {
     "profile_id": "short_video_upload",
-    "profile_version": "1.0.0",
+    "profile_version": "1.1.0",
     "profile_schema_version": "1",
-    "profile_sha256": "6d911abcd6cbac8e638abee1ad341ae654933786d7a0fc2a8e45ff948d4615ec",
-    "effective_config_sha256": "a886412b2701c8bd525feecaf051a3aaece3b2d9e736b8eb35ad53a42c21f975",
-    "registry_digest": "acff73e352c653e54755cb6be350b47e25325eb912c238f3522a4e95d3f115b6"
+    "profile_sha256": "493b21c7877843f58080220dcb6a830b8b870cc161ea6edd1509f8f4bcc9c8fa",
+    "effective_config_sha256": "4f23d7a6a18fa5ccdefb791471ce8266c36d588973e2925f3d967477cd5fc177",
+    "registry_digest": "4bf3bff771293ca050e5411693aacdb9c5d9e5e57cdca14cdf945f126efad2e8"
   },
   "summary": {
     "legacy_rules": 8,
     "migrated_rules": 8,
     "added_declarations": 3,
-    "profile_checks": 11,
+    "scope_additions": 7,
+    "profile_checks": 18,
     "unexplained_checks": [],
     "behavior_parity": true,
     "mismatch_count": 0
@@ -262,6 +263,63 @@
       "criteria": {}
     }
   ],
+  "scope_additions": [
+    {
+      "rule_id": "audio.integrated_loudness",
+      "reason": "S1-5 音频测量链：响度只报数值，目标与容差等数据集标定",
+      "criteria": {},
+      "params": {},
+      "declared_params": []
+    },
+    {
+      "rule_id": "audio.loudness_range",
+      "reason": "S1-5 音频测量链：LRA 描述动态，不与响度互换",
+      "criteria": {},
+      "params": {},
+      "declared_params": []
+    },
+    {
+      "rule_id": "audio.sample_peak",
+      "reason": "S1-5 音频测量链：样本峰值，与真峰值分开量",
+      "criteria": {},
+      "params": {},
+      "declared_params": []
+    },
+    {
+      "rule_id": "audio.true_peak",
+      "reason": "S1-5 音频测量链：真峰值，越界是转码风险信号而非削波证据",
+      "criteria": {},
+      "params": {},
+      "declared_params": []
+    },
+    {
+      "rule_id": "audio.clipping",
+      "reason": "S1-5 音频测量链：满幅样本比例与 flat factor",
+      "criteria": {},
+      "params": {},
+      "declared_params": []
+    },
+    {
+      "rule_id": "audio.silence",
+      "reason": "S1-5 音频测量链：静音按 leading/internal/trailing 三种位置报",
+      "criteria": {},
+      "params": {
+        "silence_noise_threshold_db": -50.0,
+        "min_candidate_duration_seconds": 1.0
+      },
+      "declared_params": [
+        "min_candidate_duration_seconds",
+        "silence_noise_threshold_db"
+      ]
+    },
+    {
+      "rule_id": "av_timing.stream_duration_consistency",
+      "reason": "S1-5 容器时序观察：只报音视频流时长差",
+      "criteria": {},
+      "params": {},
+      "declared_params": []
+    }
+  ],
   "dropped_legacy_fields": {
     "enabled": "checks[] 的存在与否就是开关，不需要显式字段",
     "message": "自由文本改由 Finding.message_code + 报告渲染层负责，配置不再持有文案",
@@ -278,7 +336,7 @@
     },
     {
       "area": "规则生效范围",
-      "detail": "旧流程固定执行 8 条规则；Profile 决定执行哪些规则，本文件 11 条即当前默认集合。"
+      "detail": "旧流程固定执行 8 条规则；Profile 决定执行哪些规则。默认 Profile 当前执行 18 条，其中 8 条来自迁移、3 条把分析器默认参数显式化、7 条由后续阶段加入（见 scope_additions）。"
     }
   ]
 }

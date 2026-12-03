@@ -170,14 +170,18 @@ class ExecutionContext:
         display_name: str,
         probe_provider: Callable[[], Mapping[str, Any]],
         analysis_provider: Callable[[], Mapping[str, Any]],
+        audio_analysis_provider: Callable[[], Mapping[str, Any]] | None = None,
     ) -> None:
         self.display_name = display_name
         self._probe_provider = probe_provider
         self._analysis_provider = analysis_provider
+        self._audio_analysis_provider = audio_analysis_provider
         self._probe: dict[str, Any] | None = None
         self._analysis: dict[str, Any] | None = None
+        self._audio_analysis: dict[str, Any] | None = None
         self._probe_error: PrerequisiteUnavailable | None = None
         self._analysis_error: PrerequisiteUnavailable | None = None
+        self._audio_analysis_error: PrerequisiteUnavailable | None = None
 
     def probe(self) -> Mapping[str, Any]:
         """FFprobe's description of this asset, computed at most once."""
@@ -210,3 +214,31 @@ class ExecutionContext:
             )
             raise self._analysis_error from error
         return self._analysis
+
+    def audio_analysis(self) -> Mapping[str, Any]:
+        """The FFmpeg audio analysis of this asset, computed at most once.
+
+        Separate from :meth:`analysis` on purpose: a profile that only asks for
+        video rules must not pay for a second decode of the audio track, and an
+        asset with no audio stream never reaches this at all because the audio
+        rules declare the stream as a prerequisite.
+        """
+        if self._audio_analysis is not None:
+            return self._audio_analysis
+        if self._audio_analysis_error is not None:
+            raise self._audio_analysis_error
+        if self._audio_analysis_provider is None:
+            self._audio_analysis_error = PrerequisiteUnavailable(
+                code="AUDIO_ANALYSIS_UNAVAILABLE",
+                message=f"本次运行没有配置音频测量，无法分析 {self.display_name}",
+            )
+            raise self._audio_analysis_error
+        try:
+            self._audio_analysis = dict(self._audio_analysis_provider())
+        except Exception as error:  # noqa: BLE001 - the reason is reported verbatim
+            self._audio_analysis_error = PrerequisiteUnavailable(
+                code="AUDIO_ANALYSIS_UNAVAILABLE",
+                message=f"FFmpeg 无法分析 {self.display_name} 的音频：{error}",
+            )
+            raise self._audio_analysis_error from error
+        return self._audio_analysis

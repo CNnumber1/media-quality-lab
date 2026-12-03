@@ -32,8 +32,9 @@ LEGACY_RULES = ROOT / "docs" / "migration" / "legacy_quality_rules.json"
 DEFAULT_PROFILE = ROOT / "profiles" / "default.yaml"
 MIGRATION_REPORT = ROOT / "docs" / "migration" / "migration_report.json"
 
-#: Rules the default profile must run: the eight legacy ones plus the three
-#: event measurements that used to be hard-wired inside the analyzer.
+#: Rules the default profile must run: the eight legacy ones, the three event
+#: measurements that used to be hard-wired inside the analyzer, and the seven
+#: checks S1-5 added (six audio rules plus the container A/V duration delta).
 EXPECTED_RULE_IDS = {
     "file.allowed_extension",
     "file.video_stream_required",
@@ -46,15 +47,37 @@ EXPECTED_RULE_IDS = {
     "video.black_screen",
     "video.freeze",
     "video.blur",
+    "audio.integrated_loudness",
+    "audio.loudness_range",
+    "audio.sample_peak",
+    "audio.true_peak",
+    "audio.clipping",
+    "audio.silence",
+    "av_timing.stream_duration_consistency",
+}
+
+#: Rules the migration report must name as later-scope additions rather than as
+#: parity claims. A threshold nobody calibrated may not arrive under the banner
+#: of "same as before".
+EXPECTED_SCOPE_ADDITIONS = {
+    "audio.integrated_loudness",
+    "audio.loudness_range",
+    "audio.sample_peak",
+    "audio.true_peak",
+    "audio.clipping",
+    "audio.silence",
+    "av_timing.stream_duration_consistency",
 }
 
 #: Identity of the migrated configuration. If this moves, either a threshold
 #: changed (bump ``profile_version`` and regenerate the report) or the registry
 #: defaults changed (say so in the commit message). Never update it silently.
+#: 1.1.0 moved it when S1-5 added the audio chain to the default profile.
 EXPECTED_EFFECTIVE_CONFIG_SHA256 = (
-    "a886412b2701c8bd525feecaf051a3aaece3b2d9e736b8eb35ad53a42c21f975"
+    "4f23d7a6a18fa5ccdefb791471ce8266c36d588973e2925f3d967477cd5fc177"
 )
-EXPECTED_REGISTRY_DIGEST = "acff73e352c653e54755cb6be350b47e25325eb912c238f3522a4e95d3f115b6"
+EXPECTED_REGISTRY_DIGEST = "4bf3bff771293ca050e5411693aacdb9c5d9e5e57cdca14cdf945f126efad2e8"
+EXPECTED_PROFILE_VERSION = "1.1.0"
 
 
 def _load_migration_script():
@@ -134,7 +157,36 @@ def test_event_rules_measure_without_judging(profile) -> None:
         assert dict(profile.check(rule_id).criteria) == {}, rule_id
 
 
+def test_scope_additions_are_named_and_uncalibrated(report) -> None:
+    """Later-scope rules must be reported as additions, never as parity claims."""
+    assert report["summary"]["scope_additions"] == len(EXPECTED_SCOPE_ADDITIONS)
+    named = {entry["rule_id"] for entry in report["scope_additions"]}
+    assert named == EXPECTED_SCOPE_ADDITIONS
+    for entry in report["scope_additions"]:
+        assert entry["reason"], entry["rule_id"]
+        assert entry["criteria"] == {}, entry["rule_id"]
+    # Parity stays a statement about the eight legacy rules only.
+    assert report["summary"]["legacy_rules"] == 8
+    assert report["summary"]["migrated_rules"] == 8
+
+
+def test_audio_rules_measure_without_judging(profile) -> None:
+    """S1-5 ships a measurement chain; the acceptance thresholds are still open."""
+    for rule_id in EXPECTED_SCOPE_ADDITIONS:
+        assert dict(profile.check(rule_id).criteria) == {}, rule_id
+    # The silence gate and the minimum candidate duration are measurement
+    # choices, so the profile must own them rather than inherit them silently.
+    silence = profile.check("audio.silence")
+    assert silence.params["silence_noise_threshold_db"] == -50.0
+    assert silence.params["min_candidate_duration_seconds"] == 1.0
+    assert set(silence.declared_params) == {
+        "silence_noise_threshold_db",
+        "min_candidate_duration_seconds",
+    }
+
+
 def test_profile_identity_is_frozen(profile) -> None:
+    assert profile.profile_version == EXPECTED_PROFILE_VERSION
     assert profile.effective_config_sha256 == EXPECTED_EFFECTIVE_CONFIG_SHA256
     assert profile.registry_digest == EXPECTED_REGISTRY_DIGEST
 

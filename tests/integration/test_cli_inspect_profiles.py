@@ -32,10 +32,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PROFILE = REPO_ROOT / "profiles" / "default.yaml"
 ARCHIVED_LEGACY_RULES = REPO_ROOT / "docs" / "migration" / "legacy_quality_rules.json"
 
-#: Identity recorded when the legacy document was migrated (S1-3.2). Pinned here
-#: so that an accidental edit to the default profile cannot pass unnoticed: the
-#: hash change would mean the rules a user gets are no longer the reviewed ones.
-DEFAULT_PROFILE_SHA256 = "6d911abcd6cbac8e638abee1ad341ae654933786d7a0fc2a8e45ff948d4615ec"
+#: Identity recorded for the default profile. Pinned here so that an accidental
+#: edit to the default profile cannot pass unnoticed: the hash change would mean
+#: the rules a user gets are no longer the reviewed ones. Moved at 1.1.0 when
+#: S1-5 added the audio measurement chain.
+DEFAULT_PROFILE_SHA256 = "493b21c7877843f58080220dcb6a830b8b870cc161ea6edd1509f8f4bcc9c8fa"
 
 DEFAULT_PROFILE_RULES = (
     "file.allowed_extension",
@@ -49,6 +50,13 @@ DEFAULT_PROFILE_RULES = (
     "video.black_screen",
     "video.freeze",
     "video.blur",
+    "audio.integrated_loudness",
+    "audio.loudness_range",
+    "audio.sample_peak",
+    "audio.true_peak",
+    "audio.clipping",
+    "audio.silence",
+    "av_timing.stream_duration_consistency",
 )
 
 
@@ -331,7 +339,18 @@ def test_the_default_profile_is_the_sole_rule_source(
     assert [check["rule_id"] for check in report["assets"][0]["checks"]] == list(
         DEFAULT_PROFILE_RULES
     )
-    assert report["execution_status"] == "completed"
+
+    # The clip has no audio track, so the seven audio-and-timing checks cannot run.
+    # They must say so individually and the run must admit it only ran part of the
+    # plan: a silent "completed" would let an unchecked audio chain pass for a
+    # checked one. The *reason* code is not carried yet (see known gap G15), so this
+    # contract stops at the status.
+    checks = {check["rule_id"]: check for check in report["assets"][0]["checks"]}
+    for rule_id in DEFAULT_PROFILE_RULES[-7:]:
+        assert checks[rule_id]["execution_status"] == "not_applicable", rule_id
+        assert checks[rule_id]["evaluation_status"] == "not_evaluated", rule_id
+        assert checks[rule_id]["findings"] == [], rule_id
+    assert report["execution_status"] == "partial"
 
 
 def test_inspect_does_not_fall_back_to_the_archived_legacy_rules(

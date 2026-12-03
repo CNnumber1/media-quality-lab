@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from media_quality_lab.analysis.audio_analyzer import analyze_audio
 from media_quality_lab.analysis.video_analyzer import analyze_video
 from media_quality_lab.checks.context import ExecutionContext, PrerequisiteUnavailable
 from media_quality_lab.checks.executors import RuntimeCapabilities, run_plan, supported_rule_ids
@@ -139,12 +140,37 @@ def _inspect_asset(
     ffprobe_path: Path,
     notes: list[str],
 ) -> AssetResult:
+    probe_cache: dict[str, object] = {}
+
+    def probe_once() -> dict[str, object]:
+        """One probe per asset, shared by the context and the audio analyzer.
+
+        The audio analyzer needs the container duration to tell a trailing
+        silence from an internal one, and asking FFprobe a second time for a
+        number already on its way would be waste. The cache also keeps the probe
+        lazy: an asset whose profile asks no audio and no probe rule never
+        starts FFprobe at all.
+        """
+        if not probe_cache:
+            probe_cache["value"] = probe_video(path, ffprobe_path=ffprobe_path)
+        return probe_cache["value"]  # type: ignore[return-value]
+
+    def analyze_audio_track() -> dict[str, object]:
+        duration = probe_once().get("duration")
+        return analyze_audio(
+            path,
+            ffmpeg_path,
+            duration_seconds=float(duration) if duration is not None else None,
+            **settings.as_audio_analyzer_kwargs(),
+        )
+
     context = ExecutionContext(
         display_name=display_name,
-        probe_provider=lambda: probe_video(path, ffprobe_path=ffprobe_path),
+        probe_provider=probe_once,
         analysis_provider=lambda: analyze_video(
             path, ffmpeg_path, **settings.as_analyzer_kwargs()
         ),
+        audio_analysis_provider=analyze_audio_track,
     )
 
     checks: list[CheckResult] = []

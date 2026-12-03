@@ -114,10 +114,15 @@ def test_unknown_rule_is_reported_at_its_checks_index(tmp_path: Path) -> None:
     assert str(path) in str(excinfo.value)
 
 
-def test_planned_rule_says_it_is_not_implemented_yet(tmp_path: Path) -> None:
+def test_audio_rule_is_loadable_now_that_s15_landed(tmp_path: Path) -> None:
+    """A rule the registry implements must load even with empty criteria.
+
+    Empty criteria is the measurement-only shape the dataset calibration starts
+    from: the number is produced, nothing is judged yet.
+    """
     path = write(tmp_path, BASE_YAML + "  - rule_id: audio.true_peak\n    criteria: {}\n")
-    with pytest.raises(ProfileError, match="planned but not implemented"):
-        load_profile(path)
+    profile = load_profile(path)
+    assert "audio.true_peak" in profile.rule_ids
 
 
 def test_listing_one_rule_twice_is_rejected(tmp_path: Path) -> None:

@@ -22,6 +22,7 @@ import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from media_quality_lab.checks.audio_checks import AUDIO_EXECUTORS
 from media_quality_lab.checks.context import (
     CheckOutcome,
     CheckPlan,
@@ -60,7 +61,7 @@ class PlanExecution:
     note: str | None = None
 
 
-EXECUTORS: Mapping[str, object] = {**PROBE_EXECUTORS, **EVENT_EXECUTORS}
+EXECUTORS: Mapping[str, object] = {**PROBE_EXECUTORS, **EVENT_EXECUTORS, **AUDIO_EXECUTORS}
 
 
 def supported_rule_ids() -> frozenset[str]:

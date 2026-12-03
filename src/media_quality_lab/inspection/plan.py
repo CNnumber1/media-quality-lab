@@ -33,9 +33,20 @@ from media_quality_lab.rules.registry import DEFAULT_REGISTRY
 BLACK_SCREEN_RULE = "video.black_screen"
 FREEZE_RULE = "video.freeze"
 BLUR_RULE = "video.blur"
+SILENCE_RULE = "audio.silence"
 
-#: Filters the analyzer needs, in the order it needs them.
-DETECTION_FILTERS = ("blackdetect", "freezedetect", "blurdetect")
+#: Filters the analyzers need, in the order they need them. Video first: the
+#: three video detectors run in one pass over the frames, the three audio ones in
+#: another pass over the samples, and a build missing either group is a capability
+#: fact the runner has to know before it starts decoding.
+DETECTION_FILTERS = (
+    "blackdetect",
+    "freezedetect",
+    "blurdetect",
+    "ebur128",
+    "astats",
+    "silencedetect",
+)
 
 #: ``ffmpeg -filters`` rows look like ``" .S blackdetect  V->V  ..."``: a flags
 #: column whose width varies between builds (2 or 3 characters), then the name.
@@ -44,7 +55,12 @@ _FILTER_LINE = re.compile(r"^\s*([TSC.]{2,3})\s+(\S+)(\s|$)")
 
 @dataclass(frozen=True, slots=True)
 class AnalysisSettings:
-    """The FFmpeg arguments the shared event-analysis pass runs with."""
+    """The FFmpeg arguments the shared analysis passes run with.
+
+    Video and audio settings sit in one object because they come from one profile
+    and travel together; they are handed to two different analyzers, which is why
+    the kwargs are two methods rather than one.
+    """
 
     black_pixel_threshold: float
     black_picture_ratio: float
@@ -52,6 +68,8 @@ class AnalysisSettings:
     freeze_noise_threshold: float
     freeze_min_duration_seconds: float
     sample_fps: float
+    silence_noise_threshold_db: float
+    silence_min_duration_seconds: float
 
     def as_analyzer_kwargs(self) -> dict[str, float]:
         return {
@@ -61,6 +79,12 @@ class AnalysisSettings:
             "freeze_noise": self.freeze_noise_threshold,
             "freeze_min_duration": self.freeze_min_duration_seconds,
             "sample_fps": self.sample_fps,
+        }
+
+    def as_audio_analyzer_kwargs(self) -> dict[str, float]:
+        return {
+            "silence_noise_threshold_db": self.silence_noise_threshold_db,
+            "silence_min_duration": self.silence_min_duration_seconds,
         }
 
     @property
@@ -79,6 +103,7 @@ class AnalysisSettings:
         black = _params(profile, BLACK_SCREEN_RULE)
         freeze = _params(profile, FREEZE_RULE)
         blur = _params(profile, BLUR_RULE)
+        silence = _params(profile, SILENCE_RULE)
         interval = float(blur.get("sample_interval_seconds", 1.0))
         if interval <= 0:
             interval = 1.0
@@ -89,6 +114,8 @@ class AnalysisSettings:
             freeze_noise_threshold=float(freeze["freeze_noise_threshold"]),
             freeze_min_duration_seconds=float(freeze["min_candidate_duration_seconds"]),
             sample_fps=1.0 / interval,
+            silence_noise_threshold_db=float(silence["silence_noise_threshold_db"]),
+            silence_min_duration_seconds=float(silence["min_candidate_duration_seconds"]),
         )
 
 
