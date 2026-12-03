@@ -162,6 +162,70 @@ Closing it means an optional `skip_reason` object (`code`, `message`) on `CheckR
 a schema revision, and reporting it next to the status in the CLI summary. Not done in
 S1-5 because the report contract is frozen at 1.0 and widening it needs its own review.
 
+## G16 — `clipping_ratio` and `flat_factor` are blind on lossy containers
+
+Both metrics come from `astats`' `Peak count`: the number of samples sitting exactly at
+the maximum value. That population exists in PCM but not after lossy reconstruction. The
+same clipped signal measured two ways (3.0 s, 1.5× full scale, pre-clamped to s16):
+
+```
+WAV  (PCM s16)  peak 0.000265 dB  peak_count 38553/144000  ratio 0.2677  flat 22.21
+M4A  (AAC 192k) peak 0.688 dB     peak_count 1/144384     ratio 7e-06   flat 0.00
+```
+
+On AAC the ratio degenerates to `1 / sample_count` and is identical for a really clipped
+signal and a merely overloading one (both 7e-06 with 144000 samples). Since short-video
+delivery is lossy by definition, this is not "threshold pending" but "metric unusable in
+the delivery chain". The working overload signal is `true_peak`: -5.7 dBTP for a 0.5×
+reference, +0.7 dBTP hard-clipped, +3.6 dBTP overloaded.
+
+Fix direction: either state `clipping_ratio` as PCM-only in the rule registry, or replace
+the clipping rule with a true-peak rule. Not done in S1-5/S1-6 because it changes what the
+profile measures, not just a threshold. Evidence and reproduction:
+`docs/calibration/event_boundary_measurements.md` §6.
+
+## G17 — `blackdetect`'s `d` does not filter short segments
+
+`profiles/default.yaml` declares
+`video.black_screen.params.min_candidate_duration_seconds: 2.0`, which reads as "black
+segments shorter than 2 s are not candidates". On this toolchain the parameter is inert:
+
+```
+black segment 0.0333 s -> reported at d = 0.1 / 0.5 / 0.8 / 2.0 / 5.0, same start/end
+black segment 0.5000 s -> reported at d = 0.1 / 0.5 / 0.8 / 2.0 / 5.0, same start/end
+```
+
+`freezedetect` behaves the opposite way and correctly: `d` is a closed lower bound
+(0.5 s reported at d=0.5, dropped at d=0.51; 1.5 s reported at d=1.5, dropped at d=1.51).
+So two parameters with the same name in the same profile have different semantics, and
+`max_event_count` for black screen counts 0.03 s flashes as events. Either filter in the
+checks layer and say so, or stop exposing the parameter.
+
+## G18 — A fully silent asset is classified as `leading`
+
+`silence_whole_3s` (3.0 s of silence, threshold -50 dB, min 0.5 s) yields one event with
+`position = leading` and a total of 3.008 s — slightly more than the asset itself.
+There is no `whole`/`all` position, so "the entire asset has no audio content" has no
+direct signal; it can only be inferred from "one silence event covers ~100 % of duration".
+This is exactly the question GPT flagged as a business prerequisite ("is a fully silent
+asset a violation?") — the current implementation cannot answer it from a dedicated field.
+
+## G19 — Events still open at EOF are excluded from total duration
+
+`blackdetect`/`freezedetect` only print an end time when the event closes, so an anomaly
+running to the end of the file stays unclosed and carries no duration. Measured:
+
+```
+black_eof_0p600 : event_count 1, closed 0, total_duration_seconds 0.0
+freeze_eof_0p600: event_count 1, closed 0, total_duration_seconds 0.0
+```
+
+Consequence: an asset that is black (or frozen) for its entire length reports 0 s of
+accumulated anomaly, so any `max_total_seconds` rule passes it. The count field is right
+and the duration field is silently wrong. Any threshold on accumulated duration must be
+paired with `unclosed_events`, or the aggregation must extend unclosed events to the
+probe duration.
+
 ## Observations that are not defects
 
 * `defective_black_freeze.mp4` reports `duration = 7.04 s` for 7.0 s of source:

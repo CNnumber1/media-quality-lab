@@ -14,6 +14,7 @@ Media Quality Lab 的详细说明按主题拆分在本目录，`README.md` 只�
 | [acceptance/s1-5.md](acceptance/s1-5.md) | S1-5 阶段记录：六条音频规则与音视频时长差接入、测量链与真实素材证据、音频阈值为何同样留空 | 要核对"音频为什么只测不判""响度怎么量的"的人 |
 | [acceptance/s1-6.md](acceptance/s1-6.md) | S1-6 阶段记录：判定骨架已交付的范围与证据、业务阈值为何留空、数据集到位后的标定入口 | 要核对"事件规则为什么只测不判""阈值凭什么这么定"的人 |
 | [acceptance/s1-7.md](acceptance/s1-7.md) | S1-7 阶段记录：CI 首个真实媒体 job、skip 门禁的两个方向验证、契约测试锁住的承重结构 | 要核对"CI 到底有没有跑真实素材"的人 |
+| [calibration/event_boundary_measurements.md](calibration/event_boundary_measurements.md) | 事件与音频指标的边界实测：23 个构造样本的 ground truth 与真机读数、五条硬结论、四条实现缺口（G16–G19） | 要核对"阈值卡在边界上会报什么""这一项指标到底能不能用"的人 |
 | [migration/quality_rules_json_to_profile.md](migration/quality_rules_json_to_profile.md) | 旧 `config/quality_rules.json` 到 `profiles/default.yaml` 的逐字段对照、被丢弃字段的理由、行为等价性验证方法 | 要弄清"配置为什么长这样"的人 |
 | [characterization/README.md](characterization/README.md) | 旧批量流程的 baseline 快照与已知缺口归档（S1-3.3 已退场，仅作历史依据） | 想弄清当前 Report 模型设计动机的人 |
 

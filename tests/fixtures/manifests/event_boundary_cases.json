@@ -1,0 +1,798 @@
+{
+  "manifest_version": "1",
+  "generator": "scripts/calibration/generate_event_fixtures.py",
+  "generated_at_utc": "2026-12-03T08:00:32+00:00",
+  "ffmpeg_version": "ffmpeg version 2025-05-15-git-12b853530a-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+  "media_in_repository": false,
+  "media_note": "视频不入库：默认输出目录 data/input/calibration_event_fixtures 在 .gitignore 里，样本可由本脚本无副作用重生成。manifest 记录构造式（ground_truth）与真机实测（observation），两者不一致即为缺陷。",
+  "measurement_parameters": {
+    "black_min_duration_seconds": 0.1,
+    "freeze_min_duration_seconds": 0.4,
+    "blur_sample_fps": 1.0,
+    "silence_noise_threshold_db": -50.0,
+    "silence_min_duration_seconds": 0.5
+  },
+  "cases": [
+    {
+      "case_id": "black_none",
+      "kind": "black_screen",
+      "file": "black_none.mp4",
+      "construction": {
+        "method": "concat(testsrc2, color=black, testsrc2) with frame-exact trims",
+        "fps": 30,
+        "size": "320x240",
+        "black_frames": 0,
+        "black_start_seconds": 1.5,
+        "black_end_seconds": 1.5,
+        "tail_after_event_seconds": 1.5
+      },
+      "ground_truth": {
+        "black_event_count": 1,
+        "black_closed": true,
+        "black_duration_seconds": 0.0,
+        "expected_unclosed_events": 0
+      },
+      "observation": {
+        "black_screen": {
+          "event_count": 0,
+          "measured_intervals": 0,
+          "unclosed_events": 0,
+          "total_closed_seconds": 0,
+          "max_single_seconds": null,
+          "intervals": []
+        }
+      }
+    },
+    {
+      "case_id": "black_1f_0p033",
+      "kind": "black_screen",
+      "file": "black_1f_0p033.mp4",
+      "construction": {
+        "method": "concat(testsrc2, color=black, testsrc2) with frame-exact trims",
+        "fps": 30,
+        "size": "320x240",
+        "black_frames": 1,
+        "black_start_seconds": 1.5,
+        "black_end_seconds": 1.533333,
+        "tail_after_event_seconds": 1.5
+      },
+      "ground_truth": {
+        "black_event_count": 1,
+        "black_closed": true,
+        "black_duration_seconds": 0.033333,
+        "expected_unclosed_events": 0
+      },
+      "observation": {
+        "black_screen": {
+          "event_count": 1,
+          "measured_intervals": 1,
+          "unclosed_events": 0,
+          "total_closed_seconds": 0.033333,
+          "max_single_seconds": 0.033333,
+          "intervals": [
+            {
+              "start_seconds": 1.5,
+              "end_seconds": 1.533333,
+              "duration_seconds": 0.033333
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "black_14f_0p467",
+      "kind": "black_screen",
+      "file": "black_14f_0p467.mp4",
+      "construction": {
+        "method": "concat(testsrc2, color=black, testsrc2) with frame-exact trims",
+        "fps": 30,
+        "size": "320x240",
+        "black_frames": 14,
+        "black_start_seconds": 1.5,
+        "black_end_seconds": 1.966667,
+        "tail_after_event_seconds": 1.5
+      },
+      "ground_truth": {
+        "black_event_count": 1,
+        "black_closed": true,
+        "black_duration_seconds": 0.466667,
+        "expected_unclosed_events": 0
+      },
+      "observation": {
+        "black_screen": {
+          "event_count": 1,
+          "measured_intervals": 1,
+          "unclosed_events": 0,
+          "total_closed_seconds": 0.466667,
+          "max_single_seconds": 0.466667,
+          "intervals": [
+            {
+              "start_seconds": 1.5,
+              "end_seconds": 1.966667,
+              "duration_seconds": 0.466667
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "black_15f_0p500",
+      "kind": "black_screen",
+      "file": "black_15f_0p500.mp4",
+      "construction": {
+        "method": "concat(testsrc2, color=black, testsrc2) with frame-exact trims",
+        "fps": 30,
+        "size": "320x240",
+        "black_frames": 15,
+        "black_start_seconds": 1.5,
+        "black_end_seconds": 2.0,
+        "tail_after_event_seconds": 1.5
+      },
+      "ground_truth": {
+        "black_event_count": 1,
+        "black_closed": true,
+        "black_duration_seconds": 0.5,
+        "expected_unclosed_events": 0
+      },
+      "observation": {
+        "black_screen": {
+          "event_count": 1,
+          "measured_intervals": 1,
+          "unclosed_events": 0,
+          "total_closed_seconds": 0.5,
+          "max_single_seconds": 0.5,
+          "intervals": [
+            {
+              "start_seconds": 1.5,
+              "end_seconds": 2.0,
+              "duration_seconds": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "black_24f_0p800",
+      "kind": "black_screen",
+      "file": "black_24f_0p800.mp4",
+      "construction": {
+        "method": "concat(testsrc2, color=black, testsrc2) with frame-exact trims",
+        "fps": 30,
+        "size": "320x240",
+        "black_frames": 24,
+        "black_start_seconds": 1.5,
+        "black_end_seconds": 2.3,
+        "tail_after_event_seconds": 1.5
+      },
+      "ground_truth": {
+        "black_event_count": 1,
+        "black_closed": true,
+        "black_duration_seconds": 0.8,
+        "expected_unclosed_events": 0
+      },
+      "observation": {
+        "black_screen": {
+          "event_count": 1,
+          "measured_intervals": 1,
+          "unclosed_events": 0,
+          "total_closed_seconds": 0.8,
+          "max_single_seconds": 0.8,
+          "intervals": [
+            {
+              "start_seconds": 1.5,
+              "end_seconds": 2.3,
+              "duration_seconds": 0.8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "black_eof_0p600",
+      "kind": "black_screen",
+      "file": "black_eof_0p600.mp4",
+      "construction": {
+        "method": "concat(testsrc2, color=black, testsrc2) with frame-exact trims",
+        "fps": 30,
+        "size": "320x240",
+        "black_frames": 18,
+        "black_start_seconds": 1.5,
+        "black_end_seconds": null,
+        "tail_after_event_seconds": 0.0
+      },
+      "ground_truth": {
+        "black_event_count": 1,
+        "black_closed": false,
+        "black_duration_seconds": 0.6,
+        "expected_unclosed_events": 1
+      },
+      "observation": {
+        "black_screen": {
+          "event_count": 1,
+          "measured_intervals": 0,
+          "unclosed_events": 1,
+          "total_closed_seconds": 0,
+          "max_single_seconds": null,
+          "intervals": [
+            {
+              "start_seconds": 1.5,
+              "end_seconds": null,
+              "duration_seconds": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "freeze_none",
+      "kind": "freeze",
+      "file": "freeze_none.mp4",
+      "construction": {
+        "method": "unmodified moving testsrc2",
+        "fps": 30,
+        "size": "320x240",
+        "freeze_frames": 0
+      },
+      "ground_truth": {
+        "freeze_event_count": 0,
+        "expected_unclosed_events": 0
+      },
+      "observation": {
+        "freeze": {
+          "event_count": 0,
+          "measured_intervals": 0,
+          "unclosed_events": 0,
+          "total_closed_seconds": 0,
+          "max_single_seconds": null,
+          "intervals": []
+        }
+      }
+    },
+    {
+      "case_id": "freeze_15f_0p500",
+      "kind": "freeze",
+      "file": "freeze_15f_0p500.mp4",
+      "construction": {
+        "method": "loop one testsrc2 frame N times, then concat with moving footage",
+        "fps": 30,
+        "size": "320x240",
+        "freeze_frames": 15,
+        "freeze_start_seconds": 1.0,
+        "freeze_end_seconds": 1.5,
+        "tail_after_event_seconds": 1.0
+      },
+      "ground_truth": {
+        "freeze_event_count": 1,
+        "freeze_closed": true,
+        "freeze_duration_seconds": 0.5,
+        "expected_unclosed_events": 0,
+        "freeze_detection_lag_frames": 1
+      },
+      "observation": {
+        "freeze": {
+          "event_count": 1,
+          "measured_intervals": 1,
+          "unclosed_events": 0,
+          "total_closed_seconds": 0.5,
+          "max_single_seconds": 0.5,
+          "intervals": [
+            {
+              "start_seconds": 1.0,
+              "end_seconds": 1.5,
+              "duration_seconds": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "freeze_45f_1p500",
+      "kind": "freeze",
+      "file": "freeze_45f_1p500.mp4",
+      "construction": {
+        "method": "loop one testsrc2 frame N times, then concat with moving footage",
+        "fps": 30,
+        "size": "320x240",
+        "freeze_frames": 45,
+        "freeze_start_seconds": 1.0,
+        "freeze_end_seconds": 2.5,
+        "tail_after_event_seconds": 1.0
+      },
+      "ground_truth": {
+        "freeze_event_count": 1,
+        "freeze_closed": true,
+        "freeze_duration_seconds": 1.5,
+        "expected_unclosed_events": 0,
+        "freeze_detection_lag_frames": 1
+      },
+      "observation": {
+        "freeze": {
+          "event_count": 1,
+          "measured_intervals": 1,
+          "unclosed_events": 0,
+          "total_closed_seconds": 1.5,
+          "max_single_seconds": 1.5,
+          "intervals": [
+            {
+              "start_seconds": 1.0,
+              "end_seconds": 2.5,
+              "duration_seconds": 1.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "freeze_eof_0p600",
+      "kind": "freeze",
+      "file": "freeze_eof_0p600.mp4",
+      "construction": {
+        "method": "loop one testsrc2 frame N times, then concat with moving footage",
+        "fps": 30,
+        "size": "320x240",
+        "freeze_frames": 18,
+        "freeze_start_seconds": 1.0,
+        "freeze_end_seconds": null,
+        "tail_after_event_seconds": 0.0
+      },
+      "ground_truth": {
+        "freeze_event_count": 1,
+        "freeze_closed": false,
+        "freeze_duration_seconds": 0.6,
+        "expected_unclosed_events": 1,
+        "freeze_detection_lag_frames": 1
+      },
+      "observation": {
+        "freeze": {
+          "event_count": 1,
+          "measured_intervals": 0,
+          "unclosed_events": 1,
+          "total_closed_seconds": 0,
+          "max_single_seconds": null,
+          "intervals": [
+            {
+              "start_seconds": 1.0,
+              "end_seconds": null,
+              "duration_seconds": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "blur_sigma0",
+      "kind": "blur",
+      "file": "blur_sigma0.mp4",
+      "construction": {
+        "method": "gblur applied to moving testsrc2, then encoded",
+        "fps": 30,
+        "size": "320x240",
+        "gblur_sigma": 0.0
+      },
+      "ground_truth": {
+        "monotonic_order": "blur_score increases with sigma",
+        "gblur_sigma": 0.0
+      },
+      "observation": {
+        "blur": {
+          "sampled_frames": 3,
+          "score_mean": 4.580082,
+          "score_min": 4.42068,
+          "score_max": 4.695307
+        }
+      }
+    },
+    {
+      "case_id": "blur_sigma1",
+      "kind": "blur",
+      "file": "blur_sigma1.mp4",
+      "construction": {
+        "method": "gblur applied to moving testsrc2, then encoded",
+        "fps": 30,
+        "size": "320x240",
+        "gblur_sigma": 1.0
+      },
+      "ground_truth": {
+        "monotonic_order": "blur_score increases with sigma",
+        "gblur_sigma": 1.0
+      },
+      "observation": {
+        "blur": {
+          "sampled_frames": 3,
+          "score_mean": 6.100468,
+          "score_min": 5.911025,
+          "score_max": 6.202381
+        }
+      }
+    },
+    {
+      "case_id": "blur_sigma3",
+      "kind": "blur",
+      "file": "blur_sigma3.mp4",
+      "construction": {
+        "method": "gblur applied to moving testsrc2, then encoded",
+        "fps": 30,
+        "size": "320x240",
+        "gblur_sigma": 3.0
+      },
+      "ground_truth": {
+        "monotonic_order": "blur_score increases with sigma",
+        "gblur_sigma": 3.0
+      },
+      "observation": {
+        "blur": {
+          "sampled_frames": 3,
+          "score_mean": 10.837297,
+          "score_min": 10.723425,
+          "score_max": 11.003213
+        }
+      }
+    },
+    {
+      "case_id": "blur_sigma6",
+      "kind": "blur",
+      "file": "blur_sigma6.mp4",
+      "construction": {
+        "method": "gblur applied to moving testsrc2, then encoded",
+        "fps": 30,
+        "size": "320x240",
+        "gblur_sigma": 6.0
+      },
+      "ground_truth": {
+        "monotonic_order": "blur_score increases with sigma",
+        "gblur_sigma": 6.0
+      },
+      "observation": {
+        "blur": {
+          "sampled_frames": 3,
+          "score_mean": 17.909028,
+          "score_min": 17.504782,
+          "score_max": 18.371658
+        }
+      }
+    },
+    {
+      "case_id": "silence_none",
+      "kind": "audio",
+      "file": "silence_none.mp4",
+      "construction": {
+        "fps": 30,
+        "size": "320x240",
+        "duration_seconds": 3.0,
+        "audio": "continuous 440Hz tone at -20 dBFS",
+        "silence_position": null
+      },
+      "ground_truth": {
+        "silence_event_count": 0
+      },
+      "observation": {
+        "audio": {
+          "audio_stream": true,
+          "integrated_loudness_lufs": -23.7,
+          "loudness_range_lu": 20.0,
+          "true_peak_dbfs": -19.9,
+          "sample_peak_dbfs": -19.879783,
+          "clipping_ratio": 0.0,
+          "flat_factor": 0.0,
+          "full_scale": false,
+          "silence_events": 0,
+          "silence_unclosed_events": 0,
+          "silence_positions": [],
+          "silence_total_seconds": 0,
+          "silence_max_single_seconds": null,
+          "silence_intervals": []
+        }
+      }
+    },
+    {
+      "case_id": "silence_internal_2s",
+      "kind": "audio",
+      "file": "silence_internal_2s.mp4",
+      "construction": {
+        "fps": 30,
+        "size": "320x240",
+        "duration_seconds": 3.0,
+        "audio": "440Hz tone, digitally muted between 0.5s and 2.5s",
+        "silence_position": "internal",
+        "silence_seconds": 2.0
+      },
+      "ground_truth": {
+        "silence_event_count": 1,
+        "silence_leading": 0,
+        "silence_internal": 1,
+        "silence_trailing": 0
+      },
+      "observation": {
+        "audio": {
+          "audio_stream": true,
+          "integrated_loudness_lufs": -25.3,
+          "loudness_range_lu": 20.0,
+          "true_peak_dbfs": -19.9,
+          "sample_peak_dbfs": -19.879783,
+          "clipping_ratio": 0.0,
+          "flat_factor": 0.0,
+          "full_scale": false,
+          "silence_events": 1,
+          "silence_unclosed_events": 0,
+          "silence_positions": [
+            "internal"
+          ],
+          "silence_total_seconds": 2.000021,
+          "silence_max_single_seconds": 2.000021,
+          "silence_intervals": [
+            {
+              "start_seconds": 0.5,
+              "end_seconds": 2.500021,
+              "duration_seconds": 2.000021,
+              "position": "internal"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "silence_leading_1p5s",
+      "kind": "audio",
+      "file": "silence_leading_1p5s.mp4",
+      "construction": {
+        "fps": 30,
+        "size": "320x240",
+        "duration_seconds": 3.0,
+        "audio": "440Hz tone gated off for the first 1.5s",
+        "silence_position": "leading",
+        "silence_seconds": 1.5
+      },
+      "ground_truth": {
+        "silence_event_count": 1,
+        "silence_leading": 1,
+        "silence_internal": 0,
+        "silence_trailing": 0
+      },
+      "observation": {
+        "audio": {
+          "audio_stream": true,
+          "integrated_loudness_lufs": -24.2,
+          "loudness_range_lu": 20.0,
+          "true_peak_dbfs": -19.9,
+          "sample_peak_dbfs": -19.941184,
+          "clipping_ratio": 0.0,
+          "flat_factor": 0.0,
+          "full_scale": false,
+          "silence_events": 1,
+          "silence_unclosed_events": 0,
+          "silence_positions": [
+            "leading"
+          ],
+          "silence_total_seconds": 1.500021,
+          "silence_max_single_seconds": 1.500021,
+          "silence_intervals": [
+            {
+              "start_seconds": 0.0,
+              "end_seconds": 1.500021,
+              "duration_seconds": 1.500021,
+              "position": "leading"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "silence_trailing_1p5s",
+      "kind": "audio",
+      "file": "silence_trailing_1p5s.mp4",
+      "construction": {
+        "fps": 30,
+        "size": "320x240",
+        "duration_seconds": 3.0,
+        "audio": "440Hz tone gated off after 1.5s",
+        "silence_position": "trailing",
+        "silence_seconds": 1.5
+      },
+      "ground_truth": {
+        "silence_event_count": 1,
+        "silence_leading": 0,
+        "silence_internal": 0,
+        "silence_trailing": 1
+      },
+      "observation": {
+        "audio": {
+          "audio_stream": true,
+          "integrated_loudness_lufs": -24.2,
+          "loudness_range_lu": 20.0,
+          "true_peak_dbfs": -19.9,
+          "sample_peak_dbfs": -19.879783,
+          "clipping_ratio": 0.0,
+          "flat_factor": 0.0,
+          "full_scale": false,
+          "silence_events": 1,
+          "silence_unclosed_events": 0,
+          "silence_positions": [
+            "trailing"
+          ],
+          "silence_total_seconds": 1.508,
+          "silence_max_single_seconds": 1.508,
+          "silence_intervals": [
+            {
+              "start_seconds": 1.5,
+              "end_seconds": 3.008,
+              "duration_seconds": 1.508,
+              "position": "trailing"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "silence_whole_3s",
+      "kind": "audio",
+      "file": "silence_whole_3s.mp4",
+      "construction": {
+        "fps": 30,
+        "size": "320x240",
+        "duration_seconds": 3.0,
+        "audio": "digital silence for the whole file",
+        "silence_position": "whole",
+        "silence_seconds": 3.0
+      },
+      "ground_truth": {
+        "silence_event_count": 1,
+        "silence_leading": 1,
+        "silence_internal": 0,
+        "silence_trailing": 1,
+        "note": "整段无声是否违规属于业务口径"
+      },
+      "observation": {
+        "audio": {
+          "audio_stream": true,
+          "integrated_loudness_lufs": -70.0,
+          "loudness_range_lu": 0.0,
+          "true_peak_dbfs": null,
+          "sample_peak_dbfs": null,
+          "clipping_ratio": 0.0,
+          "flat_factor": null,
+          "full_scale": false,
+          "silence_events": 1,
+          "silence_unclosed_events": 0,
+          "silence_positions": [
+            "leading"
+          ],
+          "silence_total_seconds": 3.008,
+          "silence_max_single_seconds": 3.008,
+          "silence_intervals": [
+            {
+              "start_seconds": 0.0,
+              "end_seconds": 3.008,
+              "duration_seconds": 3.008,
+              "position": "leading"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "audio_absent",
+      "kind": "audio",
+      "file": "audio_absent.mp4",
+      "construction": {
+        "fps": 30,
+        "size": "320x240",
+        "duration_seconds": 3.0,
+        "audio": "no audio stream at all",
+        "silence_position": null
+      },
+      "ground_truth": {
+        "audio_rules": "not_applicable",
+        "distinct_from_silence_whole": true
+      },
+      "observation": {
+        "audio": {
+          "audio_stream": false,
+          "rules": "not_applicable"
+        }
+      }
+    },
+    {
+      "case_id": "clip_reference",
+      "kind": "audio",
+      "file": "clip_reference.mp4",
+      "construction": {
+        "fps": 30,
+        "size": "320x240",
+        "duration_seconds": 3.0,
+        "audio": "997Hz sine at 0.5 full scale",
+        "clipping": "none"
+      },
+      "ground_truth": {
+        "sample_peak_dbfs": "< 0",
+        "clipping_ratio": 0.0
+      },
+      "observation": {
+        "audio": {
+          "audio_stream": true,
+          "integrated_loudness_lufs": -9.0,
+          "loudness_range_lu": 20.0,
+          "true_peak_dbfs": -5.7,
+          "sample_peak_dbfs": -5.719941,
+          "clipping_ratio": 0.0,
+          "flat_factor": 0.0,
+          "full_scale": false,
+          "silence_events": 0,
+          "silence_unclosed_events": 0,
+          "silence_positions": [],
+          "silence_total_seconds": 0,
+          "silence_max_single_seconds": null,
+          "silence_intervals": []
+        }
+      }
+    },
+    {
+      "case_id": "clip_saturated",
+      "kind": "audio",
+      "file": "clip_saturated.mp4",
+      "construction": {
+        "fps": 30,
+        "size": "320x240",
+        "duration_seconds": 3.0,
+        "audio": "997Hz sine at 1.5 full scale, no limiter involved",
+        "clipping": "overload, not hard-clipped"
+      },
+      "ground_truth": {
+        "sample_peak_dbfs": "> 0 (overload survives AAC)",
+        "true_peak_dbfs": "> 0",
+        "clipping_ratio": "~0 (the ratio cannot see overload)"
+      },
+      "observation": {
+        "audio": {
+          "audio_stream": true,
+          "integrated_loudness_lufs": -3.5,
+          "loudness_range_lu": 20.0,
+          "true_peak_dbfs": 3.6,
+          "sample_peak_dbfs": 3.558583,
+          "clipping_ratio": 7e-06,
+          "flat_factor": 0.0,
+          "full_scale": true,
+          "silence_events": 0,
+          "silence_unclosed_events": 0,
+          "silence_positions": [],
+          "silence_total_seconds": 0,
+          "silence_max_single_seconds": null,
+          "silence_intervals": []
+        }
+      }
+    },
+    {
+      "case_id": "clip_hard_clipped",
+      "kind": "audio",
+      "file": "clip_hard_clipped.mp4",
+      "construction": {
+        "fps": 30,
+        "size": "320x240",
+        "duration_seconds": 3.0,
+        "audio": "1.5 full-scale sine forced through an s16 clamp before encoding",
+        "clipping": "hard-clipped"
+      },
+      "ground_truth": {
+        "sample_peak_dbfs": ">= 0",
+        "clipping_ratio": "> 0.01"
+      },
+      "observation": {
+        "audio": {
+          "audio_stream": true,
+          "integrated_loudness_lufs": -1.9,
+          "loudness_range_lu": 20.0,
+          "true_peak_dbfs": 0.7,
+          "sample_peak_dbfs": 0.687918,
+          "clipping_ratio": 7e-06,
+          "flat_factor": 0.0,
+          "full_scale": true,
+          "silence_events": 0,
+          "silence_unclosed_events": 0,
+          "silence_positions": [],
+          "silence_total_seconds": 0,
+          "silence_max_single_seconds": null,
+          "silence_intervals": []
+        }
+      }
+    }
+  ]
+}
