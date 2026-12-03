@@ -135,7 +135,7 @@ def _skipped_result(
         category=plan.category,
         execution_status=status,
         evaluation_status=EvaluationStatus.NOT_EVALUATED,
-        criteria_applied=dict(plan.thresholds),
+        criteria_applied=plan.applied_criteria(),
         duration_ms=duration_ms,
     )
 
@@ -185,7 +185,7 @@ def run_plan(
                 category=plan.category,
                 execution_status=ExecutionStatus.FAILED,
                 evaluation_status=EvaluationStatus.NOT_EVALUATED,
-                criteria_applied=dict(plan.thresholds),
+                criteria_applied=plan.applied_criteria(),
                 duration_ms=elapsed(),
                 error=CheckError(
                     error_code="EXECUTOR_ERROR",

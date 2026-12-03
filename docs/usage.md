@@ -84,6 +84,7 @@ run: 20261202T203040
 profile: short_video_upload 1.0.0 (sha256 6d911abcd6cb…)
 effective_config_sha256: a886412b2701c8bd…
 assets: 2  execution: completed  verdict: fail
+verdict_reason: breach
 checks: planned 22 completed 22 failed 0 not_applicable 0 blocked 0 unsupported 0
 findings: error 2 warning 2 info 0
 report: data/output/20261202T203040/run_report.json
@@ -227,7 +228,7 @@ profile validate: FAILED: config/profiles/bad.yaml
 | `evaluation_status` | `pass` / `warning` / `fail` / `not_evaluated` |
 | `measurements[]` | 测量值：`metric_name`、`value`、`unit`、`scope`、`time_range` 等 |
 | `findings[]` | 判定结论：`severity`、`message_code`、`message`、`measurement_refs` |
-| `criteria_applied` | 实际生效的判定条件（可直接对照 Profile 那一行） |
+| `criteria_applied` | 实际生效的判定条件（可直接对照 Profile 那一行）；其 `not_configured` 列出该规则可判但 Profile 未配置的维度 |
 | `duration_ms` / `error` | 耗时；执行异常时的错误说明 |
 
 **`measurements` 与 `findings` 是两个不同的东西**：前者回答"量到了什么"，后者回答"是否达标"。一条 check 可以有 measurements 而 findings 为空（事件规则只测量），也可以有 findings 而 measurements 被裁剪（错误场景）。
@@ -296,6 +297,8 @@ profile validate: FAILED: config/profiles/bad.yaml
 | 报 `no supported video found` | 输入目录为空，或视频在子目录里 | 扫描非递归，把文件放到第一层 |
 | 某条事件规则 `not_applicable` + `NO_SAMPLED_FRAMES` | 视频太短，抽样不到画面帧 | 属正常行为；换更长的素材，或延长 `sample_interval_seconds` 之下的可用窗口 |
 | `criteria_applied` 为空、`evaluation_status=not_evaluated` | 该规则在 Profile 里没写 criteria（默认 Profile 的三条事件规则如此） | 需要判定就在 Profile 里补 criteria，并升 `profile_version` |
+| 摘要里 `verdict: not_evaluated` + `verdict_reason: measurement_only` | 全轮只测量、没有可判的条件 | 同上 |
+| 摘要里 `verdict: not_evaluated` + `verdict_reason: blocked` | 有检查本应执行但没跑成（缺 FFmpeg / 缺滤镜 / 分析失败） | 看 `coverage` 与 `warnings`，修环境后重跑 |
 | 报 `PermissionError: ... pytest-current` | Windows 上系统临时目录的符号链接无法清理 | 仓库已通过 `--basetemp=.pytest_tmp` 规避 |
 
 ---

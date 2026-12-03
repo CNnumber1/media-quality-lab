@@ -65,17 +65,6 @@ _ORDERED_CRITERIA_PAIRS: tuple[tuple[str, str], ...] = (
     ("min_seconds", "max_seconds"),
 )
 
-#: Rules where one criterion bounds another: a single event may not be allowed to
-#: be longer than the total allowance for that event type.
-_NESTED_BOUNDS: tuple[tuple[str, str], ...] = (
-    ("max_single_interval_seconds", "max_total_seconds"),
-)
-
-#: Event rules detect using a candidate-duration threshold. If that threshold sits
-#: above the accepted event length, the rule can only ever pass: configured,
-#: hashed, and useless.
-_EVENT_RULES: frozenset[str] = frozenset({"video.black_screen", "video.freeze"})
-
 #: ``(required_relationship)``: left value must be greater than or equal to right.
 _ORDERED_SHAPE: Mapping[str, tuple[str, str]] = {
     "video.resolution": ("min_long_edge", "min_short_edge"),
@@ -389,9 +378,44 @@ def _check_rule_fragment(
         )
 
 
+def _declared(schema: Mapping[str, Any]) -> set[str]:
+    """The property names a rule fragment schema declares."""
+    properties = schema.get("properties")
+    if not isinstance(properties, Mapping):
+        return set()
+    return set(properties)
+
+
+def _nested_bound_pairs(descriptor: RuleDescriptor) -> tuple[tuple[str, str], ...]:
+    """Criteria where one bounds another, read off the rule instead of a name list.
+
+    A per-interval allowance that exceeds the total allowance for the same event
+    type is contradictory. Which rules carry both keys is exactly what their
+    criteria schema says, so a new event rule is covered the day it is registered
+    and no rule can be forgotten here.
+    """
+    criteria = _declared(descriptor.criteria_schema)
+    if {"max_single_interval_seconds", "max_total_seconds"} <= criteria:
+        return (("max_single_interval_seconds", "max_total_seconds"),)
+    return ()
+
+
+def _detects_candidate_intervals(descriptor: RuleDescriptor) -> bool:
+    """True when a detection threshold must fit inside the accepted event length.
+
+    A rule that detects events from ``min_candidate_duration_seconds`` and accepts
+    them up to ``max_single_interval_seconds`` says: everything I am capable of
+    reporting already passes. Which rules those are is again a property of the
+    rule, not of a list kept in this module.
+    """
+    params = _declared(descriptor.params_schema)
+    criteria = _declared(descriptor.criteria_schema)
+    return "min_candidate_duration_seconds" in params and "max_single_interval_seconds" in criteria
+
+
 def _check_cross_field(
     *,
-    rule_id: str,
+    descriptor: RuleDescriptor,
     params: Mapping[str, Any],
     criteria: Mapping[str, Any],
     index: int,
@@ -412,7 +436,7 @@ def _check_cross_field(
                 source=source,
             )
 
-    for lower, upper in _NESTED_BOUNDS:
+    for lower, upper in _nested_bound_pairs(descriptor):
         if lower in criteria and upper in criteria and criteria[lower] > criteria[upper]:
             raise ProfileError(
                 f"{lower}={criteria[lower]!r} exceeds {upper}={criteria[upper]!r}; "
@@ -421,7 +445,7 @@ def _check_cross_field(
                 source=source,
             )
 
-    shape = _ORDERED_SHAPE.get(rule_id)
+    shape = _ORDERED_SHAPE.get(descriptor.rule_id)
     if shape is not None:
         larger, smaller = shape
         if larger in criteria and smaller in criteria and criteria[larger] < criteria[smaller]:
@@ -432,7 +456,7 @@ def _check_cross_field(
                 source=source,
             )
 
-    if rule_id in _EVENT_RULES and criteria:
+    if criteria and _detects_candidate_intervals(descriptor):
         detection = params.get("min_candidate_duration_seconds")
         tolerance = criteria.get("max_single_interval_seconds")
         if detection is not None and tolerance is not None and detection > tolerance:
@@ -518,7 +542,7 @@ def resolve_checks(
         effective_params.update(declared_params)
 
         _check_cross_field(
-            rule_id=rule_id,
+            descriptor=descriptor,
             params=effective_params,
             criteria=criteria,
             index=index,

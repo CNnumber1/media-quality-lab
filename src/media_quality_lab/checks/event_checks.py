@@ -7,13 +7,23 @@ of it and which criteria they apply.
 Each detected interval becomes an ``interval`` measurement, which is what lets a
 finding point at the exact second that broke the rule instead of only reporting
 a count. Intervals whose duration FFmpeg left open (the file ends while the
-screen is still black) cannot be expressed as a half-open range with a length;
-those are counted but not measured, and the count still carries the verdict.
+screen is still black) cannot be expressed as a half-open range with a length.
+They are counted - the ``event_count`` measurement reports how many, and how many
+of those were open-ended - but they do not enter ``max_total_seconds`` and are not
+judged against ``max_single_interval_seconds``: inventing a duration for them
+would be a measurement, not a judgement. That asymmetry is deliberate and has to
+stay visible, which is why the counts are recorded instead of the events dropped.
+
+Several breached intervals become **one** finding per criterion (see
+:mod:`media_quality_lab.checks.interval_aggregation`), so the number of findings
+keeps meaning "how many criteria were broken".
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import Any
 
 from media_quality_lab.checks.context import (
@@ -23,14 +33,82 @@ from media_quality_lab.checks.context import (
     ExecutionContext,
 )
 from media_quality_lab.checks.evaluation import evaluated, number
+from media_quality_lab.checks.interval_aggregation import IntervalBreach, merge_breaches
 from media_quality_lab.models import Measurement, TimeRange
-from media_quality_lab.models.enums import ExecutionStatus
+from media_quality_lab.models.enums import ExecutionStatus, Severity
+
+#: Severity per judgement dimension, or ``None`` to inherit the check level.
+#:
+#: The mechanism exists so a rule can say "a single interval over the limit is an
+#: error, but merely having too many short ones is a warning" without the
+#: dimension being hard-coded into the finding calls. Which dimension deserves
+#: which level is a business decision that belongs to the profile review, so the
+#: default is to inherit and no level is invented here.
+DIMENSION_SEVERITY: Mapping[str, Severity | None] = MappingProxyType(
+    {
+        "single_interval": None,
+        "total_seconds": None,
+        "event_count": None,
+    }
+)
+
+
+@dataclass(slots=True)
+class _Intervals:
+    """The measured intervals of one event kind, split by how they can be judged."""
+
+    measurements: list[Measurement] = field(default_factory=list)
+    closed: list[IntervalBreach] = field(default_factory=list)
+    unclosed_indices: list[int] = field(default_factory=list)
+
+    @property
+    def total_seconds(self) -> float:
+        return round(sum(breach.duration_seconds for breach in self.closed), 6)
 
 
 def _interval_events(analysis: Mapping[str, Any], key: str) -> list[dict[str, Any]]:
     report = analysis.get(key) or {}
     events = report.get("events") or []
     return [event for event in events if isinstance(event, dict)]
+
+
+def _collect_intervals(
+    plan: CheckPlan,
+    events: list[dict[str, Any]],
+    *,
+    metric_name: str,
+) -> _Intervals:
+    """Turn raw events into interval measurements, keeping open ones separate."""
+    collected = _Intervals()
+    for ordinal, event in enumerate(events, start=1):
+        duration = event.get("duration_seconds")
+        start = event.get("start_seconds")
+        end = event.get("end_seconds")
+        if duration is None or start is None or end is None:
+            collected.unclosed_indices.append(ordinal)
+            continue
+        if float(duration) <= 0 or float(end) <= float(start):
+            collected.unclosed_indices.append(ordinal)
+            continue
+        measurement = Measurement(
+            measurement_id=plan.measurement_id(len(collected.measurements) + 1),
+            metric_name=metric_name,
+            value=float(duration),
+            scope="interval",
+            unit="s",
+            time_range=TimeRange(float(start), float(end)),
+            details={"event_index": ordinal},
+        )
+        collected.measurements.append(measurement)
+        collected.closed.append(
+            IntervalBreach(
+                measurement_id=measurement.measurement_id,
+                start_seconds=float(start),
+                end_seconds=float(end),
+                duration_seconds=float(duration),
+            )
+        )
+    return collected
 
 
 def _interval_check(
@@ -45,86 +123,75 @@ def _interval_check(
     """Measure the intervals of one event kind and judge them by the criteria."""
     analysis = ctx.analysis()
     events = _interval_events(analysis, event_key)
-
-    measurements: list[Measurement] = []
-    intervals: list[tuple[str, float]] = []
-
-    for ordinal, event in enumerate(events, start=1):
-        duration = event.get("duration_seconds")
-        start = event.get("start_seconds")
-        end = event.get("end_seconds")
-        if duration is None or start is None or end is None:
-            continue
-        if float(duration) <= 0 or float(end) <= float(start):
-            continue
-        measurement = Measurement(
-            measurement_id=plan.measurement_id(len(measurements) + 1),
-            metric_name=metric_name,
-            value=float(duration),
-            scope="interval",
-            unit="s",
-            time_range=TimeRange(float(start), float(end)),
-            details={"event_index": ordinal},
-        )
-        measurements.append(measurement)
-        intervals.append((measurement.measurement_id, float(duration)))
+    intervals = _collect_intervals(plan, events, metric_name=metric_name)
 
     count_measurement = Measurement(
-        measurement_id=plan.measurement_id(len(measurements) + 1),
+        measurement_id=plan.measurement_id(len(intervals.measurements) + 1),
         metric_name="event_count",
         value=len(events),
         scope="asset",
-        details={"event_kind": label},
+        details={
+            "event_kind": label,
+            "measured_intervals": len(intervals.closed),
+            "unclosed_events": len(intervals.unclosed_indices),
+        },
     )
-    measurements.append(count_measurement)
+    intervals.measurements.append(count_measurement)
 
-    total_seconds = round(sum(duration for _, duration in intervals), 6)
     findings = []
     ordinal = 0
 
     max_single = plan.criteria.get("max_single_interval_seconds")
     if max_single is not None:
-        for measurement_id, duration in intervals:
-            if duration > max_single:
-                ordinal += 1
-                findings.append(
-                    plan.finding(
-                        ordinal,
-                        codes[0],
-                        f"{label}单段持续 {number(duration)}s，超过上限 {number(max_single)}s",
-                        measurement_refs=[measurement_id],
-                    )
+        breaches = [
+            breach for breach in intervals.closed if breach.duration_seconds > float(max_single)
+        ]
+        if breaches:
+            ordinal += 1
+            findings.append(
+                merge_breaches(
+                    plan,
+                    ordinal,
+                    breaches,
+                    code=codes[0],
+                    label=label,
+                    limit=float(max_single),
+                    severity=DIMENSION_SEVERITY["single_interval"],
                 )
+            )
 
     max_total = plan.criteria.get("max_total_seconds")
-    if max_total is not None and total_seconds > max_total:
+    if max_total is not None and intervals.total_seconds > float(max_total):
         ordinal += 1
         findings.append(
             plan.finding(
                 ordinal,
                 codes[1],
-                f"{label}累计 {number(total_seconds)}s，超过上限 {number(max_total)}s",
-                measurement_refs=[mid for mid, _ in intervals],
+                f"{label}累计 {number(intervals.total_seconds)}s，超过上限 "
+                f"{number(float(max_total))}s",
+                measurement_refs=[breach.measurement_id for breach in intervals.closed],
+                severity=DIMENSION_SEVERITY["total_seconds"],
             )
         )
 
     max_count = plan.criteria.get("max_event_count")
-    if max_count is not None and len(events) > max_count:
+    if max_count is not None and len(events) > int(max_count):
         ordinal += 1
         findings.append(
             plan.finding(
                 ordinal,
                 codes[2],
-                f"{label}出现 {len(events)} 次，超过上限 {number(max_count)} 次",
+                f"{label}出现 {len(events)} 次，超过上限 {number(int(max_count))} 次",
                 measurement_refs=[count_measurement.measurement_id],
+                severity=DIMENSION_SEVERITY["event_count"],
             )
         )
 
     return CheckOutcome(
-        measurements=measurements,
+        measurements=intervals.measurements,
         findings=findings,
         evaluation=evaluated(plan, findings),
-        criteria_applied=dict(plan.thresholds),
+        criteria_applied=plan.applied_criteria(),
     )
 
 
@@ -210,25 +277,25 @@ def check_blur(plan: CheckPlan, ctx: ExecutionContext) -> CheckOutcome:
     ordinal = 0
 
     min_mean = plan.criteria.get("min_score_mean")
-    if min_mean is not None and mean_measurement is not None and float(mean_score) < min_mean:
+    if min_mean is not None and mean_measurement is not None and float(mean_score) < float(min_mean):
         ordinal += 1
         findings.append(
             plan.finding(
                 ordinal,
                 "BLUR_MEAN_BELOW_FLOOR",
-                f"模糊指标均值 {number(float(mean_score))} 低于下限 {number(min_mean)}",
+                f"模糊指标均值 {number(float(mean_score))} 低于下限 {number(float(min_mean))}",
                 measurement_refs=[mean_measurement.measurement_id],
             )
         )
 
     min_floor = plan.criteria.get("min_score_min")
-    if min_floor is not None and min_measurement is not None and float(min_score) < min_floor:
+    if min_floor is not None and min_measurement is not None and float(min_score) < float(min_floor):
         ordinal += 1
         findings.append(
             plan.finding(
                 ordinal,
                 "BLUR_MIN_BELOW_FLOOR",
-                f"模糊指标最小值 {number(float(min_score))} 低于下限 {number(min_floor)}",
+                f"模糊指标最小值 {number(float(min_score))} 低于下限 {number(float(min_floor))}",
                 measurement_refs=[min_measurement.measurement_id],
             )
         )
@@ -237,7 +304,7 @@ def check_blur(plan: CheckPlan, ctx: ExecutionContext) -> CheckOutcome:
         measurements=measurements,
         findings=findings,
         evaluation=evaluated(plan, findings),
-        criteria_applied=dict(plan.thresholds),
+        criteria_applied=plan.applied_criteria(),
     )
 
 
@@ -246,3 +313,5 @@ EVENT_EXECUTORS = {
     "video.freeze": check_freeze,
     "video.blur": check_blur,
 }
+
+__all__ = ["DIMENSION_SEVERITY", "EVENT_EXECUTORS", "check_black_screen", "check_blur", "check_freeze"]

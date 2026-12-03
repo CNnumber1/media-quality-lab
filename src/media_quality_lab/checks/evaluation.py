@@ -6,30 +6,27 @@ findings it produced rather than written out by hand: ``error`` escalates to
 The one exception is a check whose profile entry carries no criteria at all -
 that entry asked for a measurement, not a judgement, so the verdict is
 ``not_evaluated`` even though nothing went wrong.
+
+The status alone does not say which of those stories happened, so the decision
+itself lives in :mod:`media_quality_lab.checks.judgement`; this module keeps the
+two thin wrappers that callers already import.
 """
 
 from __future__ import annotations
 
 from media_quality_lab.checks.context import CheckPlan
+from media_quality_lab.checks.judgement import judge_check, judge_findings
 from media_quality_lab.models import EvaluationStatus, Finding
-from media_quality_lab.models.enums import Severity
 
 
 def evaluation_from_findings(findings: list[Finding]) -> EvaluationStatus:
     """Derive the verdict from the findings this check produced."""
-    severities = {finding.severity for finding in findings}
-    if not severities:
-        return EvaluationStatus.PASS
-    if Severity.ERROR in severities:
-        return EvaluationStatus.FAIL
-    return EvaluationStatus.WARNING
+    return judge_findings(findings)
 
 
 def evaluated(plan: CheckPlan, findings: list[Finding]) -> EvaluationStatus:
     """Derive the verdict, honouring profile entries that only ask for a measurement."""
-    if not plan.thresholds:
-        return EvaluationStatus.NOT_EVALUATED
-    return evaluation_from_findings(findings)
+    return judge_check(plan.thresholds, findings).status
 
 
 def number(value: float | int) -> str:

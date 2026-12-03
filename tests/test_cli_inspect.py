@@ -232,6 +232,7 @@ def test_failed_criterion_exits_one(isolated_run, tmp_path, capsys):
     assert exit_code == EXIT_QUALITY_FAIL
     printed = capsys.readouterr().out
     assert "verdict: fail" in printed
+    assert "verdict_reason: breach" in printed
 
     report = json.loads((reports / "run-strict" / "run_report.json").read_text(encoding="utf-8"))
     codes = [

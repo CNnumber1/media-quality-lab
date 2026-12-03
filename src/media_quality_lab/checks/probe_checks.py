@@ -88,7 +88,7 @@ def check_allowed_extension(plan: CheckPlan, ctx: ExecutionContext) -> CheckOutc
         measurements=[measurement],
         findings=findings,
         evaluation=evaluated(plan, findings),
-        criteria_applied=dict(plan.thresholds),
+        criteria_applied=plan.applied_criteria(),
     )
 
 
@@ -112,7 +112,7 @@ def check_video_stream_required(plan: CheckPlan, ctx: ExecutionContext) -> Check
         measurements=[measurement],
         findings=findings,
         evaluation=evaluated(plan, findings),
-        criteria_applied=dict(plan.thresholds),
+        criteria_applied=plan.applied_criteria(),
     )
 
 
@@ -136,7 +136,7 @@ def check_audio_stream_required(plan: CheckPlan, ctx: ExecutionContext) -> Check
         measurements=[measurement],
         findings=findings,
         evaluation=evaluated(plan, findings),
-        criteria_applied=dict(plan.thresholds),
+        criteria_applied=plan.applied_criteria(),
     )
 
 
@@ -210,7 +210,7 @@ def check_resolution(plan: CheckPlan, ctx: ExecutionContext) -> CheckOutcome:
         measurements=[width_measurement, height_measurement],
         findings=findings,
         evaluation=evaluated(plan, findings),
-        criteria_applied=dict(plan.thresholds),
+        criteria_applied=plan.applied_criteria(),
     )
 
 
@@ -261,7 +261,7 @@ def check_frame_rate(plan: CheckPlan, ctx: ExecutionContext) -> CheckOutcome:
         measurements=[measurement],
         findings=findings,
         evaluation=evaluated(plan, findings),
-        criteria_applied=dict(plan.thresholds),
+        criteria_applied=plan.applied_criteria(),
     )
 
 
@@ -310,7 +310,7 @@ def check_duration(plan: CheckPlan, ctx: ExecutionContext) -> CheckOutcome:
         measurements=[measurement],
         findings=findings,
         evaluation=evaluated(plan, findings),
-        criteria_applied=dict(plan.thresholds),
+        criteria_applied=plan.applied_criteria(),
     )
 
 
@@ -349,7 +349,7 @@ def check_video_codec(plan: CheckPlan, ctx: ExecutionContext) -> CheckOutcome:
         measurements=[measurement],
         findings=findings,
         evaluation=evaluated(plan, findings),
-        criteria_applied=dict(plan.thresholds),
+        criteria_applied=plan.applied_criteria(),
     )
 
 
@@ -407,7 +407,7 @@ def check_video_bitrate(plan: CheckPlan, ctx: ExecutionContext) -> CheckOutcome:
         measurements=[measurement],
         findings=findings,
         evaluation=evaluated(plan, findings),
-        criteria_applied=dict(plan.thresholds),
+        criteria_applied=plan.applied_criteria(),
     )
 
 

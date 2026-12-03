@@ -25,7 +25,12 @@ from media_quality_lab.inspection.runner import (
     InspectionOutcome,
     inspect_directory,
 )
-from media_quality_lab.inspection.verdict import asset_verdict, run_verdict
+from media_quality_lab.inspection.verdict import (
+    asset_judgement,
+    asset_verdict,
+    run_judgement,
+    run_verdict,
+)
 
 __all__ = [
     "EXIT_CONFIG_ERROR",
@@ -35,10 +40,12 @@ __all__ = [
     "AnalysisSettings",
     "InspectionError",
     "InspectionOutcome",
+    "asset_judgement",
     "asset_verdict",
     "build_plans",
     "detect_capabilities",
     "inspect_directory",
     "media_summary",
+    "run_judgement",
     "run_verdict",
 ]

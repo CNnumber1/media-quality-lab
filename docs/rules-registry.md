@@ -47,6 +47,8 @@
 
 Registry 只声明依赖关系与所需能力，不在本阶段建设通用依赖引擎。多事件 Finding 归并、severity 聚合、完整质量准出策略属于 S1-6；运行时能力探测在 Runner 适配层实现，探测结果落到每个 check 的 `status` 上。
 
+S1-6 的工程骨架已落地（`checks/judgement.py` 的三级判定与判定原因、`checks/interval_aggregation.py` 的同维度多区间归并、loader 从 `criteria_schema` 派生的事件规则交叉校验）。**业务阈值仍由业务方在 Profile 里给出**：默认 Profile 的事件规则 `criteria` 依旧是 `{}`，Registry 不替业务方发明数值，也不会因为代码具备判定能力就改动 `effective_config_sha256`。
+
 ## 4. 修改 Registry 的检查清单
 
 1. 新增规则：`RuleDescriptor` 填 `rule_id`（必须带命名空间）、`category`、`summary`、`params_schema` + `default_params`（schema 声明了的参数必须有默认值，否则加载期报错）、`criteria_schema`、`produces_metrics`、`runtime_prerequisites`、`default_severity`。

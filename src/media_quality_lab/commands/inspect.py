@@ -29,6 +29,7 @@ from media_quality_lab.inspection.runner import (
     InspectionOutcome,
     inspect_directory,
 )
+from media_quality_lab.inspection.verdict import run_judgement
 from media_quality_lab.paths import INPUT_DIR, OUTPUT_DIR
 from media_quality_lab.rules.loader import ProfileError
 
@@ -110,6 +111,9 @@ def _print_summary(outcome: InspectionOutcome, report_path: Path, out: TextIO) -
         f"verdict: {report.quality_verdict.value}",
         file=out,
     )
+    # Human-readable only: which kind of "not_evaluated" this is. The JSON report
+    # keeps schema 1.0, where the status is normative and the reason is not.
+    print(f"verdict_reason: {run_judgement(report.assets).reason.value}", file=out)
     print(
         "checks: planned {planned} completed {completed} failed {failed} "
         "not_applicable {not_applicable} blocked {blocked} unsupported {unsupported}".format(

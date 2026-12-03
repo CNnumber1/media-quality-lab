@@ -110,6 +110,22 @@ class CheckPlan:
         """Criteria without the keys that describe the author's intent only."""
         return {key: value for key, value in dict(self.criteria).items() if value is not None}
 
+    def applied_criteria(self) -> dict[str, Any]:
+        """The criteria this check actually judged against, plus the open ones.
+
+        ``{"max_total_seconds": 2.0}`` alone is a misleading record: a reader
+        cannot tell whether a single interval was checked and passed, or was
+        never checked at all. Every dimension the registry declares for this rule
+        but the profile left out is therefore listed under ``not_configured``, so
+        "passed" and "not asked" stop looking the same in the report.
+        """
+        applied: dict[str, Any] = dict(self.thresholds)
+        declared = self.check.descriptor.criteria_schema.get("properties", {})
+        missing = [name for name in declared if name not in applied]
+        if missing:
+            applied["not_configured"] = sorted(missing)
+        return applied
+
     def measurement_id(self, ordinal: int) -> str:
         return f"{self.check_result_id}-m{ordinal}"
 
@@ -123,10 +139,17 @@ class CheckPlan:
         message: str,
         *,
         measurement_refs: list[str] | None = None,
+        severity: Severity | None = None,
     ) -> Finding:
+        """Build a finding, optionally raising or lowering the check severity.
+
+        ``severity`` defaults to the check level so a rule keeps one voice unless
+        it has a reason to speak louder about one particular breach. ``None``
+        means "inherit", never "unknown": the field is not optional in a report.
+        """
         return Finding(
             finding_id=self.finding_id(ordinal),
-            severity=self.severity,
+            severity=self.severity if severity is None else severity,
             message_code=code,
             message=message,
             measurement_refs=list(measurement_refs or []),
