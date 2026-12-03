@@ -18,6 +18,12 @@ _NUMBER_PATTERN = (
     r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 )
 
+#: FFmpeg 头部日志里的媒体时长：``Duration: 00:00:03.00, start: ...``。
+#: ``Duration: N/A``（流式或无法 seek 的输入）不匹配，因此读不出时长。
+_DURATION_PATTERN = re.compile(
+    r"Duration:\s*(\d+):(\d{2}):(\d{2}(?:\.\d+)?)"
+)
+
 
 def _extract_metadata_numbers(output: str, key: str) -> list[float]:
     """从 FFmpeg metadata=print 输出中提取指定数值。"""
@@ -39,13 +45,47 @@ def _extract_metadata_numbers(output: str, key: str) -> list[float]:
     return values
 
 
+def _parse_media_duration(output: str) -> float | None:
+    """从 FFmpeg 日志的 ``Duration:`` 行读出媒体时长。
+
+    ``blackdetect`` / ``freezedetect`` 只在事件闭合时打印结束时间，所以跑到片尾
+    的异常事件永远拿不到 end。分析结束时唯一的客观结束边界就是媒体自己的 EOF，
+    而这个边界只出现在 FFmpeg 的头部日志里（``Duration: 00:00:03.00``）。读不到
+    （``Duration: N/A``、流式输入、日志被截断）时返回 ``None``：宁可不补，也不
+    要用一个猜出来的数字冒充测量值。
+    """
+    match = _DURATION_PATTERN.search(output)
+    if match is None:
+        return None
+
+    hours, minutes, seconds = match.groups()
+    try:
+        value = int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+    except ValueError:
+        return None
+
+    if not math.isfinite(value) or value <= 0:
+        return None
+
+    return value
+
+
 def _parse_intervals(
     output: str,
     start_key: str,
     end_key: str,
     duration_key: str | None = None,
+    *,
+    media_duration: float | None = None,
 ) -> list[dict]:
-    """将 FFmpeg 输出的起止时间元数据配对为事件区间。"""
+    """将 FFmpeg 输出的起止时间元数据配对为事件区间。
+
+    ``media_duration`` 给定时，检测器没有打印 end 的区间（事件一直持续到文件结束）
+    以媒体 EOF 作为结束时间。这正是 ``black_eof`` / ``freeze_eof`` 类素材的语义：
+    异常不是"没有长度"，而是"长度等于片尾减去起点"。``end_source`` 把两种闭合
+    方式分开记录（``detector`` / ``media_eof``），补出来的时长不会被读成检测器
+    自己的报告值。
+    """
     starts = _extract_metadata_numbers(output, start_key)
     ends = _extract_metadata_numbers(output, end_key)
 
@@ -59,8 +99,18 @@ def _parse_intervals(
 
     for index, start in enumerate(starts):
         end = ends[index] if index < len(ends) else None
+        end_source = "detector" if end is not None else None
 
-        if index < len(durations):
+        if end is None and media_duration is not None and media_duration > start:
+            end = media_duration
+            end_source = "media_eof"
+
+        if end_source == "media_eof":
+            # 媒体 EOF 补出来的区间按"片尾 - 起点"定义长度。检测器对未闭合区间
+            # 不打印时长，若套用 duration 列表只能借到别的段的值（索引错位），
+            # 那会把一个段的长度算到另一个段头上。
+            duration = max(0.0, end - start)
+        elif index < len(durations):
             duration = durations[index]
         elif end is not None:
             duration = max(0.0, end - start)
@@ -77,6 +127,7 @@ def _parse_intervals(
                 if duration is not None
                 else None
             ),
+            "end_source": end_source,
         })
 
     return events
@@ -149,7 +200,12 @@ def _run_ffmpeg_filter(
 
 
 def _build_event_report(events: list[dict]) -> dict:
-    """构建黑屏或冻结事件统计。"""
+    """构建黑屏或冻结事件统计。
+
+    ``total_duration_seconds`` 现在包含"以媒体 EOF 闭合"的区间：跑到片尾的异常
+    不是零长事件。仍未闭合的区间（读不出媒体时长）依旧贡献 0，其数量单独记在
+    ``unclosed_event_count`` 里，避免"累计时长 0"被误读成"没有异常"。
+    """
     total_duration = sum(
         event["duration_seconds"] or 0.0
         for event in events
@@ -159,6 +215,12 @@ def _build_event_report(events: list[dict]) -> dict:
         "detected": bool(events),
         "event_count": len(events),
         "total_duration_seconds": round(total_duration, 6),
+        "media_eof_event_count": sum(
+            1 for event in events if event.get("end_source") == "media_eof"
+        ),
+        "unclosed_event_count": sum(
+            1 for event in events if event.get("end_source") is None
+        ),
         "events": events,
     }
 
@@ -232,10 +294,14 @@ def analyze_video(
         timeout,
     )
 
+    # 跑到片尾的异常事件拿不到 end，唯一的客观结束边界是媒体自己的时长。
+    media_duration = _parse_media_duration(detection_output)
+
     black_events = _parse_intervals(
         detection_output,
         "lavfi.black_start",
         "lavfi.black_end",
+        media_duration=media_duration,
     )
 
     freeze_events = _parse_intervals(
@@ -243,6 +309,7 @@ def analyze_video(
         "lavfi.freezedetect.freeze_start",
         "lavfi.freezedetect.freeze_end",
         "lavfi.freezedetect.freeze_duration",
+        media_duration=media_duration,
     )
 
     # 第二遍：每秒抽样分析模糊度和画面信号。

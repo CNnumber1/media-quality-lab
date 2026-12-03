@@ -159,19 +159,29 @@ def test_black_screen_absent_has_no_event(
     assert _events(report) == []
 
 
-def test_black_screen_at_eof_is_unclosed_and_uncounted(
+def test_black_screen_at_eof_is_closed_at_media_end(
     fixtures: dict[str, Path], ffmpeg_pair: tuple[Path, Path]
 ) -> None:
-    """写到片尾的黑屏没有结束时间，不能进累计时长，只能计成未闭合事件。
+    """写到片尾的黑屏由媒体 EOF 闭合，累计时长必须等于"片尾减起点"。
 
-    这一条决定了"累计时长"类阈值的语义：如果被测素材整段变黑，累计时长会
-    是 0，任何靠 ``max_total_seconds`` 拦黑屏的规则都会放过它。
+    ``blackdetect`` 只在事件闭合时打印结束时间，所以这类区间检测器永远给不出
+    end。语义上它并不是零长事件：异常一直持续到文件结束。G19 的修复让分析层
+    用媒体时长闭合它，因此整段变黑的素材不会再报 0s 累计时长。
     """
     report = _video(fixtures["black_eof_0p600"], ffmpeg_pair[0])["black_screen"]
     events = _events(report)
     assert len(events) == 1
-    assert events[0].get("end_seconds") is None
-    assert report["total_duration_seconds"] == pytest.approx(0.0, abs=1e-9)
+    assert events[0]["end_source"] == "media_eof"
+    # 样本构造成 1.5s 彩 + 0.6s 黑到片尾，所以闭合点应贴着 2.1s 的媒体末尾。
+    assert events[0]["end_seconds"] == pytest.approx(2.1, abs=LOOSE_TOLERANCE)
+    assert events[0]["end_seconds"] == pytest.approx(
+        events[0]["start_seconds"] + events[0]["duration_seconds"], abs=1e-6
+    )
+    assert report["total_duration_seconds"] == pytest.approx(
+        0.6, abs=LOOSE_TOLERANCE
+    )
+    assert report["media_eof_event_count"] == 1
+    assert report["unclosed_event_count"] == 0
 
 
 @pytest.mark.parametrize(
@@ -203,13 +213,23 @@ def test_freeze_absent_has_no_event(
     assert _events(report) == []
 
 
-def test_freeze_at_eof_is_unclosed(
+def test_freeze_at_eof_is_closed_at_media_end(
     fixtures: dict[str, Path], ffmpeg_pair: tuple[Path, Path]
 ) -> None:
+    """片尾仍在冻结的区间同样以媒体 EOF 闭合，并且只闭合一次、不重复累计。"""
     report = _video(fixtures["freeze_eof_0p600"], ffmpeg_pair[0])["freeze"]
     events = _events(report)
     assert len(events) == 1
-    assert events[0].get("end_seconds") is None
+    assert events[0]["end_source"] == "media_eof"
+    # 样本构造成 1.0s 运动 + 0.6s 冻结到片尾，所以闭合点应贴着 1.6s 的媒体末尾。
+    assert events[0]["end_seconds"] == pytest.approx(1.6, abs=LOOSE_TOLERANCE)
+    assert events[0]["end_seconds"] == pytest.approx(
+        events[0]["start_seconds"] + events[0]["duration_seconds"], abs=1e-6
+    )
+    assert report["total_duration_seconds"] == pytest.approx(
+        events[0]["duration_seconds"], abs=1e-9
+    )
+    assert report["media_eof_event_count"] == 1
 
 
 def test_freeze_long_duration_is_a_single_closed_event(

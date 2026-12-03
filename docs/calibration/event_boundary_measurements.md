@@ -221,7 +221,18 @@ KoNViD 那 200 条里 9 条无音轨、产出 67 条 `not_applicable`，说明�
 | G16 | `clipping_ratio` / `flat_factor` 在有损容器上恒为 1/采样数 | 削波检测在真实交付链路上不可用，不能据此设阈值 |
 | G17 | `blackdetect` 的 `d` 不过滤短黑段，与 Profile 声明的候选时长不一致 | `max_event_count` 语义失真；Profile 参数看似生效实则装饰 |
 | G18 | 全片静音被分类为 `leading`，且累计时长略大于素材 | "整段无声是否违规"缺少直接信号 |
-| G19 | 片尾未结束的事件不进累计时长 | "整段黑屏/整段冻结"在累计口径下为 0，规则会放过 |
+| G19 | 片尾未结束的事件不进累计时长（N2-3 已修：分析层按媒体时长闭合并标记 `end_source=media_eof`） | 修复前"整段黑屏/整段冻结"在累计口径下为 0；修复后有时长，但阈值仍待业务确认 |
+
+### 10.4 G19 修复后的复测
+
+同一批 EOF 样本在修复后重跑（Windows `2025-05-15-git-12b853530a`），结果与构造一致：
+
+| 样本 | 构造 | 修复前 | 修复后 |
+| --- | --- | --- | --- |
+| `black_eof_0p600` | 1.5 s 彩 + 0.6 s 黑到片尾，媒体时长 2.1 s | `closed 0`、`total_duration 0.0` | `end_source=media_eof`、`end 2.1 s`、`total_duration 0.6 s`、`unclosed 0` |
+| `freeze_eof_0p600` | 1.0 s 运动 + 0.6 s 冻结到片尾，媒体时长 1.6 s | `closed 0`、`total_duration 0.0` | `end_source=media_eof`、`end 1.6 s`、`total_duration 0.6 s`、`unclosed 0` |
+
+闭合点是探针给出的媒体时长，不是估计值；`Duration: N/A` 时仍保持未闭合、不参与判定。端到端触发行为见 `tests/integration/test_eof_event_criteria.py`。
 
 ## 11. 断言覆盖矩阵（23 个样本）
 
@@ -236,11 +247,11 @@ KoNViD 那 200 条里 9 条无音轨、产出 67 条 `not_applicable`，说明�
 | `black_14f_0p467` | 黑屏 | 同上 | 半帧精度时长 |
 | `black_15f_0p500` | 黑屏 | 同上 | 半帧精度时长 |
 | `black_24f_0p800` | 黑屏 | 同上 | 半帧精度时长 |
-| `black_eof_0p600` | 黑屏 | `test_black_screen_at_eof_is_unclosed_and_uncounted` | EOF 未闭合（G19） |
+| `black_eof_0p600` | 黑屏 | `test_black_screen_at_eof_is_closed_at_media_end` | EOF 闭合到媒体末尾（G19 已修） |
 | `freeze_none` | 冻结 | `test_freeze_absent_has_no_event` | 无事件（防误报） |
 | `freeze_15f_0p500` | 冻结 | `test_freeze_duration_matches_construction` | 半帧精度时长 |
 | `freeze_45f_1p500` | 冻结 | `test_freeze_long_duration_is_a_single_closed_event` | 长事件不拆分（宽松容差） |
-| `freeze_eof_0p600` | 冻结 | `test_freeze_at_eof_is_unclosed` | EOF 未闭合 |
+| `freeze_eof_0p600` | 冻结 | `test_freeze_at_eof_is_closed_at_media_end` | EOF 闭合到媒体末尾（G19 已修） |
 | `blur_sigma0` | 模糊 | `test_blur_score_increases_with_sigma`、`test_blur_sigma1_is_measured_and_sits_between_neighbours` | 基线参照 + 单调性 |
 | `blur_sigma1` | 模糊 | `test_blur_sigma1_is_measured_and_sits_between_neighbours` | 有效测量 + 落在相邻档之间 |
 | `blur_sigma3` | 模糊 | 同 blur 两条 | 单调性中间档 |

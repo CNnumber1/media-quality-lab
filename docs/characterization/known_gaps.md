@@ -252,9 +252,45 @@ freeze_eof_0p600: event_count 1, closed 0, total_duration_seconds 0.0
 
 Consequence: an asset that is black (or frozen) for its entire length reports 0 s of
 accumulated anomaly, so any `max_total_seconds` rule passes it. The count field is right
-and the duration field is silently wrong. Any threshold on accumulated duration must be
-paired with `unclosed_events`, or the aggregation must extend unclosed events to the
-probe duration.
+and the duration field is silently wrong.
+
+**Fixed on the analysis layer, not on the criteria layer.** The analyzer now reads the
+`Duration:` header that FFmpeg prints for the input and, for a detector interval without
+an end, closes it at that media duration. Each event records how it was closed
+(`end_source = detector | media_eof`), and the rule layer keeps the distinction visible:
+`event_count` carries `media_eof_events`, and every interval measurement carries its
+`end_source` in `details`. Closes with the same semantics for an interval that merely
+*looks* zero-length and for a real zero-length one — they are now different things.
+
+What stays unclosed, deliberately: when FFmpeg reports `Duration: N/A`, there is no
+honest number to close with, so the interval stays unclosed, carries no duration and is
+excluded from criteria — the fix must not invent a measurement. That path is pinned by
+`test_open_interval_stays_open_when_media_duration_is_unknown`.
+
+The closure is applied once per event and the accumulated total equals the single
+interval's duration, so an EOF event is not counted twice.
+
+Evidence:
+
+* `tests/test_video_analyzer.py` — header parsing (`00:00:03.00`, hours, absent),
+  closure at media EOF, freeze EOF not borrowing a length from the `freeze_duration`
+  list, unknown-duration fallback.
+* `tests/test_event_checks.py` — an EOF-closed interval reaches the interval measurement
+  and the criteria instead of being skipped, with `unclosed_events` dropping to 0.
+* `tests/integration/test_event_detection_fixtures.py` —
+  `test_black_screen_at_eof_is_closed_at_media_end` and
+  `test_freeze_at_eof_is_closed_at_media_end` on real FFmpeg output.
+* `tests/integration/test_eof_event_criteria.py` — a black run to EOF of 1.5 s under a
+  temporary `max_total_seconds: 1.0` produces a finding, `fail` asset, `fail` run and
+  exit code 1, with a schema-valid, internally consistent report; two controls below the
+  criteria (one closed at EOF, one closed mid-file) stay `pass`, so the new path cannot
+  degenerate into "always fires". The 1.0 s value lives only in `tmp_path`: the shipped
+  profile keeps empty criteria and `profile_version` `1.1.0`, and the last test in that
+  module fails if that ever changes without a decision.
+
+Status: **closed (engineering).** It was a measurement defect, not a threshold question:
+the interval now has the duration it always had. No profile, criteria or `profile_version`
+changed — a business threshold on accumulated anomaly duration is still N4's to set.
 
 ## Observations that are not defects
 

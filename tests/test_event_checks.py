@@ -87,6 +87,34 @@ def test_open_ended_interval_is_counted_but_never_measured() -> None:
     assert count.details["unclosed_events"] == 1
 
 
+def test_interval_closed_at_media_eof_is_measured_and_judged() -> None:
+    """跑到片尾的异常区间带真实时长进入判定，不再被当成零长放过。"""
+    plan = plan_for("video.black_screen", criteria={"max_total_seconds": 1.0})
+    outcome = event_checks.check_black_screen(
+        plan,
+        context_for(
+            black_events(
+                {
+                    "start_seconds": 2.4,
+                    "end_seconds": 3.0,
+                    "duration_seconds": 0.6,
+                    "end_source": "media_eof",
+                }
+            )
+        ),
+    )
+
+    intervals = [m for m in outcome.measurements if m.scope == "interval"]
+    assert len(intervals) == 1
+    assert intervals[0].value == pytest.approx(0.6)
+    assert intervals[0].details["end_source"] == "media_eof"
+
+    count = next(m for m in outcome.measurements if m.metric_name == "event_count")
+    assert count.details["media_eof_events"] == 1
+    assert count.details["unclosed_events"] == 0
+    assert [f.message_code for f in outcome.findings] == []
+
+
 def test_zero_length_and_inverted_intervals_are_not_measurements() -> None:
     plan = plan_for("video.freeze")
     outcome = event_checks.check_freeze(

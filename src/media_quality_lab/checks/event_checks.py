@@ -6,13 +6,22 @@ of it and which criteria they apply.
 
 Each detected interval becomes an ``interval`` measurement, which is what lets a
 finding point at the exact second that broke the rule instead of only reporting
-a count. Intervals whose duration FFmpeg left open (the file ends while the
-screen is still black) cannot be expressed as a half-open range with a length.
-They are counted - the ``event_count`` measurement reports how many, and how many
-of those were open-ended - but they do not enter ``max_total_seconds`` and are not
-judged against ``max_single_interval_seconds``: inventing a duration for them
-would be a measurement, not a judgement. That asymmetry is deliberate and has to
-stay visible, which is why the counts are recorded instead of the events dropped.
+a count. An interval the detector left open because the file ended while the
+screen was still black (or still) is closed at the media duration by the
+analyzer, which records how it was closed in ``end_source``
+(``detector`` / ``media_eof``). Those EOF-closed intervals therefore carry a real
+duration and are judged like any other: an asset that is black for its whole
+length must not report 0 s of accumulated anomaly, or every
+``max_total_seconds`` rule would pass it.
+
+The one case that stays unjudgeable is a genuinely unmeasurable one: no end from
+the detector *and* no media duration to close it against (``Duration: N/A``).
+Those intervals are counted rather than invented - the ``event_count``
+measurement reports how many, and how many of those were open-ended and how many
+were closed at EOF - and they do not enter ``max_total_seconds``. Inventing a
+duration there would be a measurement, not a judgement. That asymmetry is
+deliberate and has to stay visible, which is why the counts are recorded instead
+of the events dropped.
 
 Several breached intervals become **one** finding per criterion (see
 :mod:`media_quality_lab.checks.interval_aggregation`), so the number of findings
@@ -60,6 +69,7 @@ class _Intervals:
     measurements: list[Measurement] = field(default_factory=list)
     closed: list[IntervalBreach] = field(default_factory=list)
     unclosed_indices: list[int] = field(default_factory=list)
+    media_eof_indices: list[int] = field(default_factory=list)
 
     @property
     def total_seconds(self) -> float:
@@ -90,6 +100,9 @@ def _collect_intervals(
         if float(duration) <= 0 or float(end) <= float(start):
             collected.unclosed_indices.append(ordinal)
             continue
+        end_source = event.get("end_source")
+        if end_source == "media_eof":
+            collected.media_eof_indices.append(ordinal)
         measurement = Measurement(
             measurement_id=plan.measurement_id(len(collected.measurements) + 1),
             metric_name=metric_name,
@@ -97,7 +110,7 @@ def _collect_intervals(
             scope="interval",
             unit="s",
             time_range=TimeRange(float(start), float(end)),
-            details={"event_index": ordinal},
+            details={"event_index": ordinal, "end_source": end_source},
         )
         collected.measurements.append(measurement)
         collected.closed.append(
@@ -134,6 +147,7 @@ def _interval_check(
             "event_kind": label,
             "measured_intervals": len(intervals.closed),
             "unclosed_events": len(intervals.unclosed_indices),
+            "media_eof_events": len(intervals.media_eof_indices),
         },
     )
     intervals.measurements.append(count_measurement)
