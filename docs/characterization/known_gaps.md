@@ -115,13 +115,21 @@ Rows with `analysis_status = FAILED` carry
 found" from "never looked". Any consumer that reads the boolean fields alone
 will treat an unanalysed file as clean.
 
-## G12 — CI never exercises the real media pipeline (raised in review, S1-7)
+## G12 — CI never exercised the real media pipeline (closed in S1-7)
 
-`ci.yml` deliberately does not install FFmpeg, so the seven integration tests
-`pytest.skip` in all four matrix jobs. The suite is green while the only tests
-that touch a real media file are never executed. One dedicated job (Ubuntu +
-Python 3.12 + FFmpeg, `pytest -m integration`, skipping not tolerated) closes the
-hole; the four light matrix jobs can stay as they are.
+`ci.yml` deliberately did not install FFmpeg, so the integration tests
+`pytest.skip`ped in all four matrix jobs. The suite was green while the only tests
+that touch a real media file were never executed.
+
+Closed by a dedicated `media-integration` job (Ubuntu, Python 3.12, FFmpeg from
+apt) that writes `config/toolchain.local.json` at build time, runs
+`pytest -m integration`, and then judges its own JUnit report with
+`scripts/check_integration_skips.py`. The four light matrix jobs stay as they were,
+so the fast path keeps not needing a media toolchain while the real-media path can
+no longer decay into a no-op. `tests/contract/test_ci_media_job.py` pins the job's
+properties — FFmpeg installed, configuration step before the suite, gate step
+running under `always()` — because each of them is a one-line deletion away from
+restoring the original blindness.
 
 ## G13 — The hashed input and the analysed bytes may diverge
 

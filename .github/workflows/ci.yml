@@ -47,6 +47,59 @@ jobs:
       - name: Smoke test the package import surface
         run: python -c "import media_quality_lab; print(sorted(media_quality_lab.__all__))"
 
+  # Every job above installs no media toolchain on purpose: the unit suite
+  # monkeypatches FFmpeg, and the integration tests skip themselves when
+  # `config/toolchain.local.json` is absent. The consequence was that CI never
+  # touched a real container, so the media pipeline could rot while every build
+  # stayed green. This is the one job where FFmpeg is installed and the
+  # integration suite is required to run: `check_integration_skips.py` reads the
+  # JUnit report back and fails the job if any test skipped itself or if no test
+  # ran at all, which is what keeps this job from decaying into a no-op.
+  media-integration:
+    name: real media (integration)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the media toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          python -m pip install -e .
+
+      # The suite reads the same file a developer writes by hand. CI has no such
+      # file and must not commit absolute paths, so it is written at build time
+      # from whatever FFmpeg the runner actually has.
+      - name: Point the toolchain at the runner's FFmpeg
+        run: python scripts/write_ci_toolchain.py
+
+      - name: Run the real media integration suite
+        run: python -m pytest -m integration -q --junitxml=integration-report.xml
+
+      - name: Fail if a test skipped instead of running
+        if: always()
+        run: python scripts/check_integration_skips.py integration-report.xml
+
+      - name: Upload the integration report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-report
+          path: integration-report.xml
+          if-no-files-found: warn
+
   lint:
     name: ruff
     runs-on: ubuntu-latest
