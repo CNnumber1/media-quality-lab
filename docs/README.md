@@ -10,7 +10,10 @@ Media Quality Lab 的详细说明按主题拆分在本目录，`README.md` 只�
 | [reproduction.md](reproduction.md) | 从零复现实验的完整步骤、校验点、产物清单与常见失败处置 | 要重跑实验或换素材的人 |
 | [rules-registry.md](rules-registry.md) | 规则注册表语义：默认参数归属、Registry digest、Runtime Prerequisites 与 Check Dependencies 的区别 | 要加规则或改默认值的人 |
 | [acceptance/s1-3.md](acceptance/s1-3.md) | S1-3 阶段验收记录：退出码矩阵、Profile 决定行为的证据、发布卫生、交给 S1-4 的接口 | 要核对"这一阶段凭什么算做完"的人 |
+| [acceptance/s1-4.md](acceptance/s1-4.md) | S1-4 关闭记录：CSV reporter 退役、strict run summary、配置快照成为哈希原像 | 要核对报告口径与退出码证据的人 |
+| [acceptance/s1-5.md](acceptance/s1-5.md) | S1-5 阶段记录：六条音频规则与音视频时长差接入、测量链与真实素材证据、音频阈值为何同样留空 | 要核对"音频为什么只测不判""响度怎么量的"的人 |
 | [acceptance/s1-6.md](acceptance/s1-6.md) | S1-6 阶段记录：判定骨架已交付的范围与证据、业务阈值为何留空、数据集到位后的标定入口 | 要核对"事件规则为什么只测不判""阈值凭什么这么定"的人 |
+| [acceptance/s1-7.md](acceptance/s1-7.md) | S1-7 阶段记录：CI 首个真实媒体 job、skip 门禁的两个方向验证、契约测试锁住的承重结构 | 要核对"CI 到底有没有跑真实素材"的人 |
 | [migration/quality_rules_json_to_profile.md](migration/quality_rules_json_to_profile.md) | 旧 `config/quality_rules.json` 到 `profiles/default.yaml` 的逐字段对照、被丢弃字段的理由、行为等价性验证方法 | 要弄清"配置为什么长这样"的人 |
 | [characterization/README.md](characterization/README.md) | 旧批量流程的 baseline 快照与已知缺口归档（S1-3.3 已退场，仅作历史依据） | 想弄清当前 Report 模型设计动机的人 |
 

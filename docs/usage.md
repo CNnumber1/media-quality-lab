@@ -171,7 +171,7 @@ profile validate: FAILED: config/profiles/bad.yaml
 
 ## 5. 规则只来自 Profile
 
-规则全部写在 Profile 里，仓库默认的一份是 `profiles/default.yaml`，共 11 条 check：
+规则全部写在 Profile 里，仓库默认的一份是 `profiles/default.yaml`，共 18 条 check：
 
 | rule_id | 类别 | criteria（判定条件） | severity |
 | --- | --- | --- | --- |
@@ -186,6 +186,13 @@ profile validate: FAILED: config/profiles/bad.yaml
 | `video.black_screen` | 异常测量 | 空（只测量） | — |
 | `video.freeze` | 异常测量 | 空（只测量） | — |
 | `video.blur` | 异常测量 | 空（只测量） | — |
+| `audio.integrated_loudness` | 音频 | 空（只测量） | — |
+| `audio.loudness_range` | 音频 | 空（只测量） | — |
+| `audio.sample_peak` | 音频 | 空（只测量） | — |
+| `audio.true_peak` | 音频 | 空（只测量） | — |
+| `audio.clipping` | 音频 | 空（只测量） | — |
+| `audio.silence` | 音频 | 空（只测量） | — |
+| `av_timing.stream_duration_consistency` | 音视频时序 | 空（只测量） | — |
 
 三条约定：
 
@@ -193,7 +200,9 @@ profile validate: FAILED: config/profiles/bad.yaml
 - **criteria 是业务判断，params 是测量口径**：`criteria` 决定 PASS / WARNING / FAIL，`params` 决定怎么量（例如黑屏最短时长、模糊抽样间隔）。改 `params` 会改变测量值，改 `criteria` 会改变判定，两者都会改变 `effective_config_sha256`。
 - **severity 只在偏离 Registry 默认值时才写**：`severity_override` 钉住"我们验证过的响度"，避免 Registry 默认值日后变化时静默变严。
 
-事件规则（黑屏 / 冻结 / 模糊）在默认 Profile 里 **criteria 为空**，因此 `evaluation_status=not_evaluated`：只记录测量值，不发明阈值。要判定就显式写 criteria，并同时升 `profile_version`。
+事件规则（黑屏 / 冻结 / 模糊）与音频规则（响度 / 峰值 / 削波 / 静音）在默认 Profile 里 **criteria 为空**，因此 `evaluation_status=not_evaluated`：只记录测量值，不发明阈值。要判定就显式写 criteria，并同时升 `profile_version`。
+
+音频规则需要音频流：无声轨的素材会让 7 条音频与时序规则变成 `not_applicable`，该资产的 `execution_status` 因此为 `partial`。这是"前提不成立"，不是执行失败。
 
 ## 6. `run_report.json` 的字段
 

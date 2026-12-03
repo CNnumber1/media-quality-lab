@@ -19,7 +19,7 @@
 | `runtime_prerequisites` | 这条规则在**运行时**需要哪些媒体能力？ | 该 check 记 `not_applicable` / `blocked` / `unsupported`，或让任务在更上层被判为 `blocked`；**不得**伪造成 PASS | 否。Profile 只跑一条事件规则是合法用法（调试单规则） |
 | `check_dependencies` | 这条规则的**判定结果**是否消费另一条规则的输出？ | Profile 未纳入被依赖规则时，加载期即报语义错误 | 是，强校验 |
 
-判定口径很简单：**去掉另一条规则还能不能测出这条规则的指标？** 能，就是 runtime prerequisite（例如有没有视频流、这个 ffmpeg 构建有没有 `blackdetect` 滤镜）；不能，才是 check dependency（例如"综合评分"消费"清晰度分"）。当前 11 条 implemented 规则全部只有 runtime prerequisites，没有任何 check dependency，该字段为后续阶段预留。
+判定口径很简单：**去掉另一条规则还能不能测出这条规则的指标？** 能，就是 runtime prerequisite（例如有没有视频流、这个 ffmpeg 构建有没有 `blackdetect` 滤镜）；不能，才是 check dependency（例如"综合评分"消费"清晰度分"）。当前 18 条 implemented 规则（8 条文件与视频判定、3 条视频事件测量、6 条音频测量、1 条音视频时序）全部只有 runtime prerequisites，没有任何 check dependency，该字段为后续阶段预留。
 
 ### 2.1 runtime_prerequisites 的取值
 
@@ -47,7 +47,7 @@
 
 Registry 只声明依赖关系与所需能力，不在本阶段建设通用依赖引擎。多事件 Finding 归并、severity 聚合、完整质量准出策略属于 S1-6；运行时能力探测在 Runner 适配层实现，探测结果落到每个 check 的 `status` 上。
 
-S1-6 的工程骨架已落地（`checks/judgement.py` 的三级判定与判定原因、`checks/interval_aggregation.py` 的同维度多区间归并、loader 从 `criteria_schema` 派生的事件规则交叉校验）。**业务阈值仍由业务方在 Profile 里给出**：默认 Profile 的事件规则 `criteria` 依旧是 `{}`，Registry 不替业务方发明数值，也不会因为代码具备判定能力就改动 `effective_config_sha256`。事件规则的阈值已决定**暂缓标定，待真实数据集给出分布后再定**，范围与恢复入口见 `docs/acceptance/s1-6.md`。
+S1-6 的工程骨架已落地（`checks/judgement.py` 的三级判定与判定原因、`checks/interval_aggregation.py` 的同维度多区间归并、loader 从 `criteria_schema` 派生的事件规则交叉校验）。**业务阈值仍由业务方在 Profile 里给出**：默认 Profile 的事件规则与音频规则 `criteria` 依旧是 `{}`，Registry 不替业务方发明数值，也不会因为代码具备判定能力就改动 `effective_config_sha256`。两处阈值已决定**暂缓标定，待真实数据集给出分布后再定**，范围与恢复入口见 `docs/acceptance/s1-6.md`（事件规则）与 `docs/acceptance/s1-5.md`（音频规则）。
 
 ## 4. 修改 Registry 的检查清单
 
