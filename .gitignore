@@ -60,3 +60,7 @@ backups/
 /.pytest_tmp*/
 /temp/
 /temp_pytest_summary.log
+
+# ---------- CI 固定工具链（下载缓存与解压目录，可按 config/ffmpeg-baseline.json 重建）----------
+/.ffmpeg-cache/
+/.ffmpeg-pinned/

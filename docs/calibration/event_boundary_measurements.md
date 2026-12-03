@@ -15,6 +15,33 @@
 | 回归测试 | `tests/integration/test_event_detection_fixtures.py` | 是 |
 | 22+1 个样本视频 | `data/input/calibration_event_fixtures/` | 否 |
 
+## 0. 验证基线（本文所有数字的适用范围）
+
+这份文件里的"FFmpeg 怎么表现"不是 FFmpeg 的通性，是**某个具体构建**的表现。黑屏段能精确
+报到 1 帧、`freezedetect` 的 `d` 是闭区间下限、`clipping_ratio` 在有损容器上归零，都是
+在下面这条构建上实测出来的：
+
+| 角色 | 构建 | 平台 | 声明位置 |
+| --- | --- | --- | --- |
+| 本机测量基线 | `2025-05-15-git-12b853530a-essentials_build-www.gyan.dev` | Windows x86_64 | `config/ffmpeg-baseline.json` → `local-windows-gyan-2025-05-15-git-12b853530a` |
+| CI 回归基线 | `n8.1.4`（FFmpeg-Builds `autobuild-2026-12-02-15-56`，`linux64-gpl`，SHA-256 固定在声明文件里） | Linux x86_64 | `config/ffmpeg-baseline.json` → `ci-linux-ffmpeg-n8.1.4-gpl` |
+
+两条基线分工不同，不能混着读：
+
+- **精确值只对本机测量基线成立。** 表里的 `0.0333 s`、`0.2677` 这类数字来自 Windows 构建，
+  CI 那条构建没有逐项复测过同样的数字，所以它不构成对 CI 基线的事实陈述。
+- **回归断言只锁跨版本稳定的性质。** `tests/integration/test_event_detection_fixtures.py`
+  断言的是"事件存在/闭合/不被拆段/时长在同一量级"，冻结时长用 0.1 s 容差而不是帧级值，
+  为的就是让两条基线都能通过。帧级边界不进断言，进文档。
+- **未声明的构建一律视为未验证。** 换一条 FFmpeg 构建跑，结论不自动迁移；`d` 参数是否仍
+  不生效、`freezedetect` 边界是否仍是闭区间，都要重新测一遍才算数。CI 用
+  `MQL_STRICT_TOOLCHAIN=1` 把"未声明构建"判成失败，就是为了不让这种迁移悄悄发生。
+- **移动基线是一次需要审查的改动。** `config/ffmpeg-baseline.json` 只指向固定 release tag
+  和固定哈希，不跟 `latest` 走；改动它等于宣布旧测量作废，必须重测后再改。
+
+安装与校验脚本：`scripts/install_pinned_ffmpeg.py`（下载、校验哈希、失败不回退）、
+`scripts/verify_toolchain_baseline.py --strict`（拒绝未声明构建）。
+
 ## 1. 样本集
 
 统一 320x240 / 30 fps。选 30 fps 是为了让"边界值"能按整数帧精确构造：候选上限

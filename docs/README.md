@@ -31,3 +31,8 @@ Media Quality Lab 的详细说明按主题拆分在本目录，`README.md` 只�
 - 命令默认在**仓库根目录**用 PowerShell 执行，解释器路径统一写作 `.venv\Scripts\python.exe`。
 - 路径示例一律使用仓库相对路径（如 `data/input/`），不出现本机绝对路径。
 - 涉及 FFmpeg 能力的说明，均以 `ffmpeg -hide_banner -filters` / `-encoders` 可验证为准。
+- 涉及**具体数值**的实测结论，必须同时说明是在哪条构建上测的。已声明的构建写在
+  `config/ffmpeg-baseline.json`（CI 一条、本机测量一条），CI 用
+  `scripts/install_pinned_ffmpeg.py` 安装并按 SHA-256 校验，用
+  `scripts/verify_toolchain_baseline.py --strict` 拒绝未声明构建。未声明的构建视为未验证，
+  换构建要重测，不能沿用旧数字。

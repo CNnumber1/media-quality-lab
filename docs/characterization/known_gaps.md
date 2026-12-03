@@ -216,6 +216,16 @@ the file boundary is semantically both a leading and a trailing silence; reporti
 no audio at all. That is the "wrong measurement read as a normal measurement → wrong PASS"
 class, so recording it here is not enough by itself.
 
+It also blocks the final closure of S1-5: N2 cannot be signed off while an asset with no
+audio at all can pass a profile that only constrains trailing silence. The N2-1 review
+accepted the current handling with three limits, all of which still stand: the `leading`
+assertion is a **defect-characterisation lock, not correct behaviour**; this page must keep
+the "a trailing-only limit passes a fully silent asset" risk and must not mark G18 as
+resolved; and the fix has to separate *event position classification* from *criteria
+matching semantics*. Double counting the global silence total is not an acceptable
+shortcut. `whole` as its own position should be evaluated first, then how it participates
+in leading/trailing criteria.
+
 Two tests now pin the behaviour:
 
 * `test_silence_whole_file_is_one_interval_covering_the_file` — the interval must cover

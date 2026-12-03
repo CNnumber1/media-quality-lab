@@ -55,6 +55,12 @@ jobs:
   # integration suite is required to run: `check_integration_skips.py` reads the
   # JUnit report back and fails the job if any test skipped itself or if no test
   # ran at all, which is what keeps this job from decaying into a no-op.
+  #
+  # The toolchain itself is pinned, not resolved: `config/ffmpeg-baseline.json`
+  # names one build, `scripts/install_pinned_ffmpeg.py` fetches exactly that
+  # archive and verifies its SHA-256, and the strict verification step below
+  # rejects any other pair. Moving the baseline is a reviewed change, because the
+  # exact figures in docs/calibration/ are measurements of a named build.
   media-integration:
     name: real media (integration)
     runs-on: ubuntu-latest
@@ -68,10 +74,19 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: Install the media toolchain
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg
+      # The runner's apt FFmpeg used to be an undeclared variable: a
+      # distribution bump could change detector behaviour and the exact numbers in
+      # docs/calibration would have no anchor here. The build is now named in
+      # config/ffmpeg-baseline.json, downloaded from a fixed release tag, checked
+      # against a SHA-256, and a failed download fails the job rather than
+      # falling back to whatever apt would have installed.
+      - name: Install the pinned media toolchain
+        run: python scripts/install_pinned_ffmpeg.py
+
+      # Separate step on purpose: install_pinned_ffmpeg.py exports PATH through
+      # $GITHUB_PATH, which only reaches later steps.
+      - name: Reject an undeclared media toolchain
+        run: python scripts/verify_toolchain_baseline.py --strict
 
       - name: Install test dependencies
         run: |
@@ -80,12 +95,17 @@ jobs:
           python -m pip install -e .
 
       # The suite reads the same file a developer writes by hand. CI has no such
-      # file and must not commit absolute paths, so it is written at build time
-      # from whatever FFmpeg the runner actually has.
-      - name: Point the toolchain at the runner's FFmpeg
+      # file and must not commit absolute paths, so it is written at build time --
+      # now from the pinned FFmpeg that the install step put on PATH, not from
+      # whatever the runner image happened to ship.
+      - name: Point the toolchain at the pinned FFmpeg
         run: python scripts/write_ci_toolchain.py
 
       - name: Run the real media integration suite
+        env:
+          # Turns "this build is not declared" from a printed warning into a
+          # failure, so an undeclared runner image cannot produce a green job.
+          MQL_STRICT_TOOLCHAIN: "1"
         run: python -m pytest -m integration -q --junitxml=integration-report.xml
 
       - name: Fail if a test skipped instead of running
