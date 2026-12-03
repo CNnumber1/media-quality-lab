@@ -15,6 +15,7 @@ configuration at whatever passes.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import subprocess
@@ -24,6 +25,25 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BASELINE = REPO_ROOT / "config" / "ffmpeg-baseline.json"
+VERIFY_SCRIPT = REPO_ROOT / "scripts" / "verify_toolchain_baseline.py"
+INSTALL_SCRIPT = REPO_ROOT / "scripts" / "install_pinned_ffmpeg.py"
+INSTALL_ROOT_ENV = "MQL_PINNED_FFMPEG_BIN"
+
+
+def _load_verify_module():
+    spec = importlib.util.spec_from_file_location("verify_toolchain_baseline", VERIFY_SCRIPT)
+    assert spec and spec.loader, f"{VERIFY_SCRIPT} is not importable"
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _load_install_module():
+    spec = importlib.util.spec_from_file_location("install_pinned_ffmpeg", INSTALL_SCRIPT)
+    assert spec and spec.loader, f"{INSTALL_SCRIPT} is not importable"
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _version_line(binary: Path) -> str:
@@ -127,3 +147,76 @@ def test_declared_baseline_pins_a_hash_for_downloadable_builds() -> None:
         assert all(character in "0123456789abcdef" for character in digest), (
             f"{entry.get('id')} declares a sha256 that is not hexadecimal"
         )
+
+
+def test_outside_prefix_rejects_a_same_version_build_elsewhere(tmp_path: Path) -> None:
+    """A matching version string must not stand in for the pinned install.
+
+    The runner image may already carry an FFmpeg whose banner is identical to the
+    baseline. Comparing banners alone would accept it, and the job would report
+    that the pinned build ran when it did not.
+    """
+
+    module = _load_verify_module()
+    pinned = tmp_path / "pinned" / "bin"
+    elsewhere = tmp_path / "usr" / "bin"
+    pinned.mkdir(parents=True)
+    elsewhere.mkdir(parents=True)
+    inside = pinned / "ffmpeg"
+    outside = elsewhere / "ffmpeg"
+    inside.write_bytes(b"")
+    outside.write_bytes(b"")
+
+    assert module.outside_prefix(pinned, [inside]) == []
+    assert module.outside_prefix(pinned, [outside]) == [outside]
+
+
+def test_strict_run_resolved_the_pinned_install_directory(ffmpeg_pair: tuple[Path, Path]) -> None:
+    """Strict runs must be able to name where the pair came from.
+
+    CI publishes the directory the pinned archive was unpacked into. Without it a
+    strict run is only comparing version strings, so the check is fatal on CI
+    rather than quietly downgraded to a warning.
+    """
+
+    ffmpeg, ffprobe = ffmpeg_pair
+    prefix = os.environ.get(INSTALL_ROOT_ENV, "").strip()
+    if not prefix:
+        message = (
+            f"no {INSTALL_ROOT_ENV} was published, so a strict run cannot prove the binaries "
+            f"({ffmpeg}, {ffprobe}) came from the pinned install"
+        )
+        if os.environ.get("MQL_STRICT_TOOLCHAIN") == "1":
+            pytest.fail(message)
+        print(f"toolchain warning: {message}")
+        return
+
+    root = Path(prefix).expanduser().resolve()
+    for binary in (ffmpeg, ffprobe):
+        assert binary.resolve().is_relative_to(root), (
+            f"{binary} is outside the pinned install directory {root}; "
+            "the declared build was not the one that ran"
+        )
+
+
+def test_install_script_publishes_the_install_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The verification step can only check provenance if the path is published.
+
+    ``$GITHUB_ENV`` is how a step hands a value to later steps; if the installer
+    stopped writing it, strict verification would fall back to comparing version
+    strings and the job would stay green while proving less.
+    """
+
+    module = _load_install_module()
+    github_env = tmp_path / "github_env"
+    monkeypatch.setenv("GITHUB_ENV", str(github_env))
+    monkeypatch.delenv(INSTALL_ROOT_ENV, raising=False)
+    bin_dir = tmp_path / "pinned" / "bin"
+
+    module.export_install_root(bin_dir)
+
+    written = github_env.read_text(encoding="utf-8")
+    assert f"{INSTALL_ROOT_ENV}={bin_dir}" in written
+    assert os.environ[INSTALL_ROOT_ENV] == str(bin_dir)

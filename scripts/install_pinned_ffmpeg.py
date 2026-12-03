@@ -127,6 +127,23 @@ def export_path(bin_dir: Path) -> None:
     print(f"added {bin_dir} to PATH")
 
 
+def export_install_root(bin_dir: Path) -> None:
+    """Record where this install landed, so later steps can prove provenance.
+
+    ``PATH`` alone is not enough evidence: a runner may already carry an FFmpeg
+    of the same version elsewhere, and a version string cannot tell the two
+    apart. Publishing the directory lets the verification step assert that the
+    binaries it resolved actually came out of this archive.
+    """
+
+    github_env = os.environ.get("GITHUB_ENV")
+    if github_env:
+        with open(github_env, "a", encoding="utf-8") as handle:
+            handle.write(f"MQL_PINNED_FFMPEG_BIN={bin_dir}\n")
+    os.environ["MQL_PINNED_FFMPEG_BIN"] = str(bin_dir)
+    print(f"install root: {bin_dir}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--baseline", type=Path, default=DEFAULT_BASELINE)
@@ -163,6 +180,7 @@ def main() -> int:
     bin_dir = unpack(archive, arguments.destination)
     report_pair(bin_dir)
     export_path(bin_dir)
+    export_install_root(bin_dir)
     print(f"installed {entry.get('id')} from {entry.get('release_tag')}")
     return 0
 

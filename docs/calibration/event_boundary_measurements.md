@@ -42,6 +42,22 @@
 安装与校验脚本：`scripts/install_pinned_ffmpeg.py`（下载、校验哈希、失败不回退）、
 `scripts/verify_toolchain_baseline.py --strict`（拒绝未声明构建）。
 
+`--strict` 查两件事，缺一不可：
+
+1. 解析到的 `ffmpeg` / `ffprobe` 属于 `role: ci` 的声明条目——本机那条 `local_measurement`
+   不算，它只能给本文的数字作证，不能充当 CI 的回归基线。
+2. 这两个可执行文件的真实路径落在安装器刚解压的目录里。安装器把该目录写进
+   `MQL_PINNED_FFMPEG_BIN`（`$GITHUB_ENV`），校验时据此比对。只比版本字符串是不够的：
+   runner 镜像自带的 FFmpeg 可能印出同一行 banner，那样"用的是固定构建"就退化成了一次
+   字符串比较，而归档根本没被用过。
+
+本机测量基线另带 provenance（`config/ffmpeg-baseline.json` → `provenance`）：`-version`
+输出、`-buildconf`、以及两个二进制的 SHA-256。这样本文的数字可以追溯到具体字节，而不是
+追溯到"某天某版本号"——同一天也可能存在其他构建印出同样的 banner。
+
+CI 侧的闭合证据只能是 GitHub Actions 的真实运行记录：安装的是声明里的 `n8.1.4`、`--strict`
+通过、集成套件在这条构建下通过。本机跑绿测试不能替代这一步。
+
 ## 1. 样本集
 
 统一 320x240 / 30 fps。选 30 fps 是为了让"边界值"能按整数帧精确构造：候选上限

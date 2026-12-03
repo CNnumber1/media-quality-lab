@@ -59,8 +59,10 @@ jobs:
   # The toolchain itself is pinned, not resolved: `config/ffmpeg-baseline.json`
   # names one build, `scripts/install_pinned_ffmpeg.py` fetches exactly that
   # archive and verifies its SHA-256, and the strict verification step below
-  # rejects any other pair. Moving the baseline is a reviewed change, because the
-  # exact figures in docs/calibration/ are measurements of a named build.
+  # requires both the declared build *and* that it was resolved out of the
+  # directory the installer unpacked. Moving the baseline is a reviewed change,
+  # because the exact figures in docs/calibration/ are measurements of a named
+  # build.
   media-integration:
     name: real media (integration)
     runs-on: ubuntu-latest
@@ -84,7 +86,12 @@ jobs:
         run: python scripts/install_pinned_ffmpeg.py
 
       # Separate step on purpose: install_pinned_ffmpeg.py exports PATH through
-      # $GITHUB_PATH, which only reaches later steps.
+      # $GITHUB_PATH, which only reaches later steps. It also publishes
+      # MQL_PINNED_FFMPEG_BIN through $GITHUB_ENV -- the directory it unpacked --
+      # so the check below can require that the resolved binaries live there. A
+      # matching version banner on its own is not evidence: a runner image that
+      # already ships the same FFmpeg would otherwise pass without the pinned
+      # archive ever being used.
       - name: Reject an undeclared media toolchain
         run: python scripts/verify_toolchain_baseline.py --strict
 

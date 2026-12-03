@@ -12,12 +12,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BASELINE = REPO_ROOT / "config" / "ffmpeg-baseline.json"
+INSTALL_ROOT_ENV = "MQL_PINNED_FFMPEG_BIN"
 
 
 def version_line(binary: Path) -> str:
@@ -54,6 +56,19 @@ def match_entry(line: str, entries: list[dict]) -> dict | None:
     return None
 
 
+def outside_prefix(prefix: Path, binaries: list[Path]) -> list[Path]:
+    """Return the binaries that are not inside ``prefix``.
+
+    A version string is not an identity. If a runner already carries an FFmpeg
+    whose banner looks like the baseline, matching the banner alone would let a
+    build that was never installed pass as the pinned one, and the "pinned"
+    claim would be a string comparison rather than a fact.
+    """
+
+    resolved = prefix.expanduser().resolve()
+    return [binary for binary in binaries if not binary.resolve().is_relative_to(resolved)]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--baseline", type=Path, default=DEFAULT_BASELINE)
@@ -63,6 +78,13 @@ def main() -> int:
         "--strict",
         action="store_true",
         help="exit non-zero when the pair is not one of the declared builds",
+    )
+    parser.add_argument(
+        "--require-prefix",
+        help=(
+            "directory the resolved binaries must live in (defaults to "
+            f"${INSTALL_ROOT_ENV}, which the install script publishes)"
+        ),
     )
     arguments = parser.parse_args()
 
@@ -101,6 +123,24 @@ def main() -> int:
             f"this pair is not one of the declared builds ({known}); measurements recorded on "
             "another build are not evidence for it"
         )
+
+    if arguments.strict and entry and entry.get("role") == "ci":
+        prefix = (arguments.require_prefix or os.environ.get(INSTALL_ROOT_ENV) or "").strip()
+        if not prefix:
+            problems.append(
+                "strict mode cannot tell where this pair came from; set "
+                f"{INSTALL_ROOT_ENV} (the install script publishes it) or pass "
+                "--require-prefix, so a same-version build elsewhere on the runner "
+                "cannot stand in for the pinned one"
+            )
+        else:
+            stray = outside_prefix(Path(prefix), [ffmpeg, ffprobe])
+            if stray:
+                listed = ", ".join(str(item) for item in stray)
+                problems.append(
+                    f"{listed} is outside the pinned install directory {prefix}; the declared "
+                    "build was not actually the one that ran"
+                )
 
     if not problems:
         print("toolchain: declared and consistent")

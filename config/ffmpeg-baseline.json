@@ -7,6 +7,7 @@
     "that archive, verifies the SHA-256 and refuses to fall back to any other binary. The local entry records",
     "the build that produced the exact numbers in docs/calibration/event_boundary_measurements.md; it is not",
     "downloadable from CI and is not a second CI baseline.",
+    "The local entry also carries provenance -- version banner, -buildconf and the SHA-256 of both binaries -- so a figure can be traced to specific bytes rather than to a version string that other builds of the same day could also print.",
     "Adding or moving an entry is a reviewed change: it invalidates the numeric conclusions measured on the",
     "previous build until they are re-measured, so it must never follow a moving 'latest' tag."
   ],
@@ -28,7 +29,23 @@
       "role": "local_measurement",
       "platform": "windows-x86_64",
       "version_marker": "ffmpeg version 2025-05-15-git-12b853530a-essentials_build-www.gyan.dev",
-      "notes": "The build behind every exact figure in docs/calibration/event_boundary_measurements.md. Behaviours recorded there are asserted with tolerances loose enough for the CI baseline; frame-level numbers stay tied to this build."
+      "notes": "The build behind every exact figure in docs/calibration/event_boundary_measurements.md. Behaviours recorded there are asserted with tolerances loose enough for the CI baseline; frame-level numbers stay tied to this build.",
+      "provenance": {
+        "purpose": "Traceability for the exact figures in docs/calibration; the same build, as the same bytes. CI --strict never accepts this entry, because its role is local_measurement rather than ci.",
+        "ffmpeg_version_output": "ffmpeg version 2025-05-15-git-12b853530a-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers\nbuilt with gcc 15.1.0 (Rev4, Built by MSYS2 project)\nconfiguration: --enable-gpl --enable-version3 --enable-static --disable-w32threads --disable-autodetect --enable-fontconfig --enable-iconv --enable-gnutls --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-zlib --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-sdl2 --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxvid --enable-libaom --enable-libopenjpeg --enable-libvpx --enable-mediafoundation --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-libgme --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libtheora --enable-libvo-amrwbenc --enable-libgsm --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-librubberband\nlibavutil      60.  2.100 / 60.  2.100\nlibavcodec     62.  3.101 / 62.  3.101\nlibavformat    62.  0.102 / 62.  0.102\nlibavdevice    62.  0.100 / 62.  0.100\nlibavfilter    11.  0.100 / 11.  0.100\nlibswscale      9.  0.100 /  9.  0.100\nlibswresample   6.  0.100 /  6.  0.100\n\nExiting with exit code 0",
+        "ffprobe_version_output": "ffprobe version 2025-05-15-git-12b853530a-essentials_build-www.gyan.dev Copyright (c) 2007-2025 the FFmpeg developers\nbuilt with gcc 15.1.0 (Rev4, Built by MSYS2 project)\nconfiguration: --enable-gpl --enable-version3 --enable-static --disable-w32threads --disable-autodetect --enable-fontconfig --enable-iconv --enable-gnutls --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-zlib --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-sdl2 --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxvid --enable-libaom --enable-libopenjpeg --enable-libvpx --enable-mediafoundation --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-libgme --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libtheora --enable-libvo-amrwbenc --enable-libgsm --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-librubberband\nlibavutil      60.  2.100 / 60.  2.100\nlibavcodec     62.  3.101 / 62.  3.101\nlibavformat    62.  0.102 / 62.  0.102\nlibavdevice    62.  0.100 / 62.  0.100\nlibavfilter    11.  0.100 / 11.  0.100\nlibswscale      9.  0.100 /  9.  0.100\nlibswresample   6.  0.100 /  6.  0.100",
+        "buildconf": "configuration:\n    --enable-gpl\n    --enable-version3\n    --enable-static\n    --disable-w32threads\n    --disable-autodetect\n    --enable-fontconfig\n    --enable-iconv\n    --enable-gnutls\n    --enable-libxml2\n    --enable-gmp\n    --enable-bzlib\n    --enable-lzma\n    --enable-zlib\n    --enable-libsrt\n    --enable-libssh\n    --enable-libzmq\n    --enable-avisynth\n    --enable-sdl2\n    --enable-libwebp\n    --enable-libx264\n    --enable-libx265\n    --enable-libxvid\n    --enable-libaom\n    --enable-libopenjpeg\n    --enable-libvpx\n    --enable-mediafoundation\n    --enable-libass\n    --enable-libfreetype\n    --enable-libfribidi\n    --enable-libharfbuzz\n    --enable-libvidstab\n    --enable-libvmaf\n    --enable-libzimg\n    --enable-amf\n    --enable-cuda-llvm\n    --enable-cuvid\n    --enable-dxva2\n    --enable-d3d11va\n    --enable-d3d12va\n    --enable-ffnvcodec\n    --enable-libvpl\n    --enable-nvdec\n    --enable-nvenc\n    --enable-vaapi\n    --enable-libgme\n    --enable-libopenmpt\n    --enable-libopencore-amrwb\n    --enable-libmp3lame\n    --enable-libtheora\n    --enable-libvo-amrwbenc\n    --enable-libgsm\n    --enable-libopencore-amrnb\n    --enable-libopus\n    --enable-libspeex\n    --enable-libvorbis\n    --enable-librubberband\n\nExiting with exit code 0",
+        "binaries": {
+          "ffmpeg": {
+            "sha256": "06db5914160edd403a4a14e664de44e846287cf023aabf6d1f5c1cfcb0a7f441",
+            "bytes": 89946112
+          },
+          "ffprobe": {
+            "sha256": "42df1ed959b8b6f6c79c816f8241dac1ca17257e39f14521600966f1d376cd67",
+            "bytes": 89798144
+          }
+        }
+      }
     }
   ]
 }
