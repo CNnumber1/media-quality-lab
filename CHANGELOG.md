@@ -49,6 +49,35 @@ inspect（真机 smoke：彩色 + 纯黑两份 3s 素材）                 → 
 - 测试总数由 208 增至 232：`+8` 进程退出码、`+5` Profile 行为、`+11` 发布卫生检查。
 - 阶段验收记录：`docs/acceptance/s1-3.md`（退出码矩阵、Profile 行为证据、发布卫生、交给 S1-4 的接口）。
 
+### 3. S1 收口进展（2026-12-03 ~ 2026-12-04）
+
+S1 是本阶段的收尾批次。按文件顶部约定"每个阶段完成后打标签"，`v0.4-stage4` **尚未打标签**，原因见本节末。
+
+| 子项 | 主题 | 状态 |
+| --- | --- | --- |
+| S1-3 | Profile 成为唯一规则来源 | CLOSED |
+| S1-4 | 报告成为可自证的对象 | CLOSED（2026-12-03） |
+| S1-5 | 音频测量链接入 | 测量链交付，**未 CLOSED**（音频 `criteria` 全空） |
+| S1-6 | 视频事件判定骨架 | 骨架交付，**未 CLOSED**（黑屏 / 冻结 / 模糊 `criteria` 全空） |
+| S1-7 | CI 真实媒体 + 工具链基线 | 工程交付，7/7 job 全绿 |
+
+- **测量口径修正（G17）**：`min_candidate_duration_seconds` 原先只是声明、不影响执行；现改为 checks 层短事件过滤真正生效，`profile_version` 由 1.1.0 升至 **1.2.0**（这是测量口径修正，不是业务阈值批准）。loader 同时拒绝 `min_candidate_duration_seconds > max_single_interval_seconds` 的 Profile——那种组合下任何检出事件都天然通过、check 永不失败。
+- **观测层补强（G18，A+B 路线）**：新增 `inspection/silence_coverage.py` 聚合 `measured_intervals` / `unclosed_events`；`inspect` 的 stdout 摘要打印 `silence_coverage: checks N measured_intervals N unclosed_events N`（只上屏，不进报告）；`audio.silence` 的 `details` 增加 `all_silence_intervals_measured`。**判定语义未改**：2.0 s 全静音素材在只约束 `max_trailing_seconds` 的 Profile 下仍判 `pass`，全片无声是否违规仍待业务裁决。
+- **削波前提显性化（G16）**：`RuleDescriptor` 增加封闭词表 `measurement_caveats`，`audio.clipping` 标注 `pcm_source`，`profile validate` 输出 `assumes: pcm_source`。PCM s16 削顶读数 `clipping_ratio=0.2677`，而 M4A/AAC 下真削顶与仅过载都读到 `7e-06`——lossy 容器上该规则量不到削波，是否改用 `true_peak` 或新增 overload 规则属于业务口径。
+- **异常码结构化（G15）**：`CheckResult.skip_reason` 只允许 `not_applicable` / `blocked` / `unsupported`，报告 schema 1.0 以 optional 字段兼容旧报告。67 条 `not_applicable` 中 `NO_AUDIO_STREAM` 63 条、`MEASUREMENT_UNAVAILABLE` 4 条；后者表示"素材没有可测信号"，是否继续与"规则不适用"共享状态仍待业务确认。
+- **EOF 事件闭合（G19，engineering closed）**：解析 FFmpeg `Duration` 后把无 end 的事件闭合到媒体 EOF，`end_source = detector | media_eof`；时长未知时仍保持 unclosed。
+- **1.2.0 基线重录**：`run_id = konvid1k_s1_baseline_v1_2_0`，KoNViD-1k 200 条，`assets=200`、`execution=partial`、`verdict=fail`、`planned=3600 / completed=3533 / failed=0 / not_applicable=67`，`effective_config_sha256=81500ded…4a38be4e`。产物在 `.gitignore` 范围内，不入库。
+- **待业务裁决清单**：阈值与语义项汇总为 `docs/decisions/v0.4-stage4_business_decisions.md`（20 个阈值键 + D1 G18 / D2 G16 / D3 G15 三项语义裁决），`docs/acceptance/s1-5.md` / `s1-6.md` 已回链。工程侧实测：同一素材空 `criteria` 时事件与静音规则为 `not_evaluated`，只填两个键后立即 `fail`，finding 与阈值一一对应——阈值到位即生效，无需再改代码。
+
+**为什么还没打 `v0.4-stage4`**：本文件顶部约定标签打在"阶段完成"的收尾提交上。当前 `profiles/default.yaml` 的 18 条规则里有 10 条（黑屏 / 冻结 / 模糊、六条音频、容器时序一致性）`criteria` 为空，只测量不判定；此时打标签等于对外宣告"判定口径已收口"，与仓库实际能力不符。工程侧不会代业务填默认值，标签等裁决单逐项落定、`profile_version` 升 `1.3.0` 并重录基线后再补。
+
+```
+ruff check .                                                  →  All checks passed!
+pytest -q                                                     →  427 passed
+scripts/check_publication_metadata.py                         →  exit 0（全部 Markdown clean）
+CI（commit 738077a）                                          →  7/7 job success
+```
+
 ---
 
 ## [v0.3.1] - 2026-11-30
