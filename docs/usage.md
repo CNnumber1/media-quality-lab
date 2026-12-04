@@ -238,6 +238,7 @@ profile validate: FAILED: config/profiles/bad.yaml
 | `measurements[]` | 测量值：`metric_name`、`value`、`unit`、`scope`、`time_range` 等 |
 | `findings[]` | 判定结论：`severity`、`message_code`、`message`、`measurement_refs` |
 | `criteria_applied` | 实际生效的判定条件（可直接对照 Profile 那一行）；其 `not_configured` 列出该规则可判但 Profile 未配置的维度 |
+| `skip_reason` | 只在 `not_applicable` / `blocked` / `unsupported` 下有值：`code`（`NO_AUDIO_STREAM` / `MEASUREMENT_UNAVAILABLE` / …）与 `message`；其余状态为 `null` |
 | `duration_ms` / `error` | 耗时；执行异常时的错误说明 |
 
 **`measurements` 与 `findings` 是两个不同的东西**：前者回答"量到了什么"，后者回答"是否达标"。一条 check 可以有 measurements 而 findings 为空（事件规则只测量），也可以有 findings 而 measurements 被裁剪（错误场景）。

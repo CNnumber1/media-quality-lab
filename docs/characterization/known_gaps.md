@@ -172,6 +172,30 @@ distinction matters: `MEASUREMENT_UNAVAILABLE` does not mean "this rule does not
 this asset", it means "this asset has no signal to measure", and it is the only trace the
 silent assets leave in the audio readings (see G18).
 
+**Status: the engineering half is closed; the wording half is a business decision and is
+still open.** `CheckResult` now carries `skip_reason` (`code`, `message`), filled from the
+`CheckSkipped` / `PrerequisiteUnavailable` exception that produced the skip, so the reason
+travels with the per-rule result instead of only in the run-level note. Three properties
+keep this additive:
+
+- only `not_applicable` / `blocked` / `unsupported` may carry a reason; the model rejects one
+  on a check that ran, so a reason can never contradict a measurement;
+- a missing reason stays legal — reports written before the field existed still parse, and
+  absence reads as "reason not recorded", not as an error;
+- `check_result.v1.schema.json` gained the optional property (it is
+  `additionalProperties: false`, so an unregistered field would have failed validation) while
+  `schema_version` stays `1.0`: required keys are unchanged, so the change is readable in
+  both directions.
+
+Verified by running the default 1.2.0 profile over two synthetic assets (one without an
+audio stream, one with a silent AAC stereo track): 11 skips, all 11 carrying a structured
+code (`NO_SAMPLED_FRAMES`, `NO_AUDIO_STREAM`, `MEASUREMENT_UNAVAILABLE`), and no
+non-skipped check carrying a reason. What this does **not** settle is the vocabulary: the
+codes are the existing exception codes, not an agreed taxonomy, and whether
+`MEASUREMENT_UNAVAILABLE` should keep sharing a status with "rule does not apply" is the
+business question left open. Until that is answered, this remains a better-recorded gap, not
+a closed one.
+
 ## G16 — `clipping_ratio` and `flat_factor` are blind on lossy containers
 
 Both metrics come from `astats`' `Peak count`: the number of samples sitting exactly at
