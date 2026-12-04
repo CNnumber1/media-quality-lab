@@ -118,6 +118,36 @@ def _analysis_payload(*, events: int = 0, sampled_frames: int = 12) -> dict[str,
     }
 
 
+def _silence_analysis(
+    *, events: list[dict[str, object]], position_known: bool = True
+) -> dict[str, object]:
+    measured = [event for event in events if event["position"] is not None]
+    return {
+        "silence": {
+            "detected": bool(events),
+            "event_count": len(events),
+            "unclosed_events": sum(1 for event in events if event["position"] is None),
+            "total_duration_seconds": round(
+                sum(float(event["duration_seconds"] or 0.0) for event in measured), 6
+            ),
+            "position_known": position_known,
+            "events": events,
+        }
+    }
+
+
+#: A "no long silent tail" requirement: the shape under which a fully silent asset
+#: currently passes (G18).
+TRAILING_ONLY_SILENCE = """\
+checks:
+  - rule_id: audio.silence
+    params:
+      min_candidate_duration_seconds: 0.5
+    criteria:
+      max_trailing_seconds: 0.5
+"""
+
+
 @pytest.fixture()
 def isolated_run(tmp_path, monkeypatch):
     """A run whose toolchain and media work are deterministic."""
@@ -127,6 +157,7 @@ def isolated_run(tmp_path, monkeypatch):
         profile_text: str,
         capabilities: RuntimeCapabilities | None = None,
         analysis: dict[str, object] | None = None,
+        audio: dict[str, object] | None = None,
         videos: int = 1,
     ):
         input_dir = tmp_path / "input"
@@ -144,6 +175,17 @@ def isolated_run(tmp_path, monkeypatch):
             "media_quality_lab.inspection.runner.analyze_video",
             lambda path, ffmpeg_path, **_: analysis or _analysis_payload(),
         )
+        monkeypatch.setattr(
+            "media_quality_lab.inspection.runner.analyze_audio",
+            lambda path, ffmpeg_path, **_: _silence_analysis(events=[]) if audio is None else audio,
+        )
+        if capabilities is not None:
+            # run_inspect derives the capabilities from the (faked) toolchain, so a
+            # caller that needs silencedetect has to answer for the detection too.
+            monkeypatch.setattr(
+                "media_quality_lab.inspection.runner.detect_capabilities",
+                lambda ffmpeg_path=None: capabilities,
+            )
         monkeypatch.setattr(
             "media_quality_lab.inspection.runner.load_toolchain",
             lambda: SimpleNamespace(
@@ -447,3 +489,149 @@ def test_inspect_does_not_depend_on_a_legacy_rule_document(isolated_run):
         encoding="utf-8"
     )
     assert json.loads(written)["context"]["run_id"] == "run-legacy-guard"
+
+
+SILENCE_CAPABILITIES = RuntimeCapabilities(
+    analysis_available=True, ffmpeg_filters=frozenset({"silencedetect"})
+)
+
+
+def test_silence_coverage_bool_and_summary_line_do_not_move_the_verdict(
+    isolated_run, tmp_path, capsys
+):
+    """G18's wrong PASS is unchanged; what changes is that the run now says so.
+
+    A 2.0 s digitally silent asset yields one interval, classified ``leading``, in
+    front of a trailing-only limit. The verdict must stay ``pass`` - deciding
+    otherwise is a business call this change does not make - but both the details
+    boolean and the summary line must report that the silence *was* measured, so
+    the reader can no longer mistake "measured and fine" for "not measured".
+    """
+
+    from media_quality_lab.commands.inspect import run_inspect
+
+    input_dir, profile_path = isolated_run(
+        profile_text=PROFILE_HEADER + TRAILING_ONLY_SILENCE,
+        audio=_silence_analysis(
+            events=[
+                {
+                    "position": "leading",
+                    "start_seconds": 0.0,
+                    "end_seconds": 1.996916,
+                    "duration_seconds": 1.996916,
+                }
+            ]
+        ),
+        capabilities=SILENCE_CAPABILITIES,
+    )
+    reports = tmp_path / "reports"
+
+    exit_code = run_inspect(
+        profile_path=profile_path,
+        input_dir=input_dir,
+        output_dir=reports,
+        run_id="run-silence-whole",
+    )
+
+    assert exit_code == EXIT_OK
+    report = json.loads(
+        (reports / "run-silence-whole" / "run_report.json").read_text(encoding="utf-8")
+    )
+    check = report["assets"][0]["checks"][0]
+    assert check["rule_id"] == "audio.silence"
+    assert check["evaluation_status"] == "pass"
+    count = next(
+        measurement
+        for measurement in check["measurements"]
+        if measurement["metric_name"] == "event_count"
+    )
+    assert count["details"] == {
+        "measured_intervals": 1,
+        "unclosed_events": 0,
+        "position_known": True,
+        "all_silence_intervals_measured": True,
+    }
+    # The extra detail key is additive: a 1.0 report with it still validates.
+    _report_validator().validate(report)
+
+    printed = capsys.readouterr().out
+    assert "verdict: pass" in printed
+    assert "silence_coverage: checks 1 measured_intervals 1 unclosed_events 0" in printed
+
+
+def test_unmeasured_silence_is_visible_without_becoming_a_finding(isolated_run, tmp_path, capsys):
+    """An open silence event must show up as unmeasured, not as a breach.
+
+    The check has no measured duration for the open event, so it cannot be judged
+    against a limit and must not produce a finding. The details boolean is the
+    only place that says the coverage is incomplete - and it is still not a
+    criterion, so the verdict does not move.
+    """
+
+    from media_quality_lab.commands.inspect import run_inspect
+
+    input_dir, profile_path = isolated_run(
+        profile_text=PROFILE_HEADER + TRAILING_ONLY_SILENCE,
+        audio=_silence_analysis(
+            events=[
+                {
+                    "position": "internal",
+                    "start_seconds": 1.0,
+                    "end_seconds": 1.5,
+                    "duration_seconds": 0.5,
+                },
+                {
+                    "position": None,
+                    "start_seconds": 5.0,
+                    "end_seconds": None,
+                    "duration_seconds": None,
+                },
+            ]
+        ),
+        capabilities=SILENCE_CAPABILITIES,
+    )
+    reports = tmp_path / "reports"
+
+    exit_code = run_inspect(
+        profile_path=profile_path,
+        input_dir=input_dir,
+        output_dir=reports,
+        run_id="run-silence-open",
+    )
+
+    assert exit_code == EXIT_OK
+    report = json.loads(
+        (reports / "run-silence-open" / "run_report.json").read_text(encoding="utf-8")
+    )
+    check = report["assets"][0]["checks"][0]
+    assert check["findings"] == []
+    count = next(
+        measurement
+        for measurement in check["measurements"]
+        if measurement["metric_name"] == "event_count"
+    )
+    assert count["value"] == 2
+    assert count["details"]["measured_intervals"] == 1
+    assert count["details"]["unclosed_events"] == 1
+    assert count["details"]["all_silence_intervals_measured"] is False
+
+    printed = capsys.readouterr().out
+    assert "silence_coverage: checks 1 measured_intervals 1 unclosed_events 1" in printed
+
+
+def test_a_profile_without_the_silence_rule_prints_no_coverage_line(isolated_run, tmp_path, capsys):
+    """``0 / 0`` would read as "measured and complete". It must be absent instead."""
+
+    from media_quality_lab.commands.inspect import run_inspect
+
+    input_dir, profile_path = isolated_run(profile_text=PROFILE_HEADER + CLEAN_CHECKS)
+
+    run_inspect(
+        profile_path=profile_path,
+        input_dir=input_dir,
+        output_dir=tmp_path / "reports",
+        run_id="run-no-silence",
+    )
+
+    printed = capsys.readouterr().out
+    assert "silence_coverage" not in printed

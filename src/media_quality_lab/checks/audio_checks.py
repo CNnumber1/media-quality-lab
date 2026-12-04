@@ -308,6 +308,13 @@ def check_silence(plan: CheckPlan, ctx: ExecutionContext) -> CheckOutcome:
     counted in ``event_count`` and left out of the per-position limits. It is also
     left out of ``max_total_seconds``: a lower bound added into a total would
     silently understate the total while looking complete.
+
+    ``all_silence_intervals_measured`` states that subtraction's result as one
+    boolean. It is an observation, not a criterion: judging reads the limits
+    above only, so adding it changes no verdict. It exists because "no silence
+    exceeded its limit" and "the silence could not be measured" currently share
+    the same report shape (G18), and a consumer had to recompute
+    ``measured_intervals + unclosed_events`` to tell them apart.
     """
     analysis = ctx.audio_analysis()
     report: Mapping[str, Any] = analysis.get("silence") or {}
@@ -359,6 +366,10 @@ def check_silence(plan: CheckPlan, ctx: ExecutionContext) -> CheckOutcome:
             "measured_intervals": len(closed),
             "unclosed_events": unclosed,
             "position_known": bool(report.get("position_known")),
+            # Observation only. Detail keys are free-form inside the 1.0 report
+            # schema, so this is additive for readers that do not know it, and no
+            # criterion below reads it.
+            "all_silence_intervals_measured": unclosed == 0,
         },
     )
     measurements.append(count_measurement)

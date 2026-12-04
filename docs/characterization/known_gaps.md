@@ -389,6 +389,10 @@ asset: silent_stereo.mp4 | verdict: pass
   findings: []
 ```
 
+(The same run today also prints `all_silence_intervals_measured: true` inside those
+details — see the observation-layer note at the end of this section. The verdict, the
+criteria and the position are unchanged.)
+
 A file with no audio content whatsoever is `pass` against the only silence requirement
 the profile states, and the report contains no field that says the asset has no audible
 content. This is the "wrong measurement read as a normal measurement → wrong PASS" class
@@ -411,6 +415,61 @@ Until one of these is ratified, a profile that constrains only `max_trailing_sec
 assets. The characterization lock in
 `test_silence_whole_file_position_is_leading_only_known_gap` must stay red-capable: it is
 the tripwire that fires when this page is finally acted on.
+
+### Observation layer: "measured" and "not measured" no longer look alike (2026-12-04)
+
+Two observation-only changes were made. Neither touches the position enum, the criteria,
+or the verdict; **G18 stays open**, and the three candidate semantics above are still
+undecided.
+
+*In the JSON report.* The `audio.silence` `event_count` measurement gains one derived
+boolean, `all_silence_intervals_measured` (`unclosed_events == 0`). Details keys were
+already free-form inside the 1.0 report schema, so this is additive: old reports still
+validate and old readers ignore the key. No criterion reads it — `max_leading_seconds`,
+`max_trailing_seconds`, `max_internal_seconds`, `max_total_seconds` and `max_event_count`
+are matched exactly as before. It answers "was every silence interval measured?", **not**
+"is a fully silent asset a violation?". The video event checks keep their existing details
+for now: they already publish `measured_intervals`, `unclosed_events` and
+`media_eof_events` side by side, so the same read is possible there without a derived key,
+and G18 is an audio-silence question.
+
+*In the human-readable summary.* When the profile runs `audio.silence`, `inspect` prints
+one extra line after `findings`:
+
+```
+silence_coverage: checks 1 measured_intervals 1 unclosed_events 0
+```
+
+This is stdout only — the line is not in `run_report.json`, and it is printed only when at
+least one `audio.silence` check actually produced coverage details. A profile without the
+rule prints nothing rather than `0 / 0`, because zero counts would read as "measured and
+complete".
+
+Re-run of the verdict reproduction above, with the same trailing-only profile and a 2.0 s
+digitally silent asset:
+
+```
+assets: 1  execution: completed  verdict: pass
+verdict_reason: clean
+findings: error 0 warning 0 info 0
+silence_coverage: checks 1 measured_intervals 1 unclosed_events 0
+  measurement: event_count 1 {"measured_intervals": 1, "unclosed_events": 0,
+                              "position_known": true,
+                              "all_silence_intervals_measured": true}
+```
+
+The verdict is still `pass` — the blind spot is now *stated* rather than *fixed*. What the
+change buys is that a reader can no longer confuse "silence measured and within limits"
+with "silence not measured": an open event at EOF (G19's case) now sets the boolean to
+`false` and increments `unclosed_events` in the summary line, while still producing no
+finding and no verdict change, because an unmeasured interval cannot be judged against a
+limit.
+
+Tests pinning the split: `test_silence_coverage_bool_and_summary_line_do_not_move_the_verdict`
+(fully silent asset: `pass` preserved, boolean `true`, summary line present, report still
+schema-valid), `test_unmeasured_silence_is_visible_without_becoming_a_finding` (open event:
+boolean `false`, `unclosed_events 1`, no finding), and
+`test_a_profile_without_the_silence_rule_prints_no_coverage_line` (no `0 / 0`).
 
 
 ## G19 — Events still open at EOF are excluded from total duration

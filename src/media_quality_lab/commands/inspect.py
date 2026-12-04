@@ -29,6 +29,7 @@ from media_quality_lab.inspection.runner import (
     InspectionOutcome,
     inspect_directory,
 )
+from media_quality_lab.inspection.silence_coverage import collect_silence_coverage
 from media_quality_lab.inspection.verdict import run_judgement
 from media_quality_lab.paths import INPUT_DIR, OUTPUT_DIR
 from media_quality_lab.rules.loader import ProfileError
@@ -126,6 +127,14 @@ def _print_summary(outcome: InspectionOutcome, report_path: Path, out: TextIO) -
         f"info {findings['info']}",
         file=out,
     )
+    # Human-readable only, and deliberately outside the report: the silence check
+    # already records these numbers per asset, but a reader has to sum them by
+    # hand to see that silence was (or was not) fully measurable (G18). Absent
+    # when the run never completed an ``audio.silence`` check that reports them -
+    # printing 0 / 0 there would claim a completeness nothing measured.
+    silence_coverage = collect_silence_coverage(report)
+    if silence_coverage is not None:
+        print(silence_coverage.render(), file=out)
     if report.warnings:
         print("warnings:", file=out)
         for warning in report.warnings:

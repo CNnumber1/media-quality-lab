@@ -90,6 +90,18 @@ findings: error 2 warning 2 info 0
 report: data/output/20261202T203040/run_report.json
 ```
 
+当 Profile 里包含 `audio.silence` 时，摘要会在 `findings` 之后多一行：
+
+```text
+silence_coverage: checks 1 measured_intervals 1 unclosed_events 0
+```
+
+`measured_intervals` 是可以按 position 判定的静音区间数，`unclosed_events` 是到文件结束
+仍没有停止时间的区间数。`unclosed_events > 0` 表示静音没有被测全，此时
+`event_count.details.all_silence_intervals_measured` 为 `false`；这些都只是观测信息，
+不参与 criteria，也不改变 verdict。Profile 不含该规则时这一行不会打印（打印 `0 / 0`
+会被读成"测全了"）。
+
 退出码：
 
 | 退出码 | 含义 |
