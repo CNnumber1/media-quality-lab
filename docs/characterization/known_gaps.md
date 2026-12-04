@@ -162,6 +162,16 @@ Closing it means an optional `skip_reason` object (`code`, `message`) on `CheckR
 a schema revision, and reporting it next to the status in the CLI summary. Not done in
 S1-5 because the report contract is frozen at 1.0 and widening it needs its own review.
 
+**Measured on the natural corpus (1.2.0 baseline).** The 67 `not_applicable` rows split
+into two causes: 63 are `NO_AUDIO_STREAM` (9 audio-less assets × 7 audio/av rules) and 4 are
+`MEASUREMENT_UNAVAILABLE` (`sample_peak` / `true_peak` on the two digitally silent assets,
+where FFmpeg has no peak level to report). Both codes survive only in the run-level
+`warnings` strings — `runner.py` appends `PlanExecution.note` — so any consumer that reads
+per-asset or per-rule results sees a bare status. The second cause also shows why the
+distinction matters: `MEASUREMENT_UNAVAILABLE` does not mean "this rule does not apply to
+this asset", it means "this asset has no signal to measure", and it is the only trace the
+silent assets leave in the audio readings (see G18).
+
 ## G16 — `clipping_ratio` and `flat_factor` are blind on lossy containers
 
 Both metrics come from `astats`' `Peak count`: the number of samples sitting exactly at
@@ -273,6 +283,23 @@ Two tests now pin the behaviour:
 * `test_silence_whole_file_position_is_leading_only_known_gap` — a characterization lock:
   it asserts the current `leading`, so any change to position semantics turns red instead
   of drifting silently.
+
+**Natural-corpus evidence (1.2.0 baseline, 2026-12-04).** The blind spot is not
+hypothetical: 2 of the 200 KoNViD-1k assets are digitally silent end to end
+(`6722692103.mp4`, `7074513729.mp4`; both AAC 44.1 kHz stereo, 8.0 s). They read
+`integrated_loudness = -70 LUFS`, `loudness_range = 0`, `clipping_ratio = 0`, and
+`audio.silence` reports exactly one interval, 0 → 8.010884 s, with `position = leading`,
+`position_known = true` and `unclosed_events = 0` — the same shape as the constructed
+`silence_whole_3s` sample, now reproduced on the real corpus at a 1 % rate. Both assets do
+end up `verdict = fail`, but only for `video.resolution` (960×540) and `video.bitrate`:
+**no finding comes from the absence of audio.** A silent asset that satisfied the delivery
+rules would pass a trailing-only silence profile, and nothing in the report would say so.
+
+The same two assets expose a second edge at the G15 boundary: `audio.sample_peak` and
+`audio.true_peak` cannot be read at all (the signal is digital silence, so `astats` prints
+no peak level), and both checks come out `not_applicable` with
+`MEASUREMENT_UNAVAILABLE` instead of as evidence about the asset. The one reading that
+would naturally flag a fully silent file is filed as "rule does not apply".
 
 The fix itself is not applied: adding `whole` (or reporting both `leading` and `trailing`)
 changes the position enum and which rules fire, and whether a fully silent asset is a

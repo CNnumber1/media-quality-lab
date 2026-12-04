@@ -36,7 +36,7 @@
 | --- | --- | --- | --- |
 | **G16**（已按 ① 落地，见下） | `clipping_ratio` / `flat_factor` 取自 `astats` 的 `Peak count`，有损重建后该群体不存在：同一削顶信号在 WAV 里 0.2677，在 AAC 里 7e-06（= 1/N），与"仅仅过载"不可区分 | ① 在规则注册表标注"仅对 PCM 输入有效"；② 用 `true_peak` 规则替代削波规则 | ②会改变 Profile 测什么；两者都会动 Registry 语义，因此都改 `registry_digest` 与 `profile_version` |
 | **G17**（已按 ① 落地，见下） | `black_screen.params.min_candidate_duration_seconds: 2.0` 在本工具链上完全无效（`blackdetect` 的 `d` 不过滤短段），而 `freezedetect` 的同名 `d` 是闭区间下限 | ① 在 checks 层自己过滤并写明；② 停止暴露该参数 | ①会改变黑屏 `event_count` 语义（0.03 s 闪黑不再计数），并连带影响现有 EOF fixture 的期望值 |
-| **G18** | 全片静音被归类为 `leading`，没有 `whole`；只约束 `max_trailing_seconds` 的 Profile 会放过一个没有声音的资产 | 加 `whole` 位置，并把"位置分类"与"criteria 匹配"拆开；再决定该区间计入一个上限、两个上限，还是专用上限 | 位置枚举、报告 schema、哪些规则触发；**且"全片无声是否违规"本身是业务问题** |
+| **G18** | 全片静音被归类为 `leading`，没有 `whole`；只约束 `max_trailing_seconds` 的 Profile 会放过一个没有声音的资产。1.2.0 基线在 KoNViD-1k 200 条上实测命中 2 条（1%），两条的 `fail` 都只来自分辨率/码率，**没有任何 finding 来自无声**（`s1-6.md` §11.6） | 加 `whole` 位置，并把"位置分类"与"criteria 匹配"拆开；再决定该区间计入一个上限、两个上限，还是专用上限 | 位置枚举、报告 schema、哪些规则触发；**且"全片无声是否违规"本身是业务问题** |
 
 **G16 已按 ① 落地**：`RuleDescriptor` 新增 `measurement_caveats` 字段，`audio.clipping` 声明 `pcm_source`，`profile validate` 输出 `assumes: pcm_source`（说明见 `docs/rules-registry.md` §2.4）。要点是**这一步闭合的是"读数方式"，不是"盲区"**：
 
