@@ -333,3 +333,41 @@ def test_supplying_the_check_dependency_satisfies_the_profile() -> None:
     )
     checks = resolve_checks(document, source="inline.yaml", registry=registry)
     assert [check.rule_id for check in checks] == ["video.duration", "video.summary"]
+
+
+def test_event_floor_above_the_single_interval_cap_is_rejected(tmp_path: Path) -> None:
+    """G17: a floor above the cap makes every reportable event pass by construction.
+
+    Short events are dropped before counting, so an event long enough to survive
+    the floor is already short enough to satisfy the cap: the check cannot fail
+    no matter what the asset contains. The profile is rejected instead of
+    shipping a rule that can only ever say pass.
+    """
+    path = write(
+        tmp_path,
+        BASE_YAML
+        + "  - rule_id: video.black_screen\n"
+        + "    params:\n"
+        + "      min_candidate_duration_seconds: 2.0\n"
+        + "    criteria:\n"
+        + "      max_single_interval_seconds: 1.0\n",
+    )
+    with pytest.raises(ProfileError, match="max_single_interval_seconds"):
+        load_profile(path)
+
+
+def test_registry_floor_is_compared_after_defaults_are_merged(tmp_path: Path) -> None:
+    """The clash is caught even when the profile never writes the floor down.
+
+    The floor has a registry default (2.0 s), so a profile that only sets the cap
+    would otherwise pass the loader and silently disable the rule.
+    """
+    path = write(
+        tmp_path,
+        BASE_YAML
+        + "  - rule_id: video.black_screen\n"
+        + "    criteria:\n"
+        + "      max_single_interval_seconds: 1.0\n",
+    )
+    with pytest.raises(ProfileError, match="max_single_interval_seconds"):
+        load_profile(path)
