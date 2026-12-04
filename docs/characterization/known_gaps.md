@@ -228,11 +228,18 @@ instead of inferred.
 
 Two consequences worth keeping in mind. First, black-screen numbers are not comparable
 across the 1.1.0 → 1.2.0 boundary: the same asset can report fewer events at 1.2.0, and
-old runs have to be re-run rather than compared. Second, the floor is a measurement
-boundary, not a threshold: "shorter than 2 s is not an event" is still an unratified
-number inherited from the migrated analyzer defaults, and `criteria` for both event rules
-remains `{}`. Evidence and reproduction:
-`docs/calibration/event_boundary_measurements.md` §2.
+old runs have to be re-run rather than compared. The KoNViD-1k baseline has been re-run
+under 1.2.0 (`konvid1k_s1_baseline_v1_2_0`, 2026-12-04): the 200-asset subset goes from
+38 black-screen intervals across 6 assets to zero counted events, with all 38 surviving as
+`detected_events` / `sub_threshold_events`, while every other measurement stays bit-for-bit
+identical — so the blast radius of the change is the event layer and nothing else
+(`docs/acceptance/s1-6.md` §11). The same run also shows the floor is not harmless: 2.0 s
+exceeds every natural black-screen interval in that subset (max 0.7674 s), so at 1.2.0 the
+floor and any single-interval ceiling have to be decided together or the ceiling can never
+fire. Second, the floor is a measurement boundary, not a threshold: "shorter than 2 s is not
+an event" is still an unratified number inherited from the migrated analyzer defaults, and
+`criteria` for both event rules remains `{}`. Evidence and reproduction:
+`docs/calibration/event_boundary_measurements.md` §2, `docs/acceptance/s1-6.md` §11.
 
 ## G18 — A fully silent asset is classified as `leading`
 
