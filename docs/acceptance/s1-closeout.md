@@ -67,12 +67,12 @@
 
 - 不能说"阈值已确定"——`criteria` 全空，18 条规则只测量；
 - 不能说"S1-5 / S1-6 已验收通过"——工程闭合与业务闭合是两件事；
-- 不能说"CI 已证明媒体链路可用"扩写成普遍结论——可以说的只是 `media-integration` 在远端真实跑通了一次（Run #20 / `77296d9`，7 个 job 全绿，`integration-report` 零 skip），覆盖范围仅限 **Linux + apt 版 FFmpeg**；Windows 侧真实媒体仍无任何自动化证据；
+- 不能说"CI 已证明媒体链路可用"扩写成普遍结论——可以说的只是 `media-integration` 在远端真实跑通了一次（Run #20 / `77296d9`，7 个 job 全绿，`integration-report` 零 skip），覆盖范围仅限 **Linux + apt 版 FFmpeg**；Windows 侧真实媒体仍无任何自动化证据。G16 之后的 Run #21（`d8b1611`）、#22（`746c3ec`）、#23（`0428ba2`）同样全绿，但它们只证明"改动没有破坏 CI"，不扩大这条覆盖范围，也不能读成"历史所有运行都通过"（Run #19 / `33990ce` 是 Failure，红在 `pip install -e .`）；
 - 不能把 `execution: partial` 读成失败——它是"部分规则前提不成立"（如无音轨资产的 67 条 `not_applicable`）。
 
 ## 6. 下一步最小动作
 
 1. ~~在 GitHub Actions 页面确认 `2876c47` 的 `media-integration` job 结论，回填 `s1-7.md` §5；~~ **已完成（2026-12-04）**：`77296d9` 的 Run #20 全绿；
-2. ~~G16 选方案~~ **已完成（2026-12-04）**：registry 新增 `measurement_caveats`，`audio.clipping` 标注 `pcm_source`；下一步就 G17 选方案，一处一提交；
+2. ~~G16 选方案~~ **已完成（2026-12-04）**：registry 新增 `measurement_caveats`，`audio.clipping` 标注 `pcm_source`；~~下一步就 G17 选方案~~ **已完成（2026-12-04）**：G17 选 ①，检查层执行 `min_candidate_duration_seconds`，`profile_version` 随之到 `1.2.0`（`0428ba2`，远端 Run #23 全绿）；
 3. G18 拿到业务语义后再动位置枚举；
-4. 阈值到位时按 `profile_version` 递增发布 1.2.0，旧 run 与新 run 因 `effective_config_sha256` 不同而不可逐字节比较，这一点在 `s1-5.md` §2.4 已写明。
+4. 阈值到位时在 `1.2.0` 之上递增发布 `1.3.0`（`1.2.0` 已被 G17 的测量口径修正占用），旧 run 与新 run 因 `effective_config_sha256` 与 `profile_version` 不同而不可逐字节比较，这一点在 `s1-5.md` §2.4 已写明。
