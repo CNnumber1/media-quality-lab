@@ -47,6 +47,33 @@ class CheckError:
 
 
 @dataclass(slots=True)
+class SkipReason:
+    """Why a check produced no measurement, kept next to the status it explains.
+
+    ``not_applicable``, ``unsupported`` and ``blocked`` all mean "nothing was
+    measured", and without a reason those three become indistinguishable from
+    each other and from a bug. The status alone cannot say *why*, so the reason
+    travels with the result instead of only in a run-level warning string.
+    """
+
+    code: str
+    message: str
+
+    def __post_init__(self) -> None:
+        if not self.code:
+            raise ModelError("skip reason code must not be empty")
+        if not self.message:
+            raise ModelError("skip reason message must not be empty")
+
+    def to_dict(self) -> dict[str, str]:
+        return {"code": self.code, "message": self.message}
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, Any]) -> SkipReason:
+        return cls(code=payload["code"], message=payload["message"])
+
+
+@dataclass(slots=True)
 class CheckResult:
     """Outcome of a single check: what ran, what it measured, what it found."""
 
@@ -60,6 +87,7 @@ class CheckResult:
     criteria_applied: dict[str, Any] | None = None
     duration_ms: int | None = None
     error: CheckError | None = None
+    skip_reason: SkipReason | None = None
 
     def __post_init__(self) -> None:
         if not self.check_result_id:
@@ -83,6 +111,21 @@ class CheckResult:
             )
         if self.duration_ms is not None and self.duration_ms < 0:
             raise ModelError("duration_ms must not be negative")
+
+        # A skip reason only makes sense on the three "nothing was measured"
+        # statuses. On a completed check it would be a second, contradictory
+        # account of an outcome that already has measurements. A *missing*
+        # reason on a skip is tolerated so that reports written before this
+        # field existed stay readable; new runs always supply one.
+        if self.skip_reason is not None and self.execution_status not in (
+            ExecutionStatus.NOT_APPLICABLE,
+            ExecutionStatus.BLOCKED,
+            ExecutionStatus.UNSUPPORTED,
+        ):
+            raise ModelError(
+                f"check {self.check_result_id} reports {self.execution_status.value} but carries "
+                "a skip reason"
+            )
 
         measurement_ids = [m.measurement_id for m in self.measurements]
         if len(set(measurement_ids)) != len(measurement_ids):
@@ -124,11 +167,13 @@ class CheckResult:
             "criteria_applied": self.criteria_applied,
             "duration_ms": self.duration_ms,
             "error": None if self.error is None else self.error.to_dict(),
+            "skip_reason": None if self.skip_reason is None else self.skip_reason.to_dict(),
         }
 
     @classmethod
     def from_dict(cls, payload: dict[str, Any]) -> CheckResult:
         raw_error = payload.get("error")
+        raw_skip = payload.get("skip_reason")
         return cls(
             check_result_id=payload["check_result_id"],
             rule_id=payload["rule_id"],
@@ -140,4 +185,5 @@ class CheckResult:
             criteria_applied=payload.get("criteria_applied"),
             duration_ms=payload.get("duration_ms"),
             error=None if raw_error is None else CheckError.from_dict(raw_error),
+            skip_reason=None if raw_skip is None else SkipReason.from_dict(raw_skip),
         )

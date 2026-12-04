@@ -22,6 +22,7 @@ from media_quality_lab.models import (
     Measurement,
     ModelError,
     RunReport,
+    SkipReason,
     TimeRange,
 )
 
@@ -230,3 +231,42 @@ def test_inverted_finished_at_is_rejected() -> None:
     payload["context"]["finished_at"] = "2026-11-30T09:00:00+00:00"
     with pytest.raises(ModelError, match="finished_at"):
         RunReport.from_dict(payload)
+
+
+def test_skip_reason_cannot_ride_on_a_check_that_measured() -> None:
+    """G15: a reason for not measuring is meaningless once measurements exist."""
+    with pytest.raises(ModelError, match="carries a skip reason"):
+        _check(skip_reason=SkipReason(code="NO_AUDIO_STREAM", message="文件不含音频流"))
+
+
+def test_skip_reason_survives_a_round_trip() -> None:
+    """G15: the reason travels with the result, not only in a run-level warning."""
+    reason = SkipReason(code="MEASUREMENT_UNAVAILABLE", message="asset has no signal to measure")
+    skipped = _check(
+        execution_status="not_applicable",
+        evaluation_status="not_evaluated",
+        skip_reason=reason,
+    )
+    assert skipped.to_dict()["skip_reason"] == {
+        "code": "MEASUREMENT_UNAVAILABLE",
+        "message": "asset has no signal to measure",
+    }
+    restored = CheckResult.from_dict(skipped.to_dict())
+    assert restored.skip_reason == reason
+
+
+def test_report_written_before_skip_reason_existed_stays_readable() -> None:
+    """Backwards compatibility: absent means 'reason not recorded', not an error."""
+    payload = json.loads((FIXTURE_DIR / "report_audio_only.json").read_text(encoding="utf-8"))
+    for asset in payload["assets"]:
+        for check in asset["checks"]:
+            check.pop("skip_reason", None)
+    report = RunReport.from_dict(payload)
+    unmeasured = [
+        check
+        for asset in report.assets
+        for check in asset.checks
+        if check.execution_status.value == "not_applicable"
+    ]
+    assert unmeasured, "fixture must contain a not_applicable check"
+    assert all(check.skip_reason is None for check in unmeasured)

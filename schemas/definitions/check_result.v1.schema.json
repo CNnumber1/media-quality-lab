@@ -98,6 +98,32 @@
           }
         }
       ]
+    },
+    "skip_reason": {
+      "description": "Why this check produced no measurement. Only meaningful on not_applicable, blocked and unsupported; on every other status it is null. Reports written before this field existed may omit it, which readers must treat as 'reason not recorded'.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
     }
   }
 }

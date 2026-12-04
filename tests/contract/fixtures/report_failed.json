@@ -90,7 +90,8 @@
           "error": {
             "error_code": "UNREADABLE_CONTAINER",
             "message": "moov atom not found"
-          }
+          },
+          "skip_reason": null
         },
         {
           "check_result_id": "cr-202",
@@ -102,7 +103,8 @@
           "findings": [],
           "criteria_applied": null,
           "duration_ms": null,
-          "error": null
+          "error": null,
+          "skip_reason": null
         }
       ],
       "media_info": null

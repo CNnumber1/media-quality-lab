@@ -32,7 +32,7 @@ from media_quality_lab.checks.context import (
 )
 from media_quality_lab.checks.event_checks import EVENT_EXECUTORS
 from media_quality_lab.checks.probe_checks import PROBE_EXECUTORS
-from media_quality_lab.models import CheckError, CheckResult
+from media_quality_lab.models import CheckError, CheckResult, SkipReason
 from media_quality_lab.models.enums import EvaluationStatus, ExecutionStatus
 
 
@@ -128,8 +128,17 @@ def ensure_prerequisites(
 def _skipped_result(
     plan: CheckPlan,
     status: ExecutionStatus,
+    code: str,
+    message: str,
     duration_ms: int,
 ) -> CheckResult:
+    """A check that deliberately measured nothing, carrying the reason it did not.
+
+    The status says which of the three "nothing was measured" cases this is; the
+    reason says *why*, and it has to travel on the result: a run-level warning
+    string is not addressable per asset, so a consumer looking at one asset
+    cannot tell "no audio stream" from "an audio stream with no signal".
+    """
     return CheckResult(
         check_result_id=plan.check_result_id,
         rule_id=plan.rule_id,
@@ -138,6 +147,7 @@ def _skipped_result(
         evaluation_status=EvaluationStatus.NOT_EVALUATED,
         criteria_applied=plan.applied_criteria(),
         duration_ms=duration_ms,
+        skip_reason=SkipReason(code=code, message=message),
     )
 
 
@@ -164,7 +174,9 @@ def run_plan(
     except CheckSkipped as skipped:
         note = f"{ctx.display_name} / {plan.rule_id}: {skipped.status.value} ({skipped.code}) {skipped.message}"
         return PlanExecution(
-            check=_skipped_result(plan, skipped.status, elapsed()),
+            check=_skipped_result(
+                plan, skipped.status, skipped.code, skipped.message, elapsed()
+            ),
             note=note,
         )
     except PrerequisiteUnavailable as unavailable:
@@ -175,7 +187,13 @@ def run_plan(
             f"({unavailable.code}) {unavailable.message}"
         )
         return PlanExecution(
-            check=_skipped_result(plan, ExecutionStatus.BLOCKED, elapsed()),
+            check=_skipped_result(
+                plan,
+                ExecutionStatus.BLOCKED,
+                unavailable.code,
+                unavailable.message,
+                elapsed(),
+            ),
             note=note,
         )
     except Exception as error:  # noqa: BLE001 - a broken executor must not stop the run

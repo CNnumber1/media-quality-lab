@@ -97,7 +97,8 @@
           "findings": [],
           "criteria_applied": null,
           "duration_ms": 330,
-          "error": null
+          "error": null,
+          "skip_reason": null
         }
       ],
       "media_info": null
@@ -132,7 +133,8 @@
           "error": {
             "error_code": "PROBE_FAILED",
             "message": "ffprobe exited with code 1"
-          }
+          },
+          "skip_reason": null
         },
         {
           "check_result_id": "cr-103",
@@ -144,7 +146,8 @@
           "findings": [],
           "criteria_applied": null,
           "duration_ms": null,
-          "error": null
+          "error": null,
+          "skip_reason": null
         },
         {
           "check_result_id": "cr-104",
@@ -156,7 +159,8 @@
           "findings": [],
           "criteria_applied": null,
           "duration_ms": null,
-          "error": null
+          "error": null,
+          "skip_reason": null
         }
       ],
       "media_info": null

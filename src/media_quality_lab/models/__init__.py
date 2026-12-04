@@ -13,7 +13,7 @@ rule fields themselves, which are S1-2.
 from __future__ import annotations
 
 from media_quality_lab.models.asset_result import AssetResult
-from media_quality_lab.models.check_result import CheckError, CheckResult
+from media_quality_lab.models.check_result import CheckError, CheckResult, SkipReason
 from media_quality_lab.models.coverage import Coverage
 from media_quality_lab.models.effective_config_snapshot import (
     EffectiveConfigCheck,
@@ -54,6 +54,7 @@ __all__ = [
     "Application",
     "AssetResult",
     "CheckError",
+    "SkipReason",
     "CheckResult",
     "Coverage",
     "EffectiveConfigCheck",

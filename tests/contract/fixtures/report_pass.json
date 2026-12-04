@@ -97,7 +97,8 @@
           "findings": [],
           "criteria_applied": null,
           "duration_ms": 12,
-          "error": null
+          "error": null,
+          "skip_reason": null
         },
         {
           "check_result_id": "cr-2",
@@ -143,7 +144,8 @@
             "min_height": 720
           },
           "duration_ms": 8,
-          "error": null
+          "error": null,
+          "skip_reason": null
         },
         {
           "check_result_id": "cr-3",
@@ -165,7 +167,8 @@
           "findings": [],
           "criteria_applied": null,
           "duration_ms": 210,
-          "error": null
+          "error": null,
+          "skip_reason": null
         }
       ],
       "media_info": {

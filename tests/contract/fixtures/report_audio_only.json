@@ -87,7 +87,8 @@
           "findings": [],
           "criteria_applied": null,
           "duration_ms": null,
-          "error": null
+          "error": null,
+          "skip_reason": null
         },
         {
           "check_result_id": "cr-402",
@@ -118,7 +119,8 @@
             "tolerance_lu": 1.0
           },
           "duration_ms": 420,
-          "error": null
+          "error": null,
+          "skip_reason": null
         },
         {
           "check_result_id": "cr-403",
@@ -146,7 +148,8 @@
           "findings": [],
           "criteria_applied": null,
           "duration_ms": 390,
-          "error": null
+          "error": null,
+          "skip_reason": null
         }
       ],
       "media_info": null
