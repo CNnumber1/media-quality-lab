@@ -67,7 +67,7 @@
 
 - 不能说"阈值已确定"——`criteria` 全空，18 条规则只测量；
 - 不能说"S1-5 / S1-6 已验收通过"——工程闭合与业务闭合是两件事；
-- 不能说"CI 已证明媒体链路可用"扩写成普遍结论——可以说的只是 `media-integration` 在远端真实跑通了一次（Run #20 / `77296d9`，7 个 job 全绿，`integration-report` 零 skip），覆盖范围仅限 **Linux + apt 版 FFmpeg**；Windows 侧真实媒体仍无任何自动化证据。G16 之后的 Run #21（`d8b1611`）、#22（`746c3ec`）、#23（`0428ba2`）同样全绿，但它们只证明"改动没有破坏 CI"，不扩大这条覆盖范围，也不能读成"历史所有运行都通过"（Run #19 / `33990ce` 是 Failure，红在 `pip install -e .`）；
+- 不能说"CI 已证明媒体链路可用"扩写成普遍结论——可以说的只是 `media-integration` 在远端真实跑通了一次（Run #20 / `77296d9`，7 个 job 全绿，`integration-report` 零 skip），覆盖范围仅限 **Linux + apt 版 FFmpeg**；Windows 侧真实媒体仍无任何自动化证据。G16 之后的 Run #21（`d8b1611`）、#22（`746c3ec`）、#23（`0428ba2`）、#24（`19ea812`）同样全绿，但它们只证明"改动没有破坏 CI"，不扩大这条覆盖范围，也不能读成"历史所有运行都通过"（Run #19 / `33990ce` 是 Failure，红在 `pip install -e .`）；
 - 不能把 `execution: partial` 读成失败——它是"部分规则前提不成立"（如无音轨资产的 67 条 `not_applicable`）。
 
 ## 6. 下一步最小动作
