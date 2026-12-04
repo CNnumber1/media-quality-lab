@@ -325,7 +325,11 @@ def test_the_shipped_profile_gained_no_threshold_from_this_work() -> None:
     import yaml
 
     profile = yaml.safe_load((REPO_ROOT / "profiles" / "default.yaml").read_text(encoding="utf-8"))
-    assert profile["profile_version"] == "1.1.0"
+    # 1.2.0 is a measurement-口径 bump (G17), not a threshold: the shipped
+    # ``min_candidate_duration_seconds`` now actually excludes shorter intervals
+    # at the check layer, so the reported numbers moved. The criteria below are
+    # still empty, which is the part that would need a business decision.
+    assert profile["profile_version"] == "1.2.0"
 
     checks = {check["rule_id"]: check for check in profile["checks"]}
     for rule_id in ("video.black_screen", "video.freeze"):

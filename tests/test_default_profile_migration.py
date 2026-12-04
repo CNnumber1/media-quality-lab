@@ -77,11 +77,15 @@ EXPECTED_SCOPE_ADDITIONS = {
 #: ``measurement_caveats`` field and ``audio.clipping`` declared ``pcm_source`` (G16):
 #: no threshold and no check set changed, only what the rule admits about its input,
 #: so ``profile_version`` stays 1.1.0 while the registry digest moves.
+#: 1.2.0 is the opposite shape: the registry and the check set are untouched, but
+#: G17 changed what a number in the report means - a black interval now has to
+#: clear ``min_candidate_duration_seconds`` to be an event at all - so the version
+#: moves while the registry digest does not.
 EXPECTED_EFFECTIVE_CONFIG_SHA256 = (
     "81500ded49466dfbf3ef67ec3007ee5a1a52409a258072cf06ffc2cd4a38be4e"
 )
 EXPECTED_REGISTRY_DIGEST = "6141de807724d040aadf802893e48aeeefb58dba90b5c72d68a35bac5c03258f"
-EXPECTED_PROFILE_VERSION = "1.1.0"
+EXPECTED_PROFILE_VERSION = "1.2.0"
 
 
 def _load_migration_script():

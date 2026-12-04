@@ -35,8 +35,10 @@ ARCHIVED_LEGACY_RULES = REPO_ROOT / "docs" / "migration" / "legacy_quality_rules
 #: Identity recorded for the default profile. Pinned here so that an accidental
 #: edit to the default profile cannot pass unnoticed: the hash change would mean
 #: the rules a user gets are no longer the reviewed ones. Moved at 1.1.0 when
-#: S1-5 added the audio measurement chain.
-DEFAULT_PROFILE_SHA256 = "493b21c7877843f58080220dcb6a830b8b870cc161ea6edd1509f8f4bcc9c8fa"
+#: S1-5 added the audio measurement chain, and at 1.2.0 when G17 made
+#: ``min_candidate_duration_seconds`` mean something at the check layer - the
+#: numbers in a report change even though no threshold was agreed.
+DEFAULT_PROFILE_SHA256 = "ac915e79d24f0840abf58313038b7ae1c63979453f23257f28976f13b2a849dd"
 
 DEFAULT_PROFILE_RULES = (
     "file.allowed_extension",

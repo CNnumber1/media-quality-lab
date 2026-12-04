@@ -61,6 +61,16 @@ DIMENSION_SEVERITY: Mapping[str, Severity | None] = MappingProxyType(
     }
 )
 
+#: Slack allowed when comparing a reported interval against the declared floor.
+#:
+#: The floor is enforced here for both event kinds, but ``freezedetect`` already
+#: enforces the same value itself and its idea of a boundary is not exact: an
+#: interval that ended exactly at ``d`` is reported as ``1.999`` often enough that
+#: a naive comparison would throw away events the filter had just accepted. The
+#: tolerance only absorbs that rounding; it is far below a frame at any sane rate,
+#: so it cannot hide a genuinely short interval.
+_DURATION_TOLERANCE_SECONDS = 1e-3
+
 
 @dataclass(slots=True)
 class _Intervals:
@@ -76,21 +86,58 @@ class _Intervals:
         return round(sum(breach.duration_seconds for breach in self.closed), 6)
 
 
-def _interval_events(analysis: Mapping[str, Any], key: str) -> list[dict[str, Any]]:
+def _interval_events(analysis: Mapping[str, Any], key: str) -> list[tuple[int, dict[str, Any]]]:
+    """The raw events of one kind, each with the ordinal the detector gave it.
+
+    The ordinal is carried rather than recomputed after filtering so that
+    ``event_index`` in a measurement still points at the event it came from in
+    the analysis, even when shorter intervals were dropped in between.
+    """
     report = analysis.get(key) or {}
     events = report.get("events") or []
-    return [event for event in events if isinstance(event, dict)]
+    return [
+        (ordinal, event)
+        for ordinal, event in enumerate(events, start=1)
+        if isinstance(event, dict)
+    ]
+
+
+def _drop_sub_threshold_events(
+    events: list[tuple[int, dict[str, Any]]],
+    *,
+    threshold: float | None,
+) -> tuple[list[tuple[int, dict[str, Any]]], int]:
+    """Apply the profile's shortest candidate event, returning what was dropped.
+
+    Only intervals with a usable duration are candidates for dropping. An event
+    the analyzer closed at media EOF has a real duration and is judged normally;
+    an event with no end at all is unmeasurable rather than short, so it is kept
+    and reported through ``unclosed_events`` where it belongs. A floor of zero
+    means "no floor", which is what the registry default already says.
+    """
+    if threshold is None or threshold <= 0:
+        return events, 0
+
+    kept: list[tuple[int, dict[str, Any]]] = []
+    dropped = 0
+    for ordinal, event in events:
+        duration = event.get("duration_seconds")
+        if duration is not None and float(duration) + _DURATION_TOLERANCE_SECONDS < threshold:
+            dropped += 1
+            continue
+        kept.append((ordinal, event))
+    return kept, dropped
 
 
 def _collect_intervals(
     plan: CheckPlan,
-    events: list[dict[str, Any]],
+    events: list[tuple[int, dict[str, Any]]],
     *,
     metric_name: str,
 ) -> _Intervals:
     """Turn raw events into interval measurements, keeping open ones separate."""
     collected = _Intervals()
-    for ordinal, event in enumerate(events, start=1):
+    for ordinal, event in events:
         duration = event.get("duration_seconds")
         start = event.get("start_seconds")
         end = event.get("end_seconds")
@@ -135,7 +182,12 @@ def _interval_check(
 ) -> CheckOutcome:
     """Measure the intervals of one event kind and judge them by the criteria."""
     analysis = ctx.analysis()
-    events = _interval_events(analysis, event_key)
+    raw_events = _interval_events(analysis, event_key)
+    candidate_floor = plan.params.get("min_candidate_duration_seconds")
+    detection_floor = None if candidate_floor is None else float(candidate_floor)
+    events, sub_threshold_events = _drop_sub_threshold_events(
+        raw_events, threshold=detection_floor
+    )
     intervals = _collect_intervals(plan, events, metric_name=metric_name)
 
     count_measurement = Measurement(
@@ -148,6 +200,12 @@ def _interval_check(
             "measured_intervals": len(intervals.closed),
             "unclosed_events": len(intervals.unclosed_indices),
             "media_eof_events": len(intervals.media_eof_indices),
+            # What the detector reported versus what the profile accepted as an
+            # event. The gap is the part of the measurement the check layer
+            # decided, so it is recorded instead of being silently folded in.
+            "detected_events": len(raw_events),
+            "sub_threshold_events": sub_threshold_events,
+            "min_candidate_duration_seconds": detection_floor,
         },
     )
     intervals.measurements.append(count_measurement)

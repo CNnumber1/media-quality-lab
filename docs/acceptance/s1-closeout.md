@@ -28,14 +28,14 @@
 
 这是**测量缺陷的闭合，不是阈值的闭合**：`max_total_seconds` 依然没有值，G19 修好只意味着这条规则从此有了可信输入。
 
-## 3. 尚未闭合的三个工程项
+## 3. 三个工程缺口的处置
 
 三项都写清楚了修法，也都明确写着"不在 S1-5/S1-6 顺手改"，因为没有一项是纯阈值问题。
 
 | 缺口 | 事实 | 两种修法 | 影响面 |
 | --- | --- | --- | --- |
 | **G16**（已按 ① 落地，见下） | `clipping_ratio` / `flat_factor` 取自 `astats` 的 `Peak count`，有损重建后该群体不存在：同一削顶信号在 WAV 里 0.2677，在 AAC 里 7e-06（= 1/N），与"仅仅过载"不可区分 | ① 在规则注册表标注"仅对 PCM 输入有效"；② 用 `true_peak` 规则替代削波规则 | ②会改变 Profile 测什么；两者都会动 Registry 语义，因此都改 `registry_digest` 与 `profile_version` |
-| **G17** | `black_screen.params.min_candidate_duration_seconds: 2.0` 在本工具链上完全无效（`blackdetect` 的 `d` 不过滤短段），而 `freezedetect` 的同名 `d` 是闭区间下限 | ① 在 checks 层自己过滤并写明；② 停止暴露该参数 | ①会改变黑屏 `event_count` 语义（0.03 s 闪黑不再计数），并连带影响现有 EOF fixture 的期望值 |
+| **G17**（已按 ① 落地，见下） | `black_screen.params.min_candidate_duration_seconds: 2.0` 在本工具链上完全无效（`blackdetect` 的 `d` 不过滤短段），而 `freezedetect` 的同名 `d` 是闭区间下限 | ① 在 checks 层自己过滤并写明；② 停止暴露该参数 | ①会改变黑屏 `event_count` 语义（0.03 s 闪黑不再计数），并连带影响现有 EOF fixture 的期望值 |
 | **G18** | 全片静音被归类为 `leading`，没有 `whole`；只约束 `max_trailing_seconds` 的 Profile 会放过一个没有声音的资产 | 加 `whole` 位置，并把"位置分类"与"criteria 匹配"拆开；再决定该区间计入一个上限、两个上限，还是专用上限 | 位置枚举、报告 schema、哪些规则触发；**且"全片无声是否违规"本身是业务问题** |
 
 **G16 已按 ① 落地**：`RuleDescriptor` 新增 `measurement_caveats` 字段，`audio.clipping` 声明 `pcm_source`，`profile validate` 输出 `assumes: pcm_source`（说明见 `docs/rules-registry.md` §2.4）。要点是**这一步闭合的是"读数方式"，不是"盲区"**：
@@ -44,7 +44,13 @@
 - 不变的是能力：有损素材上的 `clipping_ratio` 仍是 `1 / sample_count`，**交付容器上的削波依然测不出来**。因此 ① 不解除"不能据此判定未削波"的禁令，也不构成 ② 的替代。
 - 未做 ② 的理由：它改变 Profile 测什么，且要先定"用什么代表削波"（`true_peak` / `sample_peak` / 新过载规则），属业务侧口径决策。`true_peak` 在 AAC 上可测（真削顶 +0.7 dBTP，仅过载 +3.6 dBTP），选项保持敞开。
 
-结论放在这里：**G17 是工程可批的决策（选方案即可开工），G18 必须业务先给语义；G16 的规则注册表标注已完成，但它不闭合有损链路的削波判定。** 在此之前，任何依赖 trailing 静音或削波比例的 Profile 都应视为对相应缺陷盲。
+**G17 已按 ① 落地**：`checks/event_checks.py` 在测量、计数、判定之前丢弃时长不足 `min_candidate_duration_seconds` 的事件，容差 `1e-3` 仅用于吸收检测器边界的四舍五入。这一步闭合的是"参数是否被当真"，不是阈值：
+
+- 变的是口径：黑屏 `event_count` 不再等于 `blackdetect` 的原始条数，`event_count` 的 details 里同时给出 `detected_events`、`sub_threshold_events` 与实际生效的 `min_candidate_duration_seconds`，差额是记录在案的而不是推断出来的。`profile_version` 由 `1.1.0` 升到 `1.2.0`，`profile_sha256` 由 `493b21c7…` 变为 `ac915e79…`；`registry_digest` 与 `effective_config_sha256` 不变，因为 Registry 与 Profile 的规则集合、阈值都没动。
+- 不变的是检测器：`blackdetect` 仍然吐出每一个短段，滤波发生在检测之后而非检测之内；`freezedetect` 的 `d` 本身有效，检查层的过滤只是让同名字段在两处含义一致。
+- 由此产生的可比性边界：同一个资产在 1.1.0 与 1.2.0 上可能得到不同的黑屏事件数与累计时长，**旧 run 必须重跑，不能直接比较**。`criteria` 仍为 `{}`，因为"短于 2 s 不算黑屏"是迁移来的分析器默认值，不是业务方批过的阈值。
+
+结论放在这里：**G17 已落地（工程可批的决策，选了 ①），G18 必须业务先给语义；G16 的规则注册表标注已完成，但它不闭合有损链路的削波判定。** 在此之前，任何依赖 trailing 静音或削波比例的 Profile 都应视为对相应缺陷盲。
 
 ## 4. 交出去的清单
 

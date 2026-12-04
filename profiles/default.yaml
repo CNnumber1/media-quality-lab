@@ -22,7 +22,7 @@
 # 了一份报告身份，历史 run 的可比性必须重新确认。
 profile_schema_version: "1"
 profile_id: short_video_upload
-profile_version: "1.1.0"
+profile_version: "1.2.0"
 name: 短视频平台上传质检
 description: >-
   模拟短视频平台对上传成品的基础准出检查：容器与流布局、分辨率、帧率、时长、
@@ -42,6 +42,14 @@ notes:
     1.1.0 加入六条音频规则（响度、LRA、样本峰值、真峰值、削波、静音）与音视频流
     时长差，全部 criteria 为空。profile_version 提升是因为 checks 集合变化改变了
     effective_config_sha256，1.0.0 的历史 run 与本版本不具备逐字节可比性。
+  g17_event_floor: >-
+    1.2.0 是测量口径修正，不是阈值标定：min_candidate_duration_seconds 从此由
+    检查层真实执行。此前它只是被转发给 blackdetect 的 d=，而该过滤器接受 d 却
+    不生效，0.033s 的闪黑同样被记成一次事件；freezedetect 的 d 则一直有效。两份
+    规则共用同一个参数名，行为却不一致，读报告的人无法从数字里看出差别。
+    修正后两种事件规则对同一份声明给出同一个含义，代价是黑屏的 event_count 不再
+    等于过滤器输出的原始条数：1.1.0 与 1.2.0 的同一资产结果不可逐字节比较，
+    比较时必须重跑。criteria 仍然全部为空，本次没有替业务方确认任何阈值。
   review: docs/migration/quality_rules_json_to_profile.md
 
 checks:
@@ -97,6 +105,8 @@ checks:
   #   black_picture_ratio       -> black_picture_ratio
   #   black_pixel_threshold     -> black_pixel_threshold
   # 显式写出而不是依赖 Registry 默认值，是为了让"迁移来的口径"在文件里可见。
+  # min_candidate_duration_seconds 由检查层执行，不依赖 blackdetect 的 d=
+  # （该过滤器接受 d 但不过滤短段，见 docs/characterization/known_gaps.md）。
   - rule_id: video.black_screen
     params:
       min_candidate_duration_seconds: 2.0

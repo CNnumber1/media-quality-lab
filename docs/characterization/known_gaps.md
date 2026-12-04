@@ -215,6 +215,25 @@ So two parameters with the same name in the same profile have different semantic
 `max_event_count` for black screen counts 0.03 s flashes as events. Either filter in the
 checks layer and say so, or stop exposing the parameter.
 
+**Status: the first direction is taken; `profile_version` is now 1.2.0.** The checks layer
+drops intervals shorter than `min_candidate_duration_seconds` before measuring, counting,
+or judging (`checks/event_checks.py`), so the parameter means the same thing whether
+`blackdetect` or `freezedetect` produced the event. What that fixes is the profile's
+honesty about its own parameter: the shipped `2.0` is now true rather than decorative, and
+a `max_event_count` breach can no longer be triggered by a 0.03 s flash. What it does not
+fix is FFmpeg: `blackdetect` still emits every short segment, so the drop happens after
+detection rather than inside it — the detector's own `d` stays inert and the run now
+records `detected_events` alongside `sub_threshold_events` so the difference is visible
+instead of inferred.
+
+Two consequences worth keeping in mind. First, black-screen numbers are not comparable
+across the 1.1.0 → 1.2.0 boundary: the same asset can report fewer events at 1.2.0, and
+old runs have to be re-run rather than compared. Second, the floor is a measurement
+boundary, not a threshold: "shorter than 2 s is not an event" is still an unratified
+number inherited from the migrated analyzer defaults, and `criteria` for both event rules
+remains `{}`. Evidence and reproduction:
+`docs/calibration/event_boundary_measurements.md` §2.
+
 ## G18 — A fully silent asset is classified as `leading`
 
 `silence_whole_3s` (3.0 s of silence, threshold -50 dB, min 0.5 s) yields one event with
@@ -299,8 +318,9 @@ Evidence:
   exit code 1, with a schema-valid, internally consistent report; two controls below the
   criteria (one closed at EOF, one closed mid-file) stay `pass`, so the new path cannot
   degenerate into "always fires". The 1.0 s value lives only in `tmp_path`: the shipped
-  profile keeps empty criteria and `profile_version` `1.1.0`, and the last test in that
-  module fails if that ever changes without a decision.
+  profile keeps empty criteria (its `profile_version` has since moved to `1.2.0` for the
+  G17 measurement fix, not for a threshold), and the last test in that module fails if the
+  criteria ever change without a decision.
 
 Status: **closed (engineering).** It was a measurement defect, not a threshold question:
 the interval now has the duration it always had. No profile, criteria or `profile_version`

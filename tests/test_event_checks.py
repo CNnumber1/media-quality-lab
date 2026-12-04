@@ -27,12 +27,29 @@ def plan_for(
     criteria: Mapping[str, Any] | None = None,
     params: Mapping[str, Any] | None = None,
     severity: Severity | None = None,
+    floor: float = 0.0,
 ) -> CheckPlan:
+    """A plan for the interval rules, with the shortest-candidate floor off.
+
+    The floor is a separate dimension from the ones these tests are about, so it
+    defaults to zero here and every test that cares sets it explicitly. Leaving it
+    at the registry default would silently delete half the fixtures in this file:
+    most of them are one- and two-second intervals, which is below the shipped
+    two-second floor. The floor's own behaviour is pinned in
+    :func:`test_intervals_shorter_than_the_declared_floor_are_not_events` and its
+    neighbours rather than being smeared across unrelated assertions.
+    """
     descriptor = DEFAULT_REGISTRY.get(rule_id)
+    effective = dict(params if params is not None else descriptor.default_params)
+    declared = descriptor.params_schema.get("properties", {})
+    if "min_candidate_duration_seconds" in declared and not (
+        params is not None and "min_candidate_duration_seconds" in params
+    ):
+        effective["min_candidate_duration_seconds"] = floor
     check = ResolvedCheck(
         rule_id=rule_id,
         category=descriptor.category,
-        params=dict(params if params is not None else descriptor.default_params),
+        params=effective,
         criteria=dict(criteria or {}),
         severity=severity or descriptor.default_severity,
         descriptor=descriptor,
@@ -255,3 +272,111 @@ def test_blur_without_sampled_frames_is_not_applicable_not_zero() -> None:
         event_checks.check_blur(plan, context_for({"blur": {"sampled_frames": 0}}))
     assert raised.value.status is ExecutionStatus.NOT_APPLICABLE
     assert raised.value.code == "NO_SAMPLED_FRAMES"
+
+
+# --------------------------------------------------------------------------
+# The shortest candidate event: what the profile says is not an event
+# --------------------------------------------------------------------------
+
+
+def test_intervals_shorter_than_the_declared_floor_are_not_events() -> None:
+    """The floor is executed here because ``blackdetect`` ignores its own ``d``.
+
+    A profile that declares two seconds and then reports a 0.033 s flash as an
+    event is not measuring what it says it measures, and no reader can tell from
+    the number which of the two happened.
+    """
+    plan = plan_for("video.black_screen", floor=2.0)
+    outcome = event_checks.check_black_screen(
+        plan, context_for(black_events(interval(0, 0.0333), interval(1, 1.5), interval(3, 5.5)))
+    )
+
+    intervals = [m for m in outcome.measurements if m.scope == "interval"]
+    assert [m.value for m in intervals] == [pytest.approx(2.5)]
+
+    count = next(m for m in outcome.measurements if m.metric_name == "event_count")
+    assert count.value == 1, "a count that includes sub-floor flashes is the bug"
+    assert count.details["detected_events"] == 3
+    assert count.details["sub_threshold_events"] == 2
+    assert count.details["min_candidate_duration_seconds"] == 2.0
+
+
+def test_the_floor_applies_to_freeze_as_well_as_black_screen() -> None:
+    """One parameter name has to mean one thing, whichever detector feeds it.
+
+    ``freezedetect`` honours ``d`` itself, so this also proves the check layer
+    does not undo the filter's work or double-count against it.
+    """
+    plan = plan_for("video.freeze", floor=2.0)
+    outcome = event_checks.check_freeze(
+        plan, context_for({"freeze": {"events": [interval(0, 0.5), interval(2, 4)]}})
+    )
+    count = next(m for m in outcome.measurements if m.metric_name == "event_count")
+    assert count.value == 1
+    assert count.details["sub_threshold_events"] == 1
+
+
+def test_an_interval_at_the_floor_is_kept() -> None:
+    """Borderline intervals stay: the tolerance is rounding, not a second filter."""
+    plan = plan_for("video.black_screen", floor=2.0)
+    outcome = event_checks.check_black_screen(
+        plan, context_for(black_events(interval(0, 2.0), interval(4, 5.999)))
+    )
+    count = next(m for m in outcome.measurements if m.metric_name == "event_count")
+    assert count.value == 2
+    assert count.details["sub_threshold_events"] == 0
+
+
+def test_a_floor_of_zero_keeps_every_single_event() -> None:
+    """Zero is how a profile says "no floor", so nothing may be dropped."""
+    plan = plan_for("video.black_screen", floor=0.0)
+    outcome = event_checks.check_black_screen(
+        plan, context_for(black_events(interval(0, 0.01), interval(1, 1.02)))
+    )
+    count = next(m for m in outcome.measurements if m.metric_name == "event_count")
+    assert count.value == 2
+    assert count.details["sub_threshold_events"] == 0
+
+
+def test_sub_floor_events_cannot_break_a_count_criterion() -> None:
+    """``max_event_count: 0`` means no events. Flashes the profile excluded are not events."""
+    plan = plan_for("video.black_screen", criteria={"max_event_count": 0}, floor=2.0)
+    outcome = event_checks.check_black_screen(
+        plan, context_for(black_events(interval(0, 0.0333), interval(1, 1.4)))
+    )
+    assert outcome.findings == []
+
+
+def test_a_floor_excludes_even_an_interval_closed_at_media_eof() -> None:
+    """EOF gives the interval a real duration, so the floor gets to judge it too."""
+    plan = plan_for("video.black_screen", floor=2.0)
+    outcome = event_checks.check_black_screen(
+        plan,
+        context_for(
+            black_events(
+                {
+                    "start_seconds": 2.4,
+                    "end_seconds": 3.0,
+                    "duration_seconds": 0.6,
+                    "end_source": "media_eof",
+                }
+            )
+        ),
+    )
+    count = next(m for m in outcome.measurements if m.metric_name == "event_count")
+    assert count.value == 0
+    assert count.details["sub_threshold_events"] == 1
+
+
+def test_event_index_still_points_at_the_detector_event() -> None:
+    """Dropping an interval in the middle must not renumber the ones that survive."""
+    plan = plan_for("video.black_screen", floor=2.0)
+    outcome = event_checks.check_black_screen(
+        plan,
+        context_for(
+            black_events(interval(0, 0.0333), interval(1, 4), interval(5, 5.2), interval(6, 9))
+        ),
+    )
+    intervals = [m for m in outcome.measurements if m.scope == "interval"]
+    assert [m.details["event_index"] for m in intervals] == [2, 4]
+    assert [m.time_range.start_seconds for m in intervals if m.time_range] == [1, 6]

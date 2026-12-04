@@ -8,9 +8,9 @@
   },
   "profile_identity": {
     "profile_id": "short_video_upload",
-    "profile_version": "1.1.0",
+    "profile_version": "1.2.0",
     "profile_schema_version": "1",
-    "profile_sha256": "493b21c7877843f58080220dcb6a830b8b870cc161ea6edd1509f8f4bcc9c8fa",
+    "profile_sha256": "ac915e79d24f0840abf58313038b7ae1c63979453f23257f28976f13b2a849dd",
     "effective_config_sha256": "81500ded49466dfbf3ef67ec3007ee5a1a52409a258072cf06ffc2cd4a38be4e",
     "registry_digest": "6141de807724d040aadf802893e48aeeefb58dba90b5c72d68a35bac5c03258f"
   },
