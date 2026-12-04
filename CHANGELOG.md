@@ -51,7 +51,7 @@ inspect（真机 smoke：彩色 + 纯黑两份 3s 素材）                 → 
 
 ### 3. S1 收口进展（2026-12-03 ~ 2026-12-04）
 
-S1 是本阶段的收尾批次。按文件顶部约定"每个阶段完成后打标签"，`v0.4-stage4` **尚未打标签**，原因见本节末。
+S1 是本阶段的收尾批次。`v0.4-stage4` 已在 S1 收口提交上以**工程交付快照**形式打 annotated tag；标签 message 与本节都写明"业务阈值未收口"，该标签不构成任何业务验收声明。
 
 | 子项 | 主题 | 状态 |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ S1 是本阶段的收尾批次。按文件顶部约定"每个阶段完成后打�
 - **1.2.0 基线重录**：`run_id = konvid1k_s1_baseline_v1_2_0`，KoNViD-1k 200 条，`assets=200`、`execution=partial`、`verdict=fail`、`planned=3600 / completed=3533 / failed=0 / not_applicable=67`，`effective_config_sha256=81500ded…4a38be4e`。产物在 `.gitignore` 范围内，不入库。
 - **待业务裁决清单**：阈值与语义项汇总为 `docs/decisions/v0.4-stage4_business_decisions.md`（20 个阈值键 + D1 G18 / D2 G16 / D3 G15 三项语义裁决），`docs/acceptance/s1-5.md` / `s1-6.md` 已回链。工程侧实测：同一素材空 `criteria` 时事件与静音规则为 `not_evaluated`，只填两个键后立即 `fail`，finding 与阈值一一对应——阈值到位即生效，无需再改代码。
 
-**为什么还没打 `v0.4-stage4`**：本文件顶部约定标签打在"阶段完成"的收尾提交上。当前 `profiles/default.yaml` 的 18 条规则里有 10 条（黑屏 / 冻结 / 模糊、六条音频、容器时序一致性）`criteria` 为空，只测量不判定；此时打标签等于对外宣告"判定口径已收口"，与仓库实际能力不符。工程侧不会代业务填默认值，标签等裁决单逐项落定、`profile_version` 升 `1.3.0` 并重录基线后再补。
+**`v0.4-stage4` 的标签语义（工程交付，非业务收口）**：本文件顶部约定标签打在"阶段完成"的收尾提交上。当前 `profiles/default.yaml` 的 18 条规则里有 10 条（黑屏 / 冻结 / 模糊、六条音频、容器时序一致性）`criteria` 为空，只测量不判定，因此该标签**只能**被当作"工程交付快照"读取：annotated tag 的 message 逐条列出未收口项，判定口径的唯一权威是 `docs/decisions/v0.4-stage4_business_decisions.md` 与 `docs/characterization/known_gaps.md`。业务收口要等裁决单逐项落定、`profile_version` 升 `1.3.0` 并重录基线后再单独记录，不复用本标签的工程快照语义。
 
 ```
 ruff check .                                                  →  All checks passed!
