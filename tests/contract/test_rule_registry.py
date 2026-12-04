@@ -196,6 +196,77 @@ def test_a_rule_cannot_depend_on_itself() -> None:
         )
 
 
+def test_unknown_measurement_caveat_is_rejected() -> None:
+    """The caveat vocabulary is closed; a typo must not become a silent new claim."""
+    with pytest.raises(RuleError, match="unknown measurement caveat"):
+        RuleDescriptor(
+            rule_id="audio.clipping",
+            category="audio",
+            summary="caveat nobody defined",
+            measurement_caveats=("lossless",),
+        )
+
+
+def test_empty_measurement_caveat_is_rejected() -> None:
+    with pytest.raises(RuleError, match="non-empty tokens"):
+        RuleDescriptor(
+            rule_id="audio.clipping",
+            category="audio",
+            summary="blank caveat",
+            measurement_caveats=("",),
+        )
+
+
+def test_repeated_measurement_caveat_is_rejected() -> None:
+    with pytest.raises(RuleError, match="repeats measurement caveat"):
+        RuleDescriptor(
+            rule_id="audio.clipping",
+            category="audio",
+            summary="duplicated caveat",
+            measurement_caveats=("pcm_source", "pcm_source"),
+        )
+
+
+def test_clipping_declares_its_pcm_assumption() -> None:
+    """G16: the ratio only means something while the samples are still the samples."""
+    descriptor = DEFAULT_REGISTRY.get("audio.clipping")
+    assert descriptor.measurement_caveats == ("pcm_source",)
+    # The structured token is for machines; the summary is what a reviewer reads.
+    assert "PCM" in descriptor.summary
+    assert "G16" in descriptor.summary
+    # The overloading signal that survives a lossy encode must not carry the caveat,
+    # otherwise the registry would be claiming a limit that does not exist.
+    assert DEFAULT_REGISTRY.get("audio.true_peak").measurement_caveats == ()
+
+
+def test_only_the_pcm_dependent_rules_carry_the_caveat() -> None:
+    """A blanket caveat would be as useless as none: it must stay per-rule."""
+    flagged = {
+        descriptor.rule_id
+        for descriptor in DEFAULT_REGISTRY
+        if "pcm_source" in descriptor.measurement_caveats
+    }
+    assert flagged == {"audio.clipping"}
+
+
+def test_measurement_caveats_reach_the_digest() -> None:
+    """A declared assumption is part of the contract, so it must move the digest."""
+    declared = RuleDescriptor(
+        rule_id="audio.clipping",
+        category="audio",
+        summary="with caveat",
+        measurement_caveats=("pcm_source",),
+    )
+    plain = RuleDescriptor(
+        rule_id="audio.clipping",
+        category="audio",
+        summary="with caveat",
+    )
+    assert declared.to_dict()["measurement_caveats"] == ["pcm_source"]
+    assert plain.to_dict()["measurement_caveats"] == []
+    assert RuleRegistry((declared,)).digest != RuleRegistry((plain,)).digest
+
+
 def test_a_dependency_on_an_unimplemented_rule_is_rejected() -> None:
     descriptor = RuleDescriptor(
         rule_id="video.duration",

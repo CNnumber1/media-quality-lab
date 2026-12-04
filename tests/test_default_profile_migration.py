@@ -73,10 +73,14 @@ EXPECTED_SCOPE_ADDITIONS = {
 #: changed (bump ``profile_version`` and regenerate the report) or the registry
 #: defaults changed (say so in the commit message). Never update it silently.
 #: 1.1.0 moved it when S1-5 added the audio chain to the default profile.
+#: It moved again without a version bump when the registry gained the
+#: ``measurement_caveats`` field and ``audio.clipping`` declared ``pcm_source`` (G16):
+#: no threshold and no check set changed, only what the rule admits about its input,
+#: so ``profile_version`` stays 1.1.0 while the registry digest moves.
 EXPECTED_EFFECTIVE_CONFIG_SHA256 = (
-    "4f23d7a6a18fa5ccdefb791471ce8266c36d588973e2925f3d967477cd5fc177"
+    "81500ded49466dfbf3ef67ec3007ee5a1a52409a258072cf06ffc2cd4a38be4e"
 )
-EXPECTED_REGISTRY_DIGEST = "4bf3bff771293ca050e5411693aacdb9c5d9e5e57cdca14cdf945f126efad2e8"
+EXPECTED_REGISTRY_DIGEST = "6141de807724d040aadf802893e48aeeefb58dba90b5c72d68a35bac5c03258f"
 EXPECTED_PROFILE_VERSION = "1.1.0"
 
 

@@ -203,6 +203,25 @@ def test_defaulted_keys_are_marked_in_the_renderer():
     assert all("(default)" not in line for line in format_validation(profile).splitlines())
 
 
+def test_declared_input_assumptions_are_shown(capsys):
+    """A metric that only holds for PCM input must say so where the rules are listed."""
+    default_profile = Path(__file__).parent.parent / "profiles" / "default.yaml"
+    assert cli.cli(["profile", "validate", str(default_profile)]) == EXIT_OK
+
+    lines = capsys.readouterr().out.splitlines()
+    clipping_at = next(
+        index for index, line in enumerate(lines) if "audio.clipping" in line
+    )
+    assumptions = [
+        line for line in lines[clipping_at + 1 :] if line.strip().startswith("assumes:")
+    ]
+    assert assumptions, "audio.clipping declares pcm_source but the renderer hid it"
+    assert "pcm_source" in assumptions[0]
+
+    # Rules that carry no assumption must not grow an empty section.
+    assert sum(line.strip().startswith("assumes:") for line in lines) == 1
+
+
 def test_run_validate_accepts_explicit_streams(tmp_path):
     import io
 

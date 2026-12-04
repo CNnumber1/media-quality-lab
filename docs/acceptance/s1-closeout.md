@@ -34,11 +34,17 @@
 
 | 缺口 | 事实 | 两种修法 | 影响面 |
 | --- | --- | --- | --- |
-| **G16** | `clipping_ratio` / `flat_factor` 取自 `astats` 的 `Peak count`，有损重建后该群体不存在：同一削顶信号在 WAV 里 0.2677，在 AAC 里 7e-06（= 1/N），与"仅仅过载"不可区分 | ① 在规则注册表标注"仅对 PCM 输入有效"；② 用 `true_peak` 规则替代削波规则 | ②会改变 Profile 测什么；两者都会动 Registry 语义，因此都改 `registry_digest` 与 `profile_version` |
+| **G16**（已按 ① 落地，见下） | `clipping_ratio` / `flat_factor` 取自 `astats` 的 `Peak count`，有损重建后该群体不存在：同一削顶信号在 WAV 里 0.2677，在 AAC 里 7e-06（= 1/N），与"仅仅过载"不可区分 | ① 在规则注册表标注"仅对 PCM 输入有效"；② 用 `true_peak` 规则替代削波规则 | ②会改变 Profile 测什么；两者都会动 Registry 语义，因此都改 `registry_digest` 与 `profile_version` |
 | **G17** | `black_screen.params.min_candidate_duration_seconds: 2.0` 在本工具链上完全无效（`blackdetect` 的 `d` 不过滤短段），而 `freezedetect` 的同名 `d` 是闭区间下限 | ① 在 checks 层自己过滤并写明；② 停止暴露该参数 | ①会改变黑屏 `event_count` 语义（0.03 s 闪黑不再计数），并连带影响现有 EOF fixture 的期望值 |
 | **G18** | 全片静音被归类为 `leading`，没有 `whole`；只约束 `max_trailing_seconds` 的 Profile 会放过一个没有声音的资产 | 加 `whole` 位置，并把"位置分类"与"criteria 匹配"拆开；再决定该区间计入一个上限、两个上限，还是专用上限 | 位置枚举、报告 schema、哪些规则触发；**且"全片无声是否违规"本身是业务问题** |
 
-结论放在这里：**G16 与 G17 是工程可批的决策（选方案即可开工），G18 必须业务先给语义。** 在此之前，任何依赖 trailing 静音或削波比例的 Profile 都应视为对相应缺陷盲。
+**G16 已按 ① 落地**：`RuleDescriptor` 新增 `measurement_caveats` 字段，`audio.clipping` 声明 `pcm_source`，`profile validate` 输出 `assumes: pcm_source`（说明见 `docs/rules-registry.md` §2.4）。要点是**这一步闭合的是"读数方式"，不是"盲区"**：
+
+- 变的是契约：`registry_digest` 由 `4bf3bff7…` 变为 `6141de80…`，`effective_config_sha256` 由 `4f23d7a6…` 变为 `81500ded…`；`profile_version` 保持 `1.1.0`，因为 Profile 的规则集合与阈值都没动，改的只是"这条规则承认自己有前提"。
+- 不变的是能力：有损素材上的 `clipping_ratio` 仍是 `1 / sample_count`，**交付容器上的削波依然测不出来**。因此 ① 不解除"不能据此判定未削波"的禁令，也不构成 ② 的替代。
+- 未做 ② 的理由：它改变 Profile 测什么，且要先定"用什么代表削波"（`true_peak` / `sample_peak` / 新过载规则），属业务侧口径决策。`true_peak` 在 AAC 上可测（真削顶 +0.7 dBTP，仅过载 +3.6 dBTP），选项保持敞开。
+
+结论放在这里：**G17 是工程可批的决策（选方案即可开工），G18 必须业务先给语义；G16 的规则注册表标注已完成，但它不闭合有损链路的削波判定。** 在此之前，任何依赖 trailing 静音或削波比例的 Profile 都应视为对相应缺陷盲。
 
 ## 4. 交出去的清单
 
@@ -47,7 +53,7 @@
 1. **视频事件阈值**：黑屏单段/累计、冻结单段/累计、模糊分数上限。分布事实已在 `s1-6.md` §9（KoNViD-1k 200 条），但分布不是阈值。
 2. **音频阈值**：响度目标与容差（必须成对给）、峰值上限、静音单段/累计/次数。
 3. **G18 的业务语义**：全片无声算不算违规、算在哪一类。
-4. **G16/G17 的方案选择**：见 §3 表格，二者各需一句话拍板。
+4. **G17 的方案选择**：见 §3 表格，需一句话拍板。G16 已按 ① 落地，但 ② 仍待业务定口径（用什么代表削波）。
 
 ## 5. 不可声明清单
 
@@ -61,6 +67,6 @@
 ## 6. 下一步最小动作
 
 1. ~~在 GitHub Actions 页面确认 `2876c47` 的 `media-integration` job 结论，回填 `s1-7.md` §5；~~ **已完成（2026-12-04）**：`77296d9` 的 Run #20 全绿；
-2. 就 §3 的 G16 / G17 选方案，一处一提交；
+2. ~~G16 选方案~~ **已完成（2026-12-04）**：registry 新增 `measurement_caveats`，`audio.clipping` 标注 `pcm_source`；下一步就 G17 选方案，一处一提交；
 3. G18 拿到业务语义后再动位置枚举；
 4. 阈值到位时按 `profile_version` 递增发布 1.2.0，旧 run 与新 run 因 `effective_config_sha256` 不同而不可逐字节比较，这一点在 `s1-5.md` §2.4 已写明。

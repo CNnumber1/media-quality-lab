@@ -184,6 +184,20 @@ the clipping rule with a true-peak rule. Not done in S1-5/S1-6 because it change
 profile measures, not just a threshold. Evidence and reproduction:
 `docs/calibration/event_boundary_measurements.md` §6.
 
+**Status: the first direction is taken, the second is not.** The registry now has a
+`measurement_caveats` field and `audio.clipping` declares `pcm_source`
+(`rules/registry.py`, explained in `docs/rules-registry.md` §2.4); `profile validate`
+prints it as `assumes: pcm_source`. What that fixes is the reading, not the blindness: a
+reviewer can no longer take `clipping_ratio` as a universal number, and the contract says
+so in machine-readable form. What it does not fix is the delivery chain itself — lossy
+assets still get a ratio pinned at `1 / sample_count`, so **clipping on the delivery
+container remains undetected**. Replacing the rule with `true_peak` was not done: it
+changes what the profile measures and needs a metric decision (which of `true_peak`,
+`sample_peak`, or a new overload rule represents clipping), which belongs to the business
+side, not to the engineering closeout. `true_peak` is measurable on AAC (see above), so
+the option stays open. Until then, `clipping_ratio` must not be used to conclude "not
+clipped" for lossy assets.
+
 ## G17 — `blackdetect`'s `d` does not filter short segments
 
 `profiles/default.yaml` declares

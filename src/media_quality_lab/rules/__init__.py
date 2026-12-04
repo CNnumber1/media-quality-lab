@@ -33,6 +33,7 @@ from .loader import (
 from .registry import (
     DEFAULT_REGISTRY,
     FFMPEG_FILTER_PREFIX,
+    MEASUREMENT_CAVEATS,
     OVERRIDABLE_SEVERITIES,
     PLANNED_RULES,
     RUNTIME_CAPABILITIES,
@@ -45,6 +46,7 @@ from .registry import (
 __all__ = [
     "DEFAULT_REGISTRY",
     "FFMPEG_FILTER_PREFIX",
+    "MEASUREMENT_CAVEATS",
     "RUNTIME_CAPABILITIES",
     "CanonicalJSONError",
     "canonical_json",

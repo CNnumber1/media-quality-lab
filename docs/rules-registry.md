@@ -43,6 +43,16 @@
 
 不引入 warning 级别：默认用户不看 warning，而"Profile 少写一条规则"与"素材缺音轨"是两类不同性质的问题——前者是配置错误，后者是素材事实。把两者都塞进同一个告警通道，最终结果是没人区分。
 
+### 2.4 measurement_caveats：测量成立的前提
+
+`runtime_prerequisites` 回答"这台机器能不能测"，`measurement_caveats` 回答"这个数在什么输入上才算数"。后者不是可安装的能力，装什么软件都补不上——输入不是它假设的样子，数字就没有解释力。因此单列为封闭词表，并在 `RuleDescriptor.summary` 里写清人话版本：
+
+| 取值 | 含义 | 当前使用方 |
+| --- | --- | --- |
+| `pcm_source` | 指标统计"恰好落在满量程的采样点数量"，该总体只在解码样本等于原始样本时存在；有损重建后总体瓦解，比值退化为 `1 / sample_count` | `audio.clipping`（`clipping_ratio`、`flat_factor`） |
+
+`audio.clipping` 标注 `pcm_source` 是对 G16 的处理：短剧交付链一律有损，该指标在有损容器上不可用，这不是"阈值待定"而是"指标失效"。标注只声明前提，不改变 Profile 测什么、不新增业务阈值；`audio.true_peak` 在有损容器上仍可测量（真削顶 +0.7 dBTP、仅过载 +3.6 dBTP），故不带该标注。证据与复现见 `docs/calibration/event_boundary_measurements.md` §6，未闭合的残余（有损链缺少削波判定替代）保持在 `docs/characterization/known_gaps.md` G16。
+
 ## 3. 与 S1-6 的边界
 
 Registry 只声明依赖关系与所需能力，不在本阶段建设通用依赖引擎。多事件 Finding 归并、severity 聚合、完整质量准出策略属于 S1-6；运行时能力探测在 Runner 适配层实现，探测结果落到每个 check 的 `status` 上。
@@ -54,4 +64,5 @@ S1-6 的工程骨架已落地（`checks/judgement.py` 的三级判定与判定�
 1. 新增规则：`RuleDescriptor` 填 `rule_id`（必须带命名空间）、`category`、`summary`、`params_schema` + `default_params`（schema 声明了的参数必须有默认值，否则加载期报错）、`criteria_schema`、`produces_metrics`、`runtime_prerequisites`、`default_severity`。
 2. 改默认值：视为**语义变更**，会移动 `registry_digest` 与所有报告的 `effective_config_sha256`，提交信息里要写明理由。
 3. 改 runtime prerequisites：确认 Runner 侧有对应探测实现，避免声明了没人检查的能力。
-4. 跑全量测试与 `ruff check`；`tests/contract/test_rule_registry.py` 会校验词表、依赖合法性与 digest 稳定性。
+4. 新增 `measurement_caveats`：先确认该前提确实只由输入决定（装软件补不回来的才算），再往 `MEASUREMENT_CAVEATS` 词表里加 token 并在 `summary` 写清人话解释；只标注受影响的规则，不做全局标注。
+5. 跑全量测试与 `ruff check`；`tests/contract/test_rule_registry.py` 会校验词表、依赖合法性、caveat 词表封闭性与 digest 稳定性。`tests/test_default_profile_migration.py` 冻结了 `registry_digest` 与 `effective_config_sha256`，改动后按该文件注释口径更新，并在提交信息里说明是否升 `profile_version`。

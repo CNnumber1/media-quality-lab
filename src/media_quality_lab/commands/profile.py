@@ -84,6 +84,10 @@ def _format_check(lines: list[str], index: int, check: ResolvedCheck) -> None:
         lines.append(
             f"{_DETAIL_INDENT}needs:    " + ", ".join(check.descriptor.check_dependencies)
         )
+    if check.descriptor.measurement_caveats:
+        lines.append(
+            f"{_DETAIL_INDENT}assumes:  " + ", ".join(check.descriptor.measurement_caveats)
+        )
 
 
 def format_validation(profile: ResolvedProfile, *, source: str = "") -> str:

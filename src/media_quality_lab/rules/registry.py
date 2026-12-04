@@ -66,6 +66,17 @@ RUNTIME_CAPABILITIES = frozenset(
 #: The one parameterised form: a specific ffmpeg filter must exist in this build.
 FFMPEG_FILTER_PREFIX = "ffmpeg_filter:"
 
+#: Input-side assumptions a measurement silently rests on. Unlike
+#: ``runtime_prerequisites`` these cannot be satisfied by installing something: either
+#: the input is what the metric assumes, or the number is not interpretable. They are
+#: declared here so a reviewer reads "this metric assumes X" next to the rule, instead
+#: of discovering it in a calibration document.
+#:
+#: ``pcm_source``: the metric counts samples that sit exactly at full scale, which only
+#: exists while the decoded samples are the original samples. After lossy reconstruction
+#: the population collapses and the ratio degenerates to ``1 / sample_count`` (G16).
+MEASUREMENT_CAVEATS = frozenset({"pcm_source"})
+
 
 def _field(name: str, type_name: str, **constraints: Any) -> tuple[str, str, dict[str, Any]]:
     """One property of a params/criteria fragment, with optional JSON Schema bounds."""
@@ -149,6 +160,11 @@ class RuleDescriptor:
     #: implemented rule reads another rule's output, and a generic dependency
     #: engine is not worth building before one exists.
     check_dependencies: tuple[str, ...] = ()
+    #: Input-side assumptions the emitted numbers rest on, e.g. ``pcm_source``. Purely
+    #: declarative: it does not change the measurement, it stops the measurement from
+    #: being read as unconditional. Empty means "no assumption beyond a decodable
+    #: stream"; a review that ignores this field is reading the metric as universal.
+    measurement_caveats: tuple[str, ...] = ()
     default_severity: Severity = Severity.ERROR
 
     def __post_init__(self) -> None:
@@ -177,6 +193,7 @@ class RuleDescriptor:
 
         self._check_default_params()
         self._check_dependencies()
+        self._check_measurement_caveats()
 
     def _check_dependencies(self) -> None:
         """Reject prerequisites this build could never satisfy."""
@@ -206,6 +223,25 @@ class RuleDescriptor:
                 )
             if dependency == self.rule_id:
                 raise RuleError(f"rule {self.rule_id!r} cannot depend on itself")
+
+    def _check_measurement_caveats(self) -> None:
+        """Reject caveats nobody defined, so the vocabulary cannot drift silently."""
+        seen: set[str] = set()
+        for token in self.measurement_caveats:
+            if not isinstance(token, str) or not token:
+                raise RuleError(
+                    f"rule {self.rule_id!r} measurement_caveats must be non-empty tokens"
+                )
+            if token not in MEASUREMENT_CAVEATS:
+                raise RuleError(
+                    f"rule {self.rule_id!r} declares unknown measurement caveat {token!r}; "
+                    "expected one of " + ", ".join(sorted(MEASUREMENT_CAVEATS))
+                )
+            if token in seen:
+                raise RuleError(
+                    f"rule {self.rule_id!r} repeats measurement caveat {token!r}"
+                )
+            seen.add(token)
 
     def _check_default_params(self) -> None:
         """A default the schema rejects would be a default nobody can override."""
@@ -243,6 +279,7 @@ class RuleDescriptor:
             "produces_metrics": list(self.produces_metrics),
             "runtime_prerequisites": list(self.runtime_prerequisites),
             "check_dependencies": list(self.check_dependencies),
+            "measurement_caveats": list(self.measurement_caveats),
             "default_severity": self.default_severity.value,
         }
 
@@ -432,10 +469,13 @@ _IMPLEMENTED: tuple[RuleDescriptor, ...] = (
         rule_id="audio.clipping",
         category="audio",
         summary="Sample-level clipping ratio from full-scale samples and flat factors. "
-        "Independent detection even where it shares a decode pass with the peak rules.",
+        "Independent detection even where it shares a decode pass with the peak rules. "
+        "Assumes PCM input: after lossy reconstruction the full-scale population "
+        "collapses and the ratio degenerates to 1/sample_count (G16).",
         criteria_schema=_criteria(_field("max_ratio", "number", minimum=0, maximum=1)),
         produces_metrics=("clipping_ratio", "flat_factor"),
         runtime_prerequisites=("probe_result", "audio_stream", "ffmpeg_filter:astats"),
+        measurement_caveats=("pcm_source",),
     ),
     RuleDescriptor(
         rule_id="audio.silence",
@@ -564,6 +604,7 @@ DEFAULT_REGISTRY = RuleRegistry(_IMPLEMENTED)
 __all__ = [
     "DEFAULT_REGISTRY",
     "FFMPEG_FILTER_PREFIX",
+    "MEASUREMENT_CAVEATS",
     "OVERRIDABLE_SEVERITIES",
     "PLANNED_RULES",
     "PlannedRule",
