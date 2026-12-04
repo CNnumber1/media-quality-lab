@@ -275,6 +275,29 @@ an event" is still an unratified number inherited from the migrated analyzer def
 `criteria` for both event rules remains `{}`. Evidence and reproduction:
 `docs/calibration/event_boundary_measurements.md` §2, `docs/acceptance/s1-6.md` §11.
 
+**The profile layer already refuses the self-defeating combination.** `rules/loader.py`
+compares the resolved event floor against `max_single_interval_seconds` and rejects a
+profile where the floor is the higher of the two, because short events are dropped before
+counting: every event long enough to survive the floor is already short enough to satisfy
+the cap, so the rule can only ever pass. The guard works off the descriptor schema rather
+than the rule name, and it compares after defaults are merged — a profile that writes only
+the cap still gets caught, which is the case that would otherwise load silently and ship a
+dead rule:
+
+```
+conflict_explicit.yaml → checks[8]: detection threshold min_candidate_duration_seconds=2.0
+                         is above max_single_interval_seconds=1.0; every detected event
+                         would already pass, so the check can never fail
+conflict_default.yaml  → same error, with the floor left to its registry default (2.0 s)
+```
+
+(verified 2026-12-04 with `main.py profile validate`; both exit 2, nothing inspected).
+Both cases are now pinned by `test_event_floor_above_the_single_interval_cap_is_rejected`
+and `test_registry_floor_is_compared_after_defaults_are_merged` in
+`tests/contract/test_profile_loader.py`. The guard only prevents an incoherent profile; it
+does not make the floor itself ratified, and the two numbers still have to be chosen
+together by whoever owns the criteria.
+
 ## G18 — A fully silent asset is classified as `leading`
 
 `silence_whole_3s` (3.0 s of silence, threshold -50 dB, min 0.5 s) yields one event with
@@ -330,6 +353,65 @@ changes the position enum and which rules fire, and whether a fully silent asset
 violation is a business call. Scope of the decision to make: position enum + whether the
 interval counts against one limit, both limits, or a dedicated one. Until then, any profile
 that relies on trailing silence must be treated as blind to fully silent assets.
+
+### The blind spot, reproduced through the verdict (2026-12-04)
+
+The corpus evidence above shows the *reading* is wrong-shaped. This run shows the
+*verdict* is wrong, using the ordinary execution path rather than a unit test.
+
+Minimal profile — one rule, one limit, the shape a "no long silent tail" requirement takes:
+
+```yaml
+profile_schema_version: "1"
+profile_id: trailing_only_probe
+profile_version: "1.0.0"
+checks:
+  - rule_id: audio.silence
+    params:
+      min_candidate_duration_seconds: 0.5
+    criteria:
+      max_trailing_seconds: 0.5
+```
+
+Input: the 2.0 s digital-silence AAC stereo asset from the G15 smoke set
+(`silent_stereo.mp4`). Result on that asset:
+
+```
+asset: silent_stereo.mp4 | verdict: pass
+  audio.silence: completed pass
+  criteria_applied: {"max_trailing_seconds": 0.5,
+                     "not_configured": ["max_event_count", "max_internal_seconds",
+                                        "max_leading_seconds", "max_total_seconds"]}
+  measurement: silence_interval_duration_seconds 1.996916 s
+               {"event_index": 1, "position": "leading"}
+  measurement: event_count 1 {"measured_intervals": 1, "unclosed_events": 0,
+                              "position_known": true}
+  findings: []
+```
+
+A file with no audio content whatsoever is `pass` against the only silence requirement
+the profile states, and the report contains no field that says the asset has no audible
+content. This is the "wrong measurement read as a normal measurement → wrong PASS" class
+in its final form, not merely a naming problem: the interval is real, the duration is
+real, the position is the only thing that makes the limit skip it. Note also that the
+single interval measures 1.996916 s on a 2.0 s asset — the "one interval covers the whole
+file" reading has to be inferred by comparing two numbers, and `event_count` gives no hint.
+
+Any of the three candidate semantics below would change this verdict; which one is correct
+is not an engineering question. Recorded for the decision, not chosen:
+
+| Option | What changes | Cost / risk |
+| --- | --- | --- |
+| New `whole` position | Position enum gains a value; a file-length interval no longer reports as `leading`. | Enum is part of the report contract: old reports never contain it, consumers need a fallback, and whether `whole` is judged by a dedicated criterion or by the existing limits is still a business call. |
+| Report one interval as both `leading` and `trailing` | No enum change; both limits see it. | Breaks "one event, one position", and a silence total would double-count the interval — the shortcut N2-1 explicitly rejected. |
+| Keep `leading`, expose `covers_whole_asset` | Observation only, no enum change; judgement moves to a new criterion. | Adds a derived flag to the interval details; decides nothing about whether a fully silent file violates delivery rules. |
+
+Until one of these is ratified, a profile that constrains only `max_trailing_seconds`
+(and any consumer reading `verdict = pass` from it) is demonstrably blind to fully silent
+assets. The characterization lock in
+`test_silence_whole_file_position_is_leading_only_known_gap` must stay red-capable: it is
+the tripwire that fires when this page is finally acted on.
+
 
 ## G19 — Events still open at EOF are excluded from total duration
 
