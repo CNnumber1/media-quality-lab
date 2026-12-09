@@ -10,6 +10,9 @@ named profile:
 * ``export-ladder`` - measures every rung of the HEVC bitrate ladder against the
   lossless reference and writes the rung table plus a condensed ladder summary.
   This is an experiment, not an inspection: it decodes and it takes minutes.
+* ``export-contract`` - exports the already-measured RD points as a versioned
+  contract a downstream project can consume. It measures nothing and decodes
+  nothing, so it is safe to run anywhere.
 
 Running with no subcommand is a usage error rather than an implicit batch run.
 The legacy batch pipeline - which read ``config/quality_rules.json`` and wrote
@@ -25,6 +28,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
+from .commands.export_contract import run_export_contract
 from .commands.export_ladder import DEFAULT_MODEL, run_export_ladder
 from .commands.inspect import run_inspect
 from .commands.profile import run_validate
@@ -39,6 +43,8 @@ NO_COMMAND_HINT = (
     "      media-quality-lab profile validate <profile>\n"
     "  measure the HEVC bitrate ladder:\n"
     "      media-quality-lab export-ladder\n"
+    "  publish the RD points as a cross-project contract:\n"
+    "      media-quality-lab export-contract\n"
     "  see every option:\n"
     "      media-quality-lab --help"
 )
@@ -169,6 +175,38 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="frame count every metric must cover; defaults to the manifest's own declaration",
     )
+
+    contract = subcommands.add_parser(
+        "export-contract",
+        help="publish the measured RD points as a versioned cross-project contract",
+        description=(
+            "Read the RD point table (one row per sequence x codec x target bitrate), aggregate "
+            "it per (codec, target bitrate) and write ladder_contract.json with pinned field "
+            "names and units, so a downstream project can consume the encoding side without "
+            "knowing this repository's layout. This command measures nothing: it exports numbers "
+            "that already exist. Rows whose status is not SUCCESS are skipped and listed, never "
+            "guessed. A previous contract is never overwritten without --force, because a "
+            "consumer may pin its hash. Exit codes: 0 contract written, 1 no usable row, 2 the "
+            "request could not be honoured."
+        ),
+    )
+    contract.add_argument(
+        "--points",
+        metavar="FILE",
+        default=None,
+        help="RD point table to read (default: data/experiments/codec_rd_v1/codec_rd_points.csv)",
+    )
+    contract.add_argument(
+        "--output",
+        metavar="FILE",
+        default=None,
+        help="contract file to write (default: data/experiments/codec_rd_v1/ladder_contract.json)",
+    )
+    contract.add_argument(
+        "--force",
+        action="store_true",
+        help="overwrite an existing contract; only pass this when the consumer is re-pinned too",
+    )
     return parser
 
 
@@ -198,6 +236,13 @@ def cli(argv: Sequence[str] | None = None) -> int:
             output=args.output,
             model=args.model,
             expected_frames=args.expected_frames,
+        )
+
+    if args.command == "export-contract":
+        return run_export_contract(
+            point_table=args.points,
+            output=args.output,
+            force=args.force,
         )
 
     print(NO_COMMAND_HINT, file=sys.stderr)

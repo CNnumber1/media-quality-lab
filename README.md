@@ -19,6 +19,7 @@ Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另
 | 独立复核（元数据类） | 一份 `run_report.json` + 原素材 | `recheck.json` / `recheck.md`：换 ffprobe 路径重算的值级与判定级一致率、分歧清单 |
 | 感知类证据包 | 一份 `run_report.json` + 原素材 | 截图 / 波形、`cases.csv` 人工工作单、`evidence.md` 逐案例页 |
 | 阈值影响面扫描 | 一份 `run_report.json` | `sensitivity.json` / `sensitivity.md`：阈值取各候选值时的不合格资产数 |
+| 编码契约导出 | `codec_rd_points.csv`（已测 RD 点） | `ladder_contract.json`：按编码器 × 目标码率聚合的实测码率与质量，供下游播放/选档项目消费 |
 
 - **规则只来自 Profile**：`inspect` 必须给 `--profile`，没有默认配置、没有回退文件；报错比猜测更安全。
 - **单文件失败不阻断整轮**：解析、质检、异常分析三条处理线互不依赖，未完成的检查计入 coverage，而不是假装通过。
@@ -157,6 +158,20 @@ Copy-Item config\toolchain.example.json config\toolchain.local.json
 .\.venv\Scripts\python.exe examples\inspect_toolchain.py
 ```
 
+### 导出下游可消费的编码契约（`export-contract`）
+
+这是本仓库唯一对外的"交付接口"：把已经测过的 RD 点聚合成一份版本化契约，**不测量、不解码、不调 FFmpeg**，秒级完成。
+
+```powershell
+.\\.venv\\Scripts\\python.exe -m media_quality_lab export-contract
+# 默认读 data\\experiments\\codec_rd_v1\\codec_rd_points.csv，写同目录 ladder_contract.json；已存在则需 --force
+```
+
+契约内容：`contract_version` / `producer` / `source`（含点表 sha256）/ `scope` / `quality_metrics` / `points` / `caveats`。每个 `(codec, target_bitrate_kbps)` 一行，给出实测码率、实测/目标比、VMAF 均值与最差帧、PSNR、SSIM，以及逐序列明细。
+只读 `status=SUCCESS` 的点；空值跳过而不是当 0；缺必需列直接返回 `2`；**不下任何结论**——契约里没有阈值、没有合格判定、没有"推荐码率"，下游项目要判定必须自己给约束。退出码：`0` 写入成功、`1` 无可用的点、`2` 请求无法执行（未写任何文件）。
+
+当前契约覆盖 libx264 / libx265 的 300 / 600 / 1000 / 1500 kbps 四档（6 条序列聚合）。下游（如 `StreamQoELab`）只能精确匹配这些点，覆盖范围之外的码率必须留空，不能插值。
+
 ### 直接调用包
 
 ```python
@@ -181,7 +196,7 @@ print(outcome.report.quality_verdict, outcome.exit_code)
 MediaQualityLab/
 ├── main.py                     # 轻量启动器：注入 src/ 后转调 media_quality_lab.cli（子命令透传）
 ├── src/media_quality_lab/      # 包本体（src 布局）
-│   ├── cli.py                  # 命令行入口：inspect / profile validate / export-ladder，无子命令即用法错误
+│   ├── cli.py                  # 命令行入口：inspect / profile validate / export-ladder / export-contract，无子命令即用法错误
 │   ├── paths.py                # 仓库级路径常量
 │   ├── commands/               # inspect 与 profile validate 的命令实现
 │   ├── checks/                 # 每条规则的执行器（probe 检查 / 事件检查）与运行时能力探测
@@ -193,7 +208,7 @@ MediaQualityLab/
 ├── profiles/                   # quality profile（default.yaml 是唯一默认规则来源）
 ├── scripts/                    # 码率梯度实验三步 + 编码 RD 基准 + 独立复核 + 感知证据包 + 阈值影响面 + 迁移报告 + 发布卫生检查
 ├── examples/                   # 可直接运行的最小示例
-├── tests/                      # 单元与契约用例 + integration 真实工具链用例（476 用例）
+├── tests/                      # 单元与契约用例 + integration 真实工具链用例（501 用例）
 ├── docs/                       # 架构、使用、实验结果、迁移与复现步骤
 ├── .github/                    # CI、issue 模板、PR 模板、dependabot
 ├── config/                     # 只放 toolchain 模板/本机配置（规则已迁至 profiles/）

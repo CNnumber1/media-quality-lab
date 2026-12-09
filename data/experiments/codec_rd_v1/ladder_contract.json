@@ -1,0 +1,425 @@
+{
+  "contract_version": "1.0",
+  "producer": "MediaQualityLab",
+  "produced_by": "media-quality-lab export-contract",
+  "source": {
+    "point_table": "D:\\proj\\7.实习项目\\1.项目\\1.MediaQualityLab\\data\\experiments\\codec_rd_v1\\codec_rd_points.csv",
+    "sha256": "4bf7338c36777d9441521a956300144eb426be95d79800da5de6d874a022fff4",
+    "rows": 48,
+    "used_rows": 48,
+    "skipped_rows": []
+  },
+  "scope": {
+    "dimension": "encoding",
+    "description": "同一组序列在不同目标码率下的实测编码质量；不含网络、缓冲与播放器行为。",
+    "bitrate_basis": "actual_container_bitrate_kbps",
+    "aggregation": "按 (codec, target_bitrate_kbps) 分组，跨序列算术平均；vmaf_min_worst 取跨序列最小值。"
+  },
+  "quality_metrics": {
+    "vmaf_mean": "逐帧 VMAF 均值，再跨序列平均；模型与版本随原始实验固定。",
+    "vmaf_min_worst": "各序列单次编码内最低帧分的最小值，用于看最坏帧而非平均。",
+    "psnr_db": "逐帧 PSNR 均值，跨序列平均。",
+    "ssim": "逐帧 SSIM 均值，跨序列平均。"
+  },
+  "points": [
+    {
+      "codec": "libx264",
+      "target_bitrate_kbps": 300,
+      "n_sequences": 6,
+      "measured_bitrate_kbps": 315.559,
+      "measured_vs_target_ratio": 1.0519,
+      "vmaf_mean": 56.578,
+      "vmaf_min_worst": 22.124,
+      "psnr_db_mean": 34.063,
+      "ssim_mean": 0.9215,
+      "per_sequence": [
+        {
+          "sequence": "10008004183.mp4",
+          "measured_bitrate_kbps": 317.091,
+          "vmaf_mean": 39.172,
+          "vmaf_min": 22.124
+        },
+        {
+          "sequence": "4265466447.mp4",
+          "measured_bitrate_kbps": 312.271,
+          "vmaf_mean": 58.15,
+          "vmaf_min": 44.002
+        },
+        {
+          "sequence": "5419510404.mp4",
+          "measured_bitrate_kbps": 306.829,
+          "vmaf_mean": 81.291,
+          "vmaf_min": 67.844
+        },
+        {
+          "sequence": "6469679863.mp4",
+          "measured_bitrate_kbps": 314.406,
+          "vmaf_mean": 71.599,
+          "vmaf_min": 63.677
+        },
+        {
+          "sequence": "8152764264.mp4",
+          "measured_bitrate_kbps": 324.153,
+          "vmaf_mean": 52.558,
+          "vmaf_min": 33.986
+        },
+        {
+          "sequence": "9812351333.mp4",
+          "measured_bitrate_kbps": 318.606,
+          "vmaf_mean": 36.7,
+          "vmaf_min": 23.66
+        }
+      ]
+    },
+    {
+      "codec": "libx264",
+      "target_bitrate_kbps": 600,
+      "n_sequences": 6,
+      "measured_bitrate_kbps": 614.526,
+      "measured_vs_target_ratio": 1.0242,
+      "vmaf_mean": 79.254,
+      "vmaf_min_worst": 53.683,
+      "psnr_db_mean": 37.721,
+      "ssim_mean": 0.9589,
+      "per_sequence": [
+        {
+          "sequence": "10008004183.mp4",
+          "measured_bitrate_kbps": 617.59,
+          "vmaf_mean": 65.938,
+          "vmaf_min": 53.683
+        },
+        {
+          "sequence": "4265466447.mp4",
+          "measured_bitrate_kbps": 612.778,
+          "vmaf_mean": 81.634,
+          "vmaf_min": 74.411
+        },
+        {
+          "sequence": "5419510404.mp4",
+          "measured_bitrate_kbps": 601.789,
+          "vmaf_mean": 89.194,
+          "vmaf_min": 81.53
+        },
+        {
+          "sequence": "6469679863.mp4",
+          "measured_bitrate_kbps": 612.809,
+          "vmaf_mean": 87.603,
+          "vmaf_min": 81.479
+        },
+        {
+          "sequence": "8152764264.mp4",
+          "measured_bitrate_kbps": 623.858,
+          "vmaf_mean": 82.158,
+          "vmaf_min": 68.633
+        },
+        {
+          "sequence": "9812351333.mp4",
+          "measured_bitrate_kbps": 618.331,
+          "vmaf_mean": 68.995,
+          "vmaf_min": 55.737
+        }
+      ]
+    },
+    {
+      "codec": "libx264",
+      "target_bitrate_kbps": 1000,
+      "n_sequences": 6,
+      "measured_bitrate_kbps": 1010.655,
+      "measured_vs_target_ratio": 1.0107,
+      "vmaf_mean": 90.324,
+      "vmaf_min_worst": 74.279,
+      "psnr_db_mean": 40.414,
+      "ssim_mean": 0.9752,
+      "per_sequence": [
+        {
+          "sequence": "10008004183.mp4",
+          "measured_bitrate_kbps": 1013.13,
+          "vmaf_mean": 80.71,
+          "vmaf_min": 74.279
+        },
+        {
+          "sequence": "4265466447.mp4",
+          "measured_bitrate_kbps": 1009.09,
+          "vmaf_mean": 92.272,
+          "vmaf_min": 86.666
+        },
+        {
+          "sequence": "5419510404.mp4",
+          "measured_bitrate_kbps": 1007.269,
+          "vmaf_mean": 93.823,
+          "vmaf_min": 89.669
+        },
+        {
+          "sequence": "6469679863.mp4",
+          "measured_bitrate_kbps": 1009.381,
+          "vmaf_mean": 94.557,
+          "vmaf_min": 88.993
+        },
+        {
+          "sequence": "8152764264.mp4",
+          "measured_bitrate_kbps": 1015.776,
+          "vmaf_mean": 93.999,
+          "vmaf_min": 83.351
+        },
+        {
+          "sequence": "9812351333.mp4",
+          "measured_bitrate_kbps": 1009.283,
+          "vmaf_mean": 86.583,
+          "vmaf_min": 80.897
+        }
+      ]
+    },
+    {
+      "codec": "libx264",
+      "target_bitrate_kbps": 1500,
+      "n_sequences": 6,
+      "measured_bitrate_kbps": 1506.72,
+      "measured_vs_target_ratio": 1.0045,
+      "vmaf_mean": 96.199,
+      "vmaf_min_worst": 84.354,
+      "psnr_db_mean": 43.068,
+      "ssim_mean": 0.9844,
+      "per_sequence": [
+        {
+          "sequence": "10008004183.mp4",
+          "measured_bitrate_kbps": 1512.254,
+          "vmaf_mean": 89.168,
+          "vmaf_min": 84.354
+        },
+        {
+          "sequence": "4265466447.mp4",
+          "measured_bitrate_kbps": 1509.367,
+          "vmaf_mean": 97.988,
+          "vmaf_min": 91.588
+        },
+        {
+          "sequence": "5419510404.mp4",
+          "measured_bitrate_kbps": 1513.266,
+          "vmaf_mean": 96.899,
+          "vmaf_min": 93.135
+        },
+        {
+          "sequence": "6469679863.mp4",
+          "measured_bitrate_kbps": 1504.303,
+          "vmaf_mean": 98.295,
+          "vmaf_min": 93.119
+        },
+        {
+          "sequence": "8152764264.mp4",
+          "measured_bitrate_kbps": 1505.572,
+          "vmaf_mean": 98.521,
+          "vmaf_min": 90.801
+        },
+        {
+          "sequence": "9812351333.mp4",
+          "measured_bitrate_kbps": 1495.56,
+          "vmaf_mean": 96.323,
+          "vmaf_min": 90.433
+        }
+      ]
+    },
+    {
+      "codec": "libx265",
+      "target_bitrate_kbps": 300,
+      "n_sequences": 6,
+      "measured_bitrate_kbps": 284.088,
+      "measured_vs_target_ratio": 0.947,
+      "vmaf_mean": 66.981,
+      "vmaf_min_worst": 33.327,
+      "psnr_db_mean": 35.633,
+      "ssim_mean": 0.9298,
+      "per_sequence": [
+        {
+          "sequence": "10008004183.mp4",
+          "measured_bitrate_kbps": 284.506,
+          "vmaf_mean": 51.231,
+          "vmaf_min": 33.327
+        },
+        {
+          "sequence": "4265466447.mp4",
+          "measured_bitrate_kbps": 277.537,
+          "vmaf_mean": 68.422,
+          "vmaf_min": 57.495
+        },
+        {
+          "sequence": "5419510404.mp4",
+          "measured_bitrate_kbps": 294.873,
+          "vmaf_mean": 81.186,
+          "vmaf_min": 62.945
+        },
+        {
+          "sequence": "6469679863.mp4",
+          "measured_bitrate_kbps": 280.21,
+          "vmaf_mean": 75.181,
+          "vmaf_min": 63.829
+        },
+        {
+          "sequence": "8152764264.mp4",
+          "measured_bitrate_kbps": 274.423,
+          "vmaf_mean": 76.079,
+          "vmaf_min": 59.344
+        },
+        {
+          "sequence": "9812351333.mp4",
+          "measured_bitrate_kbps": 292.98,
+          "vmaf_mean": 49.789,
+          "vmaf_min": 36.906
+        }
+      ]
+    },
+    {
+      "codec": "libx265",
+      "target_bitrate_kbps": 600,
+      "n_sequences": 6,
+      "measured_bitrate_kbps": 560.317,
+      "measured_vs_target_ratio": 0.9339,
+      "vmaf_mean": 82.315,
+      "vmaf_min_worst": 55.277,
+      "psnr_db_mean": 38.439,
+      "ssim_mean": 0.956,
+      "per_sequence": [
+        {
+          "sequence": "10008004183.mp4",
+          "measured_bitrate_kbps": 559.31,
+          "vmaf_mean": 69.567,
+          "vmaf_min": 55.277
+        },
+        {
+          "sequence": "4265466447.mp4",
+          "measured_bitrate_kbps": 550.911,
+          "vmaf_mean": 83.526,
+          "vmaf_min": 72.196
+        },
+        {
+          "sequence": "5419510404.mp4",
+          "measured_bitrate_kbps": 575.392,
+          "vmaf_mean": 88.669,
+          "vmaf_min": 75.367
+        },
+        {
+          "sequence": "6469679863.mp4",
+          "measured_bitrate_kbps": 559.715,
+          "vmaf_mean": 88.354,
+          "vmaf_min": 79.845
+        },
+        {
+          "sequence": "8152764264.mp4",
+          "measured_bitrate_kbps": 545.744,
+          "vmaf_mean": 91.914,
+          "vmaf_min": 81.607
+        },
+        {
+          "sequence": "9812351333.mp4",
+          "measured_bitrate_kbps": 570.831,
+          "vmaf_mean": 71.863,
+          "vmaf_min": 58.442
+        }
+      ]
+    },
+    {
+      "codec": "libx265",
+      "target_bitrate_kbps": 1000,
+      "n_sequences": 6,
+      "measured_bitrate_kbps": 927.991,
+      "measured_vs_target_ratio": 0.928,
+      "vmaf_mean": 90.52,
+      "vmaf_min_worst": 70.749,
+      "psnr_db_mean": 40.628,
+      "ssim_mean": 0.9702,
+      "per_sequence": [
+        {
+          "sequence": "10008004183.mp4",
+          "measured_bitrate_kbps": 929.824,
+          "vmaf_mean": 80.27,
+          "vmaf_min": 70.749
+        },
+        {
+          "sequence": "4265466447.mp4",
+          "measured_bitrate_kbps": 912.42,
+          "vmaf_mean": 91.949,
+          "vmaf_min": 83.667
+        },
+        {
+          "sequence": "5419510404.mp4",
+          "measured_bitrate_kbps": 941.641,
+          "vmaf_mean": 93.08,
+          "vmaf_min": 85.721
+        },
+        {
+          "sequence": "6469679863.mp4",
+          "measured_bitrate_kbps": 930.698,
+          "vmaf_mean": 94.486,
+          "vmaf_min": 87.249
+        },
+        {
+          "sequence": "8152764264.mp4",
+          "measured_bitrate_kbps": 913.265,
+          "vmaf_mean": 97.324,
+          "vmaf_min": 89.395
+        },
+        {
+          "sequence": "9812351333.mp4",
+          "measured_bitrate_kbps": 940.096,
+          "vmaf_mean": 86.01,
+          "vmaf_min": 73.238
+        }
+      ]
+    },
+    {
+      "codec": "libx265",
+      "target_bitrate_kbps": 1500,
+      "n_sequences": 6,
+      "measured_bitrate_kbps": 1383.482,
+      "measured_vs_target_ratio": 0.9223,
+      "vmaf_mean": 95.049,
+      "vmaf_min_worst": 78.322,
+      "psnr_db_mean": 42.453,
+      "ssim_mean": 0.9785,
+      "per_sequence": [
+        {
+          "sequence": "10008004183.mp4",
+          "measured_bitrate_kbps": 1381.295,
+          "vmaf_mean": 86.601,
+          "vmaf_min": 78.322
+        },
+        {
+          "sequence": "4265466447.mp4",
+          "measured_bitrate_kbps": 1366.726,
+          "vmaf_mean": 96.496,
+          "vmaf_min": 88.424
+        },
+        {
+          "sequence": "5419510404.mp4",
+          "measured_bitrate_kbps": 1399.049,
+          "vmaf_mean": 95.981,
+          "vmaf_min": 90.441
+        },
+        {
+          "sequence": "6469679863.mp4",
+          "measured_bitrate_kbps": 1384.688,
+          "vmaf_mean": 97.694,
+          "vmaf_min": 92.741
+        },
+        {
+          "sequence": "8152764264.mp4",
+          "measured_bitrate_kbps": 1366.273,
+          "vmaf_mean": 99.087,
+          "vmaf_min": 91.716
+        },
+        {
+          "sequence": "9812351333.mp4",
+          "measured_bitrate_kbps": 1402.863,
+          "vmaf_mean": 94.434,
+          "vmaf_min": 81.144
+        }
+      ]
+    }
+  ],
+  "caveats": [
+    "参考片是 KoNViD-1k 源文件本身（已压缩件），不是无损母版，绝对 VMAF 偏保守/偏乐观都不可比。",
+    "每个点只覆盖该数据集的 6 个序列，码率点是 300/600/1000/1500 kbps，档与档之间不做插值。",
+    "VMAF 为逐帧全量评分后的均值；vmaf_min 是单次编码内的最低帧分，跨序列只在契约里聚合出最差值。",
+    "编码侧质量，不含网络传输、缓冲、播放器行为；下游不能拿这里的 VMAF 直接当用户体验。",
+    "实际码率取容器实测值，不是目标值；容差见 measured_vs_target_ratio。"
+  ]
+}

@@ -45,6 +45,8 @@
 - **新增 39 个用例**：`tests/test_perception_evidence_pack.py`、`tests/test_score_evidence_review.py`（合计 25）、`tests/test_threshold_sensitivity.py`（14），钉住案例选取顺序与去重、PSNR `inf` 解析、Wilson 区间数学口径、`below`/`above` 严格比较、缺测量不计分母、Markdown 不出现"建议阈值"。
 - **新增 `export-ladder` 子命令，码率阶梯从"一次性脚本"变成可复用命令**：原来 `scripts/run_quality_ladder.py` 是 578 行的独立脚本，逻辑只能整段跑、结果只能整段看。现在测量逻辑搬到包内 `ladder/export.py`，CLI 只负责参数与退出码：`--manifest` / `--reference` / `--output` / `--model` / `--expected-frames` 全部可覆盖默认值。旧脚本名保留为**向后兼容 wrapper**，内部转调同一条命令，参数不变——避免 README、旧笔记和肌肉记忆三方漂移。新增两层输出：`quality_ladder_report.{json,csv}` 保留每档逐帧证据路径，`ladder_summary.json` 只留 target / 实测码率 + 三项指标 + `measurement_status`（`MEASURED` / `PARTIAL`），供下游播放与选档模拟直接消费。**仍然不发明阈值**：summary 里没有任何 pass / fail / verdict / acceptable 字段，失败档保留并标 `PARTIAL` 而不是删掉。退出码分三档：`0` 全成功、`1` 有档失败、`2` 请求无法执行（不写任何文件、不覆盖任何文件）。
 - **新增 `tests/test_cli_export_ladder.py`（16 个用例）**：钉住命令契约而不是滤镜数学——母版 / 清单缺失、清单为空、输出目录非空都必须退 `2` 且不写盘；全成功 `0`、一档失败仍 `1`；`format_ladder()` 必须把 target 码率与实测码率分开显示、缺失指标落 `n/a`、失败档不消失；`build_ladder_summary()` 断言 **不存在** `pass` / `fail` / `verdict` / `acceptable` / `threshold_met` 之类判定字段。
+- **新增 `export-contract` 子命令，已测的 RD 点变成可交付物**：`export-ladder` 解决的是"怎么测"，但测完的数字仍然只是本仓库内部的文件，别的系统要消费就得自己解析 CSV、自己对字段。`commands/export_contract.py` 把 `codec_rd_points.csv` 聚合成版本化契约 `ladder_contract.json`：`contract_version` / `producer` / `source`（含点表 sha256）/ `scope` / `quality_metrics` / `points` / `caveats`，每个 `(codec, target_bitrate_kbps)` 一行，给实测码率、实测/目标比、VMAF 均值与跨序列最差帧、PSNR、SSIM 与逐序列明细。三条边界写死在代码里：**只读 SUCCESS 行**（跳过行进 `caveats`，不静默丢弃也不补猜）、**空值不当 0**（缺值跳过）、**不发明判据**（契约里没有阈值、没有 pass/fail、"推荐码率"属于消费方）。该命令不测量、不解码、不调 FFmpeg，可安全放进打包或 CI。退出码：`0` 写入、`1` 无可用点、`2` 请求无法执行。
+- **新增 `tests/test_export_contract.py`（9 个用例）**：钉住跨序列聚合口径（最差帧取 min 而非均值）、非 SUCCESS 行跳过并记录、空数值跳过而不是读成 0、缺必需列报错、未 `--force` 不覆盖、无可用点不写文件、表缺失报错，以及契约文本里不出现任何判定词。
 - **README 同步**：新增"结果可信度：两层复核"节（两层手段对照表、复核数字、为什么感知类不用重算充数）与"重跑码率阶梯实验（`export-ladder`）"节（会真解码、默认路径、产出、退出码、旧入口说明）；核心能力表补复核三行与 `ladder_summary.json`；目录结构补 `export-ladder`；文档导航与入库边界同步（复核产物随 `data/output/` 不入库且可按报告重新生成）。
 
 ### 2. 验证数据
@@ -60,8 +62,12 @@ scripts/score_evidence_review.py                           →  18 例全部未�
 scripts/threshold_sensitivity.py                           →  8/8 阈值可扫，200 条资产，输出 21 点影响面
 pytest（含本阶段新增 39 个用例）                            →  476 passed in 20.87s
 pytest（追加 export-ladder 的 16 个契约用例后）            →  492 passed in 21.73s
+pytest（追加 export-contract 的 9 个契约用例后）           →  501 passed in 21.22s
 pytest -q tests/test_cli_export_ladder.py                  →  16 passed
-media-quality-lab --help                                   →  列出 profile / inspect / export-ladder，exit 0
+media-quality-lab --help                                   →  列出 profile / inspect / export-ladder / export-contract，exit 0
+export-contract（读 codec_rd_points.csv）                   →  48/48 行可用，8 个契约点（2 编码器 × 4 档），
+                                                              x264 300/600/1000/1500k 实测 315.6/614.5/1010.7/1506.7 kbps，VMAF 56.58/79.25/90.32/96.20，
+                                                              x265 实测 284.1/560.3/928.0/1383.5 kbps，VMAF 66.98/82.31/90.52/95.05，写 ladder_contract.json，exit 0
 export-ladder 四档真跑                                     →  未执行（本机 data/reference/ 缺 FFV1 母版，不入库）；
                                                               guard rails 全部由单元测试与手工调用验证，未被伪造为"已跑通"
 ruff check src tests scripts examples conftest.py main.py →  All checks passed!

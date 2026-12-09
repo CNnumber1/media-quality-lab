@@ -230,7 +230,54 @@ media-quality-lab export-ladder
 
 母版与四档样本都不入库，仓库里只有历史报告。重跑前需自备 `data/reference/reference_720p_ffv1.mkv`，并用 `scripts/generate_hevc_ladder.py` 生成本机样本。旧入口 `scripts/run_quality_ladder.py` 保留同名，内部转调本命令，参数不变。
 
-## 6. 规则只来自 Profile
+## 6. 导出编码契约（`export-contract`）
+
+这个子命令回答的问题不是"这条视频好不好"，而是：**我已经测过的码率点，能不能交给别的系统直接用**。它把 `codec_rd_points.csv` 聚合成一份带版本号和溯源哈希的契约文件，**不测量、不解码、不调 FFmpeg**，几毫秒完成，可以安全地放进 CI 或被打包脚本调用。
+
+```powershell
+.\\.venv\\Scripts\\python.exe -m media_quality_lab export-contract
+# 可编辑安装后：
+media-quality-lab export-contract
+```
+
+可选参数：
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `--points PATH` | `data/experiments/codec_rd_v1/codec_rd_points.csv` | 已测 RD 点表 |
+| `--output PATH` | `data/experiments/codec_rd_v1/ladder_contract.json` | 契约输出路径 |
+| `--force` | 关 | 目标已存在时必须显式加，才允许覆盖 |
+
+行为约定：
+
+- 只接受 `status=SUCCESS` 的行；跳过行会写进 `caveats`，不静默丢弃、也不补猜；
+- 任一必需列为空或非数值即跳过该行，**不把缺失值读成 0**；缺必需列整体返回 `2`；
+- 按 `(codec, target_bitrate_kbps)` 跨序列聚合：实测码率与各项质量取均值，VMAF 另记跨序列最差帧；
+- 契约里**没有**阈值、没有 pass / fail、没有"推荐码率"——判据属于消费方，写在这里就是越权；
+- 目标文件已存在且未加 `--force` → 直接返回 `2`，不覆盖。
+
+契约形状（节选）：
+
+| 字段 | 含义 |
+| --- | --- |
+| `contract_version` | 契约格式版本，当前 `1.0`；结构变化才增，不随数据变 |
+| `producer` | 固定 `MediaQualityLab`，消费方可据此做来源校验 |
+| `source` | 点表相对路径、行数、sha256——数据换了这里必变 |
+| `scope` | 本契约覆盖的编码器与目标码率区间，明示"只在这个范围内成立" |
+| `points[]` | 每个 `(codec, target)` 的实测码率、实测/目标比、VMAF 均值与最差帧、PSNR、SSIM、逐序列明细 |
+| `caveats[]` | 跳过行清单与口径说明（样本量、源本身是有损压片等） |
+
+退出码：
+
+| 退出码 | 含义 |
+| --- | --- |
+| `0` | 契约已写入 |
+| `1` | 点表里没有任何可用点（全部失败或缺值），未写文件 |
+| `2` | 请求无法执行（点表缺失、缺必需列、目标已存在且未 `--force`），未写任何文件 |
+
+当前契约建立在 `codec_rd_v1` 阶段：6 条 KoNViD-1k 真实序列 × libx264 / libx265 × 300 / 600 / 1000 / 1500 kbps，48 个点全部 SUCCESS。**覆盖范围之外没有数字**——上一档不存在，就不要编一个。
+
+## 7. 规则只来自 Profile
 
 规则全部写在 Profile 里，仓库默认的一份是 `profiles/default.yaml`，共 18 条 check：
 
@@ -265,7 +312,7 @@ media-quality-lab export-ladder
 
 音频规则需要音频流：无声轨的素材会让 7 条音频与时序规则变成 `not_applicable`，该资产的 `execution_status` 因此为 `partial`。这是"前提不成立"，不是执行失败。
 
-## 7. `run_report.json` 的字段
+## 8. `run_report.json` 的字段
 
 顶层：
 
@@ -317,7 +364,7 @@ media-quality-lab export-ladder
 复核只需报告本身，不必依赖本工具：把该对象按 RFC 8785（JCS）序列化后取 SHA-256，应等于 `context.effective_config_sha256`。`params` 里写的是**合并 Registry 默认值之后**的实参，所以省略参数与显式写同样的默认值得到同一个摘要；改作者说明、`profile_id`、文档 hash 都不会改变它，改参数、阈值、`severity` 或 `registry_digest` 则一定改变。
 
 
-## 8. 异常检测的口径
+## 9. 异常检测的口径
 
 | 项目 | 默认参数 | 说明 |
 | --- | --- | --- |
@@ -326,7 +373,7 @@ media-quality-lab export-ladder
 | 模糊 `blurdetect` | 1 fps 抽样 | 无参考模糊指标，**不设通用合格阈值**，需结合分辨率与内容校准 |
 | 信号统计 `signalstats` | 1 fps 抽样 | 记录 YAVG/YMIN/YMAX/UAVG/VAVG 的统计值 |
 
-## 9. 测试
+## 10. 测试
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest          # 492 passed
@@ -356,7 +403,7 @@ media-quality-lab export-ladder
 
 本地想让它提交前自动拦截，执行一次 `pre-commit install` 即可；规则不另存一份，仍由上面的脚本判定。
 
-## 10. 排错
+## 11. 排错
 
 | 现象 | 原因 | 处置 |
 | --- | --- | --- |
