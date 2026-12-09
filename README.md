@@ -14,7 +14,7 @@ Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另
 | Profile 质检 | `profiles/default.yaml`（或任一份 Profile） | 每条规则的测量值、判定条件、severity 与 findings |
 | 异常检测 | 两遍 FFmpeg 滤镜（全帧率 + 1 fps 抽样） | 黑屏/冻结事件明细、模糊分值、亮度与色度统计 |
 | 运行报告 | 上述三者 | `data/output/<run_id>/run_report.json`：本次运行的唯一权威结果 |
-| 码率梯度实验 | 一份 969 帧 FFV1 母版 | 四档 HEVC 样本、逐帧指标日志、`quality_ladder_report.{csv,json}`、`ladder_summary.json`、三张质量曲线 |
+| 码率梯度实验 | 每条序列各自的 FFV1 无损母版 + 单序列清单 | 四档 HEVC 样本、逐帧指标日志、`quality_ladder_report.{csv,json}`、`ladder_summary.json`、三张质量曲线 |
 | 编码 RD 基准 | 6 段真实短视频 × 4 档码率 × 2 编码器 | 48 点结果、`codec_rd_points.csv`、`bdrate.json`、四张 RD / BD-rate 图 |
 | 独立复核（元数据类） | 一份 `run_report.json` + 原素材 | `recheck.json` / `recheck.md`：换 ffprobe 路径重算的值级与判定级一致率、分歧清单 |
 | 感知类证据包 | 一份 `run_report.json` + 原素材 | 截图 / 波形、`cases.csv` 人工工作单、`evidence.md` 逐案例页 |
@@ -27,7 +27,9 @@ Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另
 - **可移植**：仓库不含本机绝对路径；本机路径只存在于不入库的 `config/toolchain.local.json`。
 
 
-## 四档实测结果
+## 四档实测结果（历史单母版口径）
+
+> 本节是早期 `hevc_ladder_v1` 的结果，母版为 720p / 30 fps / 969 帧，母版不入库、本机也没有留存副本。下面的数字与本页后面「真实序列四档阶梯」**不可直接对照**（参考分辨率、帧率、档位、素材都不同），完整分析见 [docs/quality-experiment.md](docs/quality-experiment.md)。
 
 母版：1280x720、30 fps、969 帧、FFV1 无损。编码：`libx265` + `preset medium` + `yuv420p`，两遍编码。
 
@@ -39,6 +41,21 @@ Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另
 | 180 kbps | 168.548 kbps | 0.696 MB | 43.507443 | 0.986131 | 88.987802 |
 
 码率降至约 17% 时，PSNR 下降 6.88 dB、VMAF 下降 7.10 分，而 SSIM 仅下降 0.0092——三项指标对码率的敏感度差异明显。数据来源与完整分析见 [docs/quality-experiment.md](docs/quality-experiment.md)。
+
+## 真实序列四档阶梯（`konvid_ladder_v1`）
+
+与下方「编码器 RD 对比」同一批 6 段 KoNViD-1k 真实短视频：每段各自生成 FFV1 无损母版（保留原始 960x540 与 24 / 25 / 23.976 / 29.97 fps），四档 `libx265` 两遍 ABR 编码，再逐档测 PSNR / SSIM / VMAF。参考视频就是该段自己的母版，所以分数不受跨分辨率缩放污染。
+
+| 目标码率 | 实测视频流码率均值 | PSNR (dB) | SSIM | VMAF 均值 | VMAF 逐序列区间 |
+| --- | --- | --- | --- | --- | --- |
+| 1500 kbps | 1383.483 kbps | 42.4533 | 0.978455 | 95.0488 | 86.601 ~ 99.087 |
+| 1000 kbps | 927.991 kbps | 40.6284 | 0.970174 | 90.5199 | 80.2699 ~ 97.3237 |
+| 600 kbps | 560.317 kbps | 38.4390 | 0.956010 | 82.3155 | 69.5668 ~ 91.9137 |
+| 300 kbps | 284.089 kbps | 35.6327 | 0.929834 | 66.9814 | 49.7893 ~ 81.1863 |
+
+6 序列 × 4 档 = 24 档全部 `sample_status=SUCCESS`，每档三项指标的逐帧数与各自母版帧数（192 / 200 / 240）相等。档位与 `codec_rd_v1` 的 x265 点相同（300 / 600 / 1000 / 1500 kbps：实测 284.1 / 560.3 / 928.0 / 1383.5 kbps，VMAF 66.98 / 82.31 / 90.52 / 95.05），两条链路逐档吻合——它们共用同一批源，因此可以互相印证，而不是各自自洽。
+
+边界：阶梯只回答"同一参考下质量随码率怎么变"，不做阈值判定、不给推荐码率；与上一节 `hevc_ladder_v1` 的数字不可混用。母版与四档样本不入库，生成与重跑方式见 [docs/usage.md](docs/usage.md) 第 5 节。
 
 ## 编码器 RD 对比（H.264 vs H.265）
 

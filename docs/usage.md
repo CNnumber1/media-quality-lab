@@ -228,7 +228,22 @@ media-quality-lab export-ladder
 | `1` | 跑完了，但至少一档失败（失败档保留） |
 | `2` | 请求无法执行（清单 / 母版缺失、清单为空、输出目录非空），未写任何文件 |
 
-母版与四档样本都不入库，仓库里只有历史报告。重跑前需自备 `data/reference/reference_720p_ffv1.mkv`，并用 `scripts/generate_hevc_ladder.py` 生成本机样本。旧入口 `scripts/run_quality_ladder.py` 保留同名，内部转调本命令，参数不变。
+母版与四档样本都不入库，仓库里只有报告与逐帧指标日志。默认清单 `hevc_ladder_manifest.json` 指向历史单母版口径（720p / 30 fps / 969 帧），重跑需自备 `data/reference/reference_720p_ffv1.mkv`。仓库当前入库的阶梯结果（`quality_metrics/konvid_ladder_v1/`）走的是真实序列口径，做法见下。
+
+一份清单只描述"一个参考 + 若干失真样本"，所以多序列要逐序列调用：
+
+```powershell
+# 1) 生成 FFV1 母版 + 四档样本 + 单序列清单（序列取自 data\input\datasets\konvid-1k）
+.\.venv\Scripts\python.exe scripts\generate_konvid_ladder.py --sequences 10008004183.mp4,4265466447.mp4
+
+# 2) 逐序列测量：参考 = 该序列自己的母版
+.\.venv\Scripts\python.exe -m media_quality_lab export-ladder `
+    --manifest data\experiments\konvid_ladder_v1\manifest_10008004183.json `
+    --reference data\reference\konvid_ladder_v1\10008004183_ffv1.mkv `
+    --output data\experiments\quality_metrics\konvid_ladder_v1\10008004183
+```
+
+生成脚本按源文件原始分辨率与帧率建母版，不缩放、不改帧率；产物已存在即拒绝重跑。测量时两侧时间轴按参考视频真实帧率重建（支持 `30000/1001`、`2997/100` 这类分数帧率），清单里的 `expected_fps` 与参考不符会整轮拒绝，不写半份报告。旧入口 `scripts/run_quality_ladder.py` 保留同名，内部转调本命令，参数不变。
 
 ## 6. 导出编码契约（`export-contract`）
 
@@ -386,6 +401,7 @@ media-quality-lab export-contract
 - `tests/test_cli_inspect.py`：`inspect` 的命令契约——Profile 必填、退出码 `0/1/2/3`、事件规则只测量、报告 JSON 可往返；
 - `tests/test_cli_profile_validate.py`：`profile validate` 的三阶段校验与错误定位；
 - `tests/test_cli_export_ladder.py`：`export-ladder` 的命令契约——拒绝覆盖、清单 / 母版缺失的 `2`、全成功 `0` / 有档失败 `1`、`ladder_summary.json` 不出现任何判定字段；
+- `tests/test_ladder_export.py`：测量口径本身——帧率按参考视频真实值重建两条时间轴（含 `30000/1001`、`2997/100`）、非法帧率拒绝而非取整、三项指标统一拿到参考路径、清单帧率与参考不符时整轮拒绝且不建报告目录；
 - `tests/test_default_profile_migration.py`：`profiles/default.yaml` 与旧 `config/quality_rules.json` 的逐字段 parity（旧文件已归档到 `docs/migration/legacy_quality_rules.json`）；
 - `tests/test_check_publication_metadata.py`：发布卫生检查——编辑器注入的头部元数据与尾部声明必须被拦下，正文讨论 AIGC 不能被误报。
 

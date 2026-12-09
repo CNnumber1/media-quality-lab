@@ -48,10 +48,7 @@ DEFAULT_OUTPUT_DIR = EXPERIMENTS_DIR / "quality_metrics" / "hevc_ladder_v1"
 #: Pinned so a re-run cannot silently change the quality axis.
 DEFAULT_MODEL = "version=vmaf_v0.6.1"
 
-#: The reference clip's frame rate; metric filters rebuild timestamps from it.
-FPS = 30
-
-#: VMAF over 969 frames takes minutes; this is a hang guard, not a budget.
+#: VMAF over a full sequence takes minutes; this is a hang guard, not a budget.
 METRIC_TIMEOUT = 1200
 
 _LADDER_SUMMARY_NAME = "ladder_summary.json"
@@ -61,6 +58,34 @@ Progress = Callable[[str], None]
 
 class LadderError(RuntimeError):
     """A rung cannot be measured, or the request cannot be honoured as written."""
+
+
+def fps_expression(raw_fps: str) -> str:
+    """Turn an FFprobe frame rate into an FFmpeg ``setpts`` divisor.
+
+    Both timelines are rebuilt at a constant frame rate before a metric runs.
+    That rate is read from the reference clip rather than pinned to one number,
+    because real sources do not share a frame rate: the KoNViD sequences used
+    here run at 24, 25 and 30000/1001 fps. A hard-coded 30 would silently
+    retime every sequence that is not 30 fps, and the metric would still report
+    a plausible-looking number for a comparison that never happened.
+    """
+    text = str(raw_fps).strip()
+    numerator, separator, denominator = text.partition("/")
+
+    if not separator:
+        numerator, denominator = text, "1"
+
+    try:
+        numerator_value = int(numerator)
+        denominator_value = int(denominator)
+    except ValueError as error:
+        raise LadderError(f"参考视频帧率无法解析：{raw_fps!r}") from error
+
+    if numerator_value <= 0 or denominator_value <= 0:
+        raise LadderError(f"参考视频帧率无效：{raw_fps!r}")
+
+    return f"{numerator_value}/{denominator_value}"
 
 
 def _relative_to_root(path: Path) -> str:
@@ -190,6 +215,7 @@ def run_metric(
     metric_expression: Callable[[str], str],
     *,
     reference_path: Path,
+    fps_expr: str,
     progress: Progress,
 ) -> dict[str, Any]:
     """Run one full-reference metric and keep both its artifact and its log."""
@@ -198,8 +224,8 @@ def run_metric(
     reference_relative = _relative_to_root(reference_path)
 
     filter_graph = (
-        f"[0:v]settb=AVTB,setpts=N/({FPS}*TB)[dist];"
-        f"[1:v]settb=AVTB,setpts=N/({FPS}*TB)[ref];"
+        f"[0:v]settb=AVTB,setpts=N/({fps_expr}*TB)[dist];"
+        f"[1:v]settb=AVTB,setpts=N/({fps_expr}*TB)[ref];"
         f"[dist][ref]{metric_expression(metric_relative)}[out]"
     )
 
@@ -296,6 +322,7 @@ def evaluate_sample(
     output_dir: Path,
     model: str,
     expected_frames: int | None,
+    fps_expr: str,
     progress: Progress,
 ) -> dict[str, Any]:
     """Measure one rung. Returns both its report row and its full artifact map."""
@@ -332,6 +359,8 @@ def evaluate_sample(
         psnr_file,
         psnr_log,
         lambda path: f"psnr=stats_file={path}:stats_version=2:shortest=1:repeatlast=0",
+        reference_path=reference_path,
+        fps_expr=fps_expr,
         progress=progress,
     )
 
@@ -362,6 +391,7 @@ def evaluate_sample(
         ssim_log,
         lambda path: f"ssim=stats_file={path}:shortest=1:repeatlast=0",
         reference_path=reference_path,
+        fps_expr=fps_expr,
         progress=progress,
     )
 
@@ -395,6 +425,7 @@ def evaluate_sample(
             "n_threads=2:shortest=1:repeatlast=0"
         ),
         reference_path=reference_path,
+        fps_expr=fps_expr,
         progress=progress,
     )
 
@@ -548,6 +579,15 @@ def export_ladder(
             f"参考视频帧数为 {reference_info['frames']}，与清单声明的 {expected_frames} 不符"
         )
 
+    expected_fps = manifest.get("expected_fps")
+
+    if expected_fps is not None and reference_info["fps"] != expected_fps:
+        raise LadderError(
+            f"参考视频帧率为 {reference_info['fps']}，与清单声明的 {expected_fps} 不符"
+        )
+
+    fps_expr = fps_expression(reference_info["fps"])
+
     output_dir.mkdir(parents=True, exist_ok=True)
 
     rows: list[dict[str, Any]] = []
@@ -564,6 +604,7 @@ def export_ladder(
             output_dir=output_dir,
             model=model,
             expected_frames=expected_frames,
+            fps_expr=fps_expr,
             progress=say,
         )
 
@@ -622,6 +663,7 @@ __all__ = [
     "build_ladder_summary",
     "evaluate_sample",
     "export_ladder",
+    "fps_expression",
     "probe_video",
     "validate_alignment",
 ]

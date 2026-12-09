@@ -68,8 +68,10 @@ media-quality-lab --help                                   →  列出 profile /
 export-contract（读 codec_rd_points.csv）                   →  48/48 行可用，8 个契约点（2 编码器 × 4 档），
                                                               x264 300/600/1000/1500k 实测 315.6/614.5/1010.7/1506.7 kbps，VMAF 56.58/79.25/90.32/96.20，
                                                               x265 实测 284.1/560.3/928.0/1383.5 kbps，VMAF 66.98/82.31/90.52/95.05，写 ladder_contract.json，exit 0
-export-ladder 四档真跑                                     →  未执行（本机 data/reference/ 缺 FFV1 母版，不入库）；
+export-ladder 四档真跑（历史单母版口径）                    →  未复跑（本机 data/reference/ 缺 720p/969 帧母版，不入库）；
                                                               guard rails 全部由单元测试与手工调用验证，未被伪造为"已跑通"
+scripts/generate_konvid_ladder.py（6 序列）                →  6 个 FFV1 母版 + 24 档 HEVC 样本 + 6 份单序列 manifest，exit 0
+export-ladder（6 序列各跑一次，参考=各自母版）              →  24/24 档 sample_status=SUCCESS，逐帧数 192/200/240 与各自母版相等，exit 0
 ruff check src tests scripts examples conftest.py main.py →  All checks passed!
 scripts/check_publication_metadata.py                     →  21 Markdown file(s) clean, exit 0
 ```
@@ -83,6 +85,36 @@ scripts/check_publication_metadata.py                     →  21 Markdown file(
 | SSIM BD-rate | +7.08% | -4.13% | 不可引用（见上） |
 
 编码耗时：x264 均值 0.965 s/点，x265 均值 4.893 s/点，约 5.0 倍。
+
+### 3. 阶梯实验换口径并首次真跑（2026-12-09）
+
+历史 `hevc_ladder_v1` 的母版（720p / 30 fps / 969 帧）在本机从未留存，`data/reference/` 是空的，所以 `export-ladder` 自建立起只验证过 guard rails，没有一次真跑。补母版有两条路：拼接循环凑出 969 帧，或按 `codec_rd_v1` 已用的 6 段真实源各自建母版。取后者——拼接转场会让"无损母版"名不副实，且与 RD 实验不同源，横向对照会失效。
+
+| 变更项 | 前 | 后 |
+| --- | --- | --- |
+| 阶梯参考 | 单份 720p / 30 fps / 969 帧母版（本机缺失） | 6 段 KoNViD 真实序列各自的 FFV1 母版，保留原始分辨率与帧率 |
+| 档位 | 1000 / 500 / 250 / 180 kbps | 1500 / 1000 / 600 / 300 kbps（与 `codec_rd_v1` 同档） |
+| 与 RD 实验的关系 | 不同源，不可横向对照 | 同一批源，可交叉引用 |
+| 真跑状态 | 从未执行 | 24/24 档 `sample_status=SUCCESS` |
+
+- **新增 `scripts/generate_konvid_ladder.py`**：每条序列独立生成 FFV1 母版与四档 `libx265` 两遍 ABR 样本，每序列落一份 `manifest_<stem>.json`（记录参考文件名、帧数、帧率、分辨率），产物已存在即拒绝重跑；FFmpeg 输出写日志文件而非终端缓冲，失败时回显日志尾部而不是被超时打断。
+- **修两处会让测量说谎的缺陷**（`src/media_quality_lab/ladder/export.py`）：
+  - 指标滤镜把两侧时间轴都按硬编码 30 fps 重建（`setpts=N/(30*TB)`）。参考视频是 25 fps、24 fps 或 `30000/1001` 时，两侧仍会被重采样到同一条 30 fps 时间轴，于是**测量照常返回一个看着合理的分数**，实际比对的帧序已不是一一对应。现改为按参考视频真实帧率重建，并新增 `fps_expression()` 处理分数帧率，非法值（0、负数、空、缺分母）直接抛 `LadderError` 而不是静默取整。
+  - PSNR 分支调用时漏传 `reference_path`，首次真跑会以 `TypeError` 中断而不是给出结果。已补齐，并新增用例钉住"三项指标都拿到同一份参考路径"。
+- **新增 `tests/test_ladder_export.py`（16 个用例）**：帧率字符串的通过 / 拒绝口径、滤镜图里两条时间轴都按序列帧率重建且不出现 30、`-fps_mode passthrough`、三项指标统一签名、清单声明帧率与参考不符时整轮拒绝且不建报告目录。FFmpeg 边界全部用假实现，断言的是"会跑什么命令"，不解码视频。
+- **`.gitignore` 补两行**：`konvid_ladder_v1/*.mp4`（含实际画面的四档样本）与 `konvid_ladder_v1/logs/`（编码过程日志）。逐帧指标日志与报告按既有约定入库。
+- **口径变更必须写在前头**：`konvid_ladder_v1` 与历史 `hevc_ladder_v1` 的数字**不可直接对照**——参考分辨率、帧率、档位、素材都不同。能做的是"同一批源上 HEVC 的质量随码率怎么变"，以及与本仓库 `codec_rd_v1` 的 x265 同档点交叉核对。
+
+结果（6 序列 × 4 档，按档聚合；VMAF / PSNR / SSIM 为跨序列均值，末列为 VMAF 逐序列区间）：
+
+| 目标码率 | 实测视频流码率均值 | PSNR (dB) | SSIM | VMAF 均值 | VMAF 区间 |
+| --- | --- | --- | --- | --- | --- |
+| 1500 kbps | 1383.483 kbps | 42.4533 | 0.978455 | 95.0488 | 86.601 ~ 99.087 |
+| 1000 kbps | 927.991 kbps | 40.6284 | 0.970174 | 90.5199 | 80.2699 ~ 97.3237 |
+| 600 kbps | 560.317 kbps | 38.4390 | 0.956010 | 82.3155 | 69.5668 ~ 91.9137 |
+| 300 kbps | 284.089 kbps | 35.6327 | 0.929834 | 66.9814 | 49.7893 ~ 81.1863 |
+
+与 `codec_rd_v1` 的 x265 同档点（300/600/1000/1500 kbps：实测 284.1/560.3/928.0/1383.5 kbps，VMAF 66.98/82.31/90.52/95.05）逐档吻合，两条链路相互印证而不是各自自洽。
 
 ---
 
