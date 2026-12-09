@@ -1,10 +1,10 @@
 # Media Quality Lab
 
-**面向"短视频平台上传质检"的本地视频体检工具 + 可复现的 HEVC 码率梯度质量实验。**
+**面向"短视频平台上传质检"的本地视频体检工具 + 可复现的编码质量实验。**
 
-对一批待上传视频做自动体检：解析媒体元数据、按**显式指定的 Profile** 判定每条规则、检出黑屏与冻结片段，产出可回溯的 JSON 运行报告；并以同一份无损母版为基准，量化 1000 → 180 kbps 四档码率下的 PSNR / SSIM / VMAF 变化。
+对一批待上传视频做自动体检：解析媒体元数据、按**显式指定的 Profile** 判定每条规则、检出黑屏与冻结片段，产出可回溯的 JSON 运行报告；并对报告里的元数据类判定做**换路径独立复核**（独立 ffprobe 重算，逐值 / 逐判定比对）。实验侧以同一份无损母版为基准，量化 1000 → 180 kbps 四档码率下的 PSNR / SSIM / VMAF 变化；再以 6 段真实短视频做 H.264 / H.265 双编码器对照，给出等质量下的 BD-rate。
 
-Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另需 matplotlib）· `pytest` 232 passed
+Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另需 matplotlib）· `pytest` 476 passed
 
 ## 核心能力
 
@@ -15,6 +15,10 @@ Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另
 | 异常检测 | 两遍 FFmpeg 滤镜（全帧率 + 1 fps 抽样） | 黑屏/冻结事件明细、模糊分值、亮度与色度统计 |
 | 运行报告 | 上述三者 | `data/output/<run_id>/run_report.json`：本次运行的唯一权威结果 |
 | 码率梯度实验 | 一份 969 帧 FFV1 母版 | 四档 HEVC 样本、逐帧指标日志、`quality_ladder_report.{csv,json}`、三张质量曲线 |
+| 编码 RD 基准 | 6 段真实短视频 × 4 档码率 × 2 编码器 | 48 点结果、`codec_rd_points.csv`、`bdrate.json`、四张 RD / BD-rate 图 |
+| 独立复核（元数据类） | 一份 `run_report.json` + 原素材 | `recheck.json` / `recheck.md`：换 ffprobe 路径重算的值级与判定级一致率、分歧清单 |
+| 感知类证据包 | 一份 `run_report.json` + 原素材 | 截图 / 波形、`cases.csv` 人工工作单、`evidence.md` 逐案例页 |
+| 阈值影响面扫描 | 一份 `run_report.json` | `sensitivity.json` / `sensitivity.md`：阈值取各候选值时的不合格资产数 |
 
 - **规则只来自 Profile**：`inspect` 必须给 `--profile`，没有默认配置、没有回退文件；报错比猜测更安全。
 - **单文件失败不阻断整轮**：解析、质检、异常分析三条处理线互不依赖，未完成的检查计入 coverage，而不是假装通过。
@@ -34,6 +38,81 @@ Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另
 | 180 kbps | 168.548 kbps | 0.696 MB | 43.507443 | 0.986131 | 88.987802 |
 
 码率降至约 17% 时，PSNR 下降 6.88 dB、VMAF 下降 7.10 分，而 SSIM 仅下降 0.0092——三项指标对码率的敏感度差异明显。数据来源与完整分析见 [docs/quality-experiment.md](docs/quality-experiment.md)。
+
+## 编码器 RD 对比（H.264 vs H.265）
+
+6 段 KoNViD-1k 真实短视频（540p）、`preset medium`、两遍 ABR、4 档码率 × 2 编码器 = 48 个数据点，每点校验三指标逐帧数与源帧数相等。
+
+| 序列 | VMAF BD-rate | PSNR BD-rate |
+| --- | --- | --- |
+| 10008004183 | -18.82% | -10.79% |
+| 4265466447 | -17.91% | -10.49% |
+| 5419510404 | +0.30% | -18.42% |
+| 6469679863 | -13.82% | -18.09% |
+| 8152764264 | -28.06% | -33.72% |
+| 9812351333 | -14.79% | -13.78% |
+| **中位数** | **-16.35%** | **-15.94%** |
+
+负值表示 x265 在同等质量下更省码率。三点必须与数字一起引用：
+
+- 优势**随码率下降而放大**：300 kbps 档 VMAF 平均高 10.4 分且码率低 11%，1500 kbps 档 VMAF 反而平均低 1.15 分；
+- 代价是约 **5.0 倍**编码耗时（0.965 s → 4.893 s/点）；
+- SSIM 的 BD-rate 在本实验的窄质量区间内失效（均值 +7.08%、中位 -4.13%，方向相反），**不可引用**，原因见 [docs/codec-rd-benchmark.md](docs/codec-rd-benchmark.md#8-ssim-的-bd-rate-为什么不能直接用)。
+
+## 结果可信度：两层复核
+
+重跑一遍同一套代码只能证明"结果稳定"，不能证明"结果正确"。所以复核分两层，手段不同：
+
+| 层 | 覆盖对象 | 手段 | 当前状态 |
+| --- | --- | --- | --- |
+| 元数据类 | 分辨率、帧率、码率、音轨存在性 | 独立 ffprobe 重算，逐值 / 逐判定比对 | 已完成 |
+| 感知类 | 黑屏、冻结、模糊、静音 | 切截图与波形，由人看 / 听 | 证据包已生成，**人工结论未填写** |
+
+`konvid1k_s1_baseline_v1_2_0`（200 条资产）上的元数据层结果：
+
+| 项 | 数值 |
+| --- | ---: |
+| 资产身份校验（sha256 + 大小） | 200 / 200 |
+| 判定级比对一致 | 800 / 800，矛盾 0 |
+| 值级比对 | 1000 项中 868 精确一致，132 精度截断，**0 真分歧** |
+
+132 项"精度截断"全部落在 `frame_rate`：报告存 3 位小数（`23.976`），独立重算得
+完整值，差值不到一个最小刻度。脚本把它单独记账而不是并入"一致"或"不一致"——
+前者掩盖报告契约缺口，后者虚报问题。
+
+感知类这一层**没有**用"换算法重算"充数：换实现得到的差异分不清是 bug 还是口径
+差异。当前只做到"证据已切片、工作单与统计口径就绪"，18 个案例 / 40 张图已生成，
+但 `human_verdict` 全空，跑统计脚本会明确输出"无法计算确认率"。详见
+[docs/review/independent-review.md](docs/review/independent-review.md)。
+
+阈值该定多少仍然不由本工具决定。`scripts/threshold_sensitivity.py` 只算影响面
+（"若阈值取 X，这批素材会判掉多少条"），候选值取自观测分布的分位点，不写回
+Profile，也不输出建议值。
+
+四个脚本都只读 `run_report.json` 加原素材，不重跑 `inspect`：
+
+```powershell
+# 元数据类：独立 ffprobe 重算并逐值 / 逐判定比对
+.\.venv\Scripts\python.exe scripts\independent_recheck.py `
+  --report data\output\konvid1k_s1_baseline_v1_2_0\run_report.json `
+  --input data\input\datasets\konvid-1k `
+  --out data\output\konvid1k_s1_baseline_v1_2_0\recheck
+
+# 感知类：切截图 / 波形 + 生成人工工作单
+.\.venv\Scripts\python.exe scripts\build_perception_evidence_pack.py `
+  --report data\output\konvid1k_s1_baseline_v1_2_0\run_report.json `
+  --input data\input\datasets\konvid-1k `
+  --out data\output\konvid1k_s1_baseline_v1_2_0\review_pack
+
+# 人工填完 cases.csv 的 human_verdict 后统计确认率
+.\.venv\Scripts\python.exe scripts\score_evidence_review.py `
+  --cases data\output\konvid1k_s1_baseline_v1_2_0\review_pack\cases.csv
+
+# 阈值影响面
+.\.venv\Scripts\python.exe scripts\threshold_sensitivity.py `
+  --report data\output\konvid1k_s1_baseline_v1_2_0\run_report.json `
+  --out data\output\konvid1k_s1_baseline_v1_2_0\threshold_sensitivity
+```
 
 ## 快速开始
 
@@ -100,9 +179,9 @@ MediaQualityLab/
 │   ├── core/                   # toolchain / scanner / probe
 │   └── analysis/               # video_analyzer（黑屏、冻结、模糊、信号统计）
 ├── profiles/                   # quality profile（default.yaml 是唯一默认规则来源）
-├── scripts/                    # 码率梯度实验三步 + 迁移报告生成 + 发布卫生检查
+├── scripts/                    # 码率梯度实验三步 + 编码 RD 基准 + 独立复核 + 感知证据包 + 阈值影响面 + 迁移报告 + 发布卫生检查
 ├── examples/                   # 可直接运行的最小示例
-├── tests/                      # 单元与契约用例 + integration 真实工具链用例（232 用例）
+├── tests/                      # 单元与契约用例 + integration 真实工具链用例（476 用例）
 ├── docs/                       # 架构、使用、实验结果、迁移与复现步骤
 ├── .github/                    # CI、issue 模板、PR 模板、dependabot
 ├── config/                     # 只放 toolchain 模板/本机配置（规则已迁至 profiles/）
@@ -124,12 +203,14 @@ MediaQualityLab/
 | [docs/rules-registry.md](docs/rules-registry.md) | 规则注册表：rule_id、默认参数、依赖的测量值、默认 severity |
 | [docs/migration/quality_rules_json_to_profile.md](docs/migration/quality_rules_json_to_profile.md) | 旧 `config/quality_rules.json` 到 `profiles/default.yaml` 的逐字段对照与等价性验证 |
 | [docs/quality-experiment.md](docs/quality-experiment.md) | 实验设计、指标口径、四档实测结果与趋势、7 项局限 |
+| [docs/codec-rd-benchmark.md](docs/codec-rd-benchmark.md) | H.264/H.265 对照：参考口径取舍、受控变量、48 点结果、BD-rate 与不可引用项、8 项局限与引用规则 |
 | [docs/reproduction.md](docs/reproduction.md) | 从零复现的 8 个步骤、验收自检点、常见失败处置 |
+| [docs/review/independent-review.md](docs/review/independent-review.md) | 两层复核：元数据类的独立重算口径与数字、感知类证据包与人工工作单、不在复核范围内的项、可引用/不可引用表述 |
 
 ## 开发与测试
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest            # 232 passed（integration 用例缺 FFmpeg 时 skip）
+.\.venv\Scripts\python.exe -m pytest            # 476 passed（integration 用例缺 FFmpeg 时 skip）
 .\.venv\Scripts\python.exe -m ruff check src tests scripts examples conftest.py main.py
 ```
 
@@ -142,12 +223,18 @@ MediaQualityLab/
 | 源码、测试、示例、文档、CI 配置 | `config/toolchain.local.json`（含本机路径） |
 | `profiles/*.yaml`、`config/toolchain.example.json` | `data/input/`、`data/output/`、`data/reference/`（母版体积大） |
 | `data/experiments/` 的清单、指标日志、报告与三张曲线 | `passlogs/`、`.venv/`、`.pytest_tmp/`、各类 `.bak_*` 备份 |
-| — | `data/experiments/*.mp4`（含实际画面的四档样本，本地生成） |
+| `data/experiments/codec_rd_v1/` 的 `manifest.json`、`points/*/point.json`、逐帧指标日志、CSV/JSON 报告与四张图 | `data/experiments/*.mp4` 与 `points/*/*/dist.mp4`（含实际画面的失真样本）、`codec_rd_v1/passlogs/`（两遍编码统计文件），均在本地生成 |
+
+复核产物（`recheck/`）、感知证据包（`review_pack/`，含 40 张抽帧图）与阈值影响面（`threshold_sensitivity/`）都写在 `data/output/<run_id>/` 下，跟随该目录一起不入库——它们含真实画面，且都能由脚本按 `run_report.json` 重新生成。
 
 
 ## 已知局限
 
-单素材单场景、仅 `preset medium` 一条编码路径、VMAF 绑定 `vmaf_v0.6.1`、样本统一无音轨 8bit 4:2:0、共 4 个数据点。结论只描述"该素材在该配置下的质量—码率关系"，不构成平台通用推荐码率表。详见 [docs/quality-experiment.md](docs/quality-experiment.md#7-实验局限)。
+**单母版实验**：单素材单场景、仅 `preset medium` 一条编码路径、VMAF 绑定 `vmaf_v0.6.1`、样本统一无音轨 8bit 4:2:0、共 4 个数据点。结论只描述"该素材在该配置下的质量—码率关系"，不构成平台通用推荐码率表。详见 [docs/quality-experiment.md](docs/quality-experiment.md#7-实验局限)。
+
+**RD 对比**：参考为数据集源文件而非无损母版（绝对值偏低，只可横向比较）、6 段 540p 样本、单一 `preset medium`、单一 VMAF 模型、单机单次耗时测量；SSIM 的 BD-rate 因质量区间过窄而失效，明确不可引用。详见 [docs/codec-rd-benchmark.md](docs/codec-rd-benchmark.md#9-实验局限)。
+
+**复核范围**：独立复核只覆盖四条元数据规则；感知类规则（黑屏 / 冻结 / 模糊 / 静音）只有证据切片和空工作单，**人工结论尚未填写**，不计入任何"已复核"表述。阈值仍待业务裁决，影响面扫描不构成阈值依据。详见 [docs/review/independent-review.md](docs/review/independent-review.md)。
 
 ## 许可
 
