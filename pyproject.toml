@@ -48,6 +48,7 @@ packages = [
     "media_quality_lab.commands",
     "media_quality_lab.core",
     "media_quality_lab.inspection",
+    "media_quality_lab.ladder",
     "media_quality_lab.models",
     "media_quality_lab.rules",
 ]

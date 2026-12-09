@@ -24,7 +24,7 @@
 | 步骤 | 脚本 | 输入 | 输出 |
 | --- | --- | --- | --- |
 | ① 编码 | `scripts/generate_hevc_ladder.py` | 参考母版 | `data/experiments/hevc_<rate>k.mp4`、`passlogs/hevc_<rate>k.stats`、`hevc_ladder_manifest.json` |
-| ② 指标 | `scripts/run_quality_ladder.py` | 清单 + 四档样本 | `data/experiments/quality_metrics/hevc_ladder_v1/` 下每档 6 个文件 + `quality_ladder_report.csv/json` |
+| ② 指标 | `media-quality-lab export-ladder`（旧名 `scripts/run_quality_ladder.py` 仍可用） | 清单 + 四档样本 | `data/experiments/quality_metrics/hevc_ladder_v1/` 下每档 6 个文件 + `quality_ladder_report.csv/json` + `ladder_summary.json` |
 | ③ 绘图 | `scripts/plot_quality_ladder.py` | `quality_ladder_report.json` | `.../charts/bitrate_vs_psnr.png`、`bitrate_vs_ssim.png`、`bitrate_vs_vmaf.png`（300 dpi） |
 
 编码参数固定为 `libx265` + `preset medium` + `yuv420p` + `-frames:v 969` + `-fps_mode passthrough`，两遍编码（`pass=1` 写统计、`pass=2` 出片并加 `-tag:v hvc1`、`-movflags +faststart`）。每档编码完立即用 FFprobe 复核编码、分辨率、像素格式、帧率、帧数、时长（容差 0.05 s）。

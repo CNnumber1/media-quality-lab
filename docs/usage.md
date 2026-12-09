@@ -121,6 +121,8 @@ media-quality-lab: no command given
       media-quality-lab inspect --profile profiles/default.yaml
   check a profile without decoding any media:
       media-quality-lab profile validate <profile>
+  measure the HEVC bitrate ladder:
+      media-quality-lab export-ladder
   see every option:
       media-quality-lab --help
 ```
@@ -181,7 +183,54 @@ profile validate: FAILED: config/profiles/bad.yaml
 - `runtime:` 行是**运行时能力**（是否有视频流、能否跑 `blackdetect` 滤镜等），缺失时该条 check 记为 `not_applicable`/`blocked`，**不会**被判成 PASS，也不会因为 Profile 没写而报错；
 - 校验阶段**不会**因为 asset 不具备某项能力而失败——那是执行阶段的事，退出码 `1`/`3` 留给 `inspect`。
 
-## 5. 规则只来自 Profile
+## 5. 码率阶梯测量（`export-ladder`）
+
+体检回答的是"这条视频够不够格"，这个子命令回答的是另一类问题：**同一份母版压到不同码率，质量掉了多少**。它按清单逐档解码比对，是实验命令而不是配置命令——会真跑 FFmpeg，四档约几分钟。
+
+```powershell
+.\.venv\Scripts\python.exe -m media_quality_lab export-ladder
+# 可编辑安装后：
+media-quality-lab export-ladder
+```
+
+可选参数：
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `--manifest PATH` | `data/experiments/hevc_ladder_manifest.json` | 四档样本清单（含 `expected_frames`） |
+| `--reference PATH` | `data/reference/reference_720p_ffv1.mkv` | FFV1 无损母版，不入库 |
+| `--output DIR` | `data/experiments/quality_metrics/hevc_ladder_v1` | 输出目录，**必须不存在或为空** |
+| `--model NAME` | `vmaf_v0.6.1` | VMAF 模型 |
+| `--expected-frames N` | 取清单里的 `expected_frames` | 逐帧覆盖校验口径 |
+
+行为约定：
+
+- 母版或清单缺失、清单无样本、输出目录非空 → 直接退出（`2`），**不写任何文件、不覆盖任何文件**；
+- 每档先 FFprobe 对齐五项（宽、高、像素格式、帧率、帧数）与时长（容差 0.05 s），不一致即该档失败；
+- 每档每指标的逐帧数必须等于期望帧数，否则该指标判 `FAILED_VALIDATION`；
+- 单档单指标计算超时 1200 秒；
+- **不发明阈值**：报告只写测量值，没有 PASS / FAIL 判定，也没有"建议码率"。
+
+产出：
+
+| 文件 | 内容 |
+| --- | --- |
+| `quality_ladder_report.json` / `.csv` | 完整报告：每档 probe 结果、三项指标、逐帧统计日志路径 |
+| `ladder_summary.json` | 精简版：每档 target 码率与实测视频流码率、PSNR / SSIM / VMAF、`measurement_status` |
+
+`measurement_status` 只有两个取值：`MEASURED`（四档全部测量成功）与 `PARTIAL`（至少一档失败，失败档**保留在列表里**并标 `sample_status`，不删除）。
+
+退出码：
+
+| 退出码 | 含义 |
+| --- | --- |
+| `0` | 所有档位测量成功 |
+| `1` | 跑完了，但至少一档失败（失败档保留） |
+| `2` | 请求无法执行（清单 / 母版缺失、清单为空、输出目录非空），未写任何文件 |
+
+母版与四档样本都不入库，仓库里只有历史报告。重跑前需自备 `data/reference/reference_720p_ffv1.mkv`，并用 `scripts/generate_hevc_ladder.py` 生成本机样本。旧入口 `scripts/run_quality_ladder.py` 保留同名，内部转调本命令，参数不变。
+
+## 6. 规则只来自 Profile
 
 规则全部写在 Profile 里，仓库默认的一份是 `profiles/default.yaml`，共 18 条 check：
 
@@ -216,7 +265,7 @@ profile validate: FAILED: config/profiles/bad.yaml
 
 音频规则需要音频流：无声轨的素材会让 7 条音频与时序规则变成 `not_applicable`，该资产的 `execution_status` 因此为 `partial`。这是"前提不成立"，不是执行失败。
 
-## 6. `run_report.json` 的字段
+## 7. `run_report.json` 的字段
 
 顶层：
 
@@ -268,7 +317,7 @@ profile validate: FAILED: config/profiles/bad.yaml
 复核只需报告本身，不必依赖本工具：把该对象按 RFC 8785（JCS）序列化后取 SHA-256，应等于 `context.effective_config_sha256`。`params` 里写的是**合并 Registry 默认值之后**的实参，所以省略参数与显式写同样的默认值得到同一个摘要；改作者说明、`profile_id`、文档 hash 都不会改变它，改参数、阈值、`severity` 或 `registry_digest` 则一定改变。
 
 
-## 7. 异常检测的口径
+## 8. 异常检测的口径
 
 | 项目 | 默认参数 | 说明 |
 | --- | --- | --- |
@@ -277,10 +326,10 @@ profile validate: FAILED: config/profiles/bad.yaml
 | 模糊 `blurdetect` | 1 fps 抽样 | 无参考模糊指标，**不设通用合格阈值**，需结合分辨率与内容校准 |
 | 信号统计 `signalstats` | 1 fps 抽样 | 记录 YAVG/YMIN/YMAX/UAVG/VAVG 的统计值 |
 
-## 8. 测试
+## 9. 测试
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest          # 313 passed
+.\.venv\Scripts\python.exe -m pytest          # 492 passed
 .\.venv\Scripts\python.exe -m pytest -q tests\test_cli_inspect.py
 .\.venv\Scripts\python.exe -m pytest -q -m integration    # 只跑真实工具链用例
 ```
@@ -289,6 +338,7 @@ profile validate: FAILED: config/profiles/bad.yaml
 
 - `tests/test_cli_inspect.py`：`inspect` 的命令契约——Profile 必填、退出码 `0/1/2/3`、事件规则只测量、报告 JSON 可往返；
 - `tests/test_cli_profile_validate.py`：`profile validate` 的三阶段校验与错误定位；
+- `tests/test_cli_export_ladder.py`：`export-ladder` 的命令契约——拒绝覆盖、清单 / 母版缺失的 `2`、全成功 `0` / 有档失败 `1`、`ladder_summary.json` 不出现任何判定字段；
 - `tests/test_default_profile_migration.py`：`profiles/default.yaml` 与旧 `config/quality_rules.json` 的逐字段 parity（旧文件已归档到 `docs/migration/legacy_quality_rules.json`）；
 - `tests/test_check_publication_metadata.py`：发布卫生检查——编辑器注入的头部元数据与尾部声明必须被拦下，正文讨论 AIGC 不能被误报。
 
@@ -306,7 +356,7 @@ profile validate: FAILED: config/profiles/bad.yaml
 
 本地想让它提交前自动拦截，执行一次 `pre-commit install` 即可；规则不另存一份，仍由上面的脚本判定。
 
-## 9. 排错
+## 10. 排错
 
 | 现象 | 原因 | 处置 |
 | --- | --- | --- |

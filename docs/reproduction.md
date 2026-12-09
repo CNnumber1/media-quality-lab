@@ -61,12 +61,14 @@ ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_na
 ## 4. 第二步：计算 PSNR / SSIM / VMAF
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\run_quality_ladder.py
+.\.venv\Scripts\python.exe -m media_quality_lab export-ladder
+# 等价旧入口（保留同名，内部转调同一条命令）：
+# .\.venv\Scripts\python.exe scripts\run_quality_ladder.py
 ```
 
 - 前置：`hevc_ladder_manifest.json` 存在；`data/experiments/quality_metrics/hevc_ladder_v1/` 不存在或为空；
 - 每档在 `.../hevc_ladder_v1/<样本名>/` 下产出 6 个文件：`psnr_frames.log`、`psnr_ffmpeg.log`、`ssim_frames.log`、`ssim_ffmpeg.log`、`vmaf.json`、`vmaf_ffmpeg.log`；
-- 汇总：`quality_ladder_report.csv`（UTF-8 BOM，`summary` 按目标码率从高到低）与 `quality_ladder_report.json`；
+- 汇总：`quality_ladder_report.csv`（UTF-8 BOM，`summary` 按目标码率从高到低）、`quality_ladder_report.json`，以及给下游用的精简版 `ladder_summary.json`（每档 target / 实测码率与三项指标，失败档保留并标 `PARTIAL`）；
 - 报告中的 `stats_file` / `json_file` / `execution_log` 均为**仓库相对路径**，因此产物不含本机绝对路径，可直接入库。
 
 ## 5. 第三步：绘制质量曲线

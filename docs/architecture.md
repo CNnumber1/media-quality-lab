@@ -150,4 +150,4 @@ Markdown 用编辑器参与写作时，可能被回写头部 YAML 元数据（`A
 
 - **加一条规则**：在 `checks/` 里实现测量与判定 → 在 `rules/registry.py` 登记 rule_id、默认参数、依赖的测量值、默认 severity 与所需执行能力 → 在 `profiles/default.yaml` 显式列出并给 criteria / severity → 补测试。跳过 Registry 的 rule_id 会在 `profile validate` 阶段直接报 `UnknownRuleError`。
 - **加一种视频扩展名**：改 `core/scanner.py` 的 `VIDEO_EXTENSIONS`；若同时属于"允许上传格式"，还要改 Profile 里 `file.allowed_extension` 的 `allowed_extensions`（两者语义不同，不要混用）。
-- **加一个实验指标**：在 `scripts/run_quality_ladder.py` 增加一档滤镜调用与校验分支，并在 `plot_quality_ladder.py` 的强校验中登记新指标的 `*_status` 与帧数要求，否则绘图阶段会把不完整数据当有效结果。
+- **加一个实验指标**：在 `ladder/export.py` 的 `run_metric` / `evaluate_sample` 增加一档滤镜调用与校验分支（`scripts/run_quality_ladder.py` 只是转调 CLI 的向后兼容入口，不在那里写逻辑），并在 `scripts/plot_quality_ladder.py` 的强校验中登记新指标的 `*_status` 与帧数要求，否则绘图阶段会把不完整数据当有效结果。

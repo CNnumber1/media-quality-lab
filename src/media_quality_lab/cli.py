@@ -7,6 +7,9 @@ named profile:
   ``reports/<run_id>/run_report.json``. This is the only way to inspect media.
 * ``profile validate P`` - reads ``P`` and prints how it would run. It never
   invokes FFmpeg and never reads a video.
+* ``export-ladder`` - measures every rung of the HEVC bitrate ladder against the
+  lossless reference and writes the rung table plus a condensed ladder summary.
+  This is an experiment, not an inspection: it decodes and it takes minutes.
 
 Running with no subcommand is a usage error rather than an implicit batch run.
 The legacy batch pipeline - which read ``config/quality_rules.json`` and wrote
@@ -22,6 +25,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
+from .commands.export_ladder import DEFAULT_MODEL, run_export_ladder
 from .commands.inspect import run_inspect
 from .commands.profile import run_validate
 from .inspection.runner import EXIT_CONFIG_ERROR
@@ -33,6 +37,8 @@ NO_COMMAND_HINT = (
     "      media-quality-lab inspect --profile profiles/default.yaml\n"
     "  check a profile without decoding any media:\n"
     "      media-quality-lab profile validate <profile>\n"
+    "  measure the HEVC bitrate ladder:\n"
+    "      media-quality-lab export-ladder\n"
     "  see every option:\n"
     "      media-quality-lab --help"
 )
@@ -115,6 +121,54 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="identifier for this run; defaults to a UTC timestamp",
     )
+
+    ladder = subcommands.add_parser(
+        "export-ladder",
+        help="measure every rung of the bitrate ladder and write the reports",
+        description=(
+            "Measure the encoded rungs named by the ladder manifest against the lossless "
+            "reference: PSNR, SSIM and VMAF over every frame, plus the bitrate the container "
+            "actually carries. Writes quality_ladder_report.json/.csv and ladder_summary.json "
+            "into an empty output directory; a previous run is never overwritten. No quality "
+            "threshold is applied here - this command measures, a profile decides. Exit codes: "
+            "0 every rung measured, 1 a rung failed measurement, 2 the request could not be "
+            "honoured."
+        ),
+    )
+    ladder.add_argument(
+        "--manifest",
+        metavar="FILE",
+        default=None,
+        help="ladder manifest listing the encoded rungs (default: data/experiments/"
+        "hevc_ladder_manifest.json)",
+    )
+    ladder.add_argument(
+        "--reference",
+        metavar="FILE",
+        default=None,
+        help="lossless reference every rung is compared against (default: data/reference/"
+        "reference_720p_ffv1.mkv)",
+    )
+    ladder.add_argument(
+        "--output",
+        metavar="DIR",
+        default=None,
+        help="directory for the reports; must be empty or absent (default: data/experiments/"
+        "quality_metrics/hevc_ladder_v1)",
+    )
+    ladder.add_argument(
+        "--model",
+        metavar="MODEL",
+        default=DEFAULT_MODEL,
+        help=f"libvmaf model to use, pinned so a re-run stays comparable (default: {DEFAULT_MODEL})",
+    )
+    ladder.add_argument(
+        "--expected-frames",
+        metavar="N",
+        type=int,
+        default=None,
+        help="frame count every metric must cover; defaults to the manifest's own declaration",
+    )
     return parser
 
 
@@ -135,6 +189,15 @@ def cli(argv: Sequence[str] | None = None) -> int:
             input_dir=args.input,
             output_dir=args.output,
             run_id=args.run_id,
+        )
+
+    if args.command == "export-ladder":
+        return run_export_ladder(
+            manifest=args.manifest,
+            reference=args.reference,
+            output=args.output,
+            model=args.model,
+            expected_frames=args.expected_frames,
         )
 
     print(NO_COMMAND_HINT, file=sys.stderr)

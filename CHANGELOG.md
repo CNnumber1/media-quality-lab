@@ -43,7 +43,9 @@
 - **新增 `scripts/threshold_sensitivity.py`**：阈值仍归业务方，但"取某值会判掉多少条"可以由工具算。候选值取自观测分布分位点（默认 21 点），输出 `sensitivity.json` / `sensitivity.md`。三处显式设限：不输出建议值、不写回 Profile、`below` 阈值高于观测最大值这类全量不合格的边界要写进表里。
 - **新增 `docs/review/independent-review.md`**：两层复核的口径、数字、证据包状态、**不在复核范围内的项**（阈值合理性、感知类主观判定、RD 实验参考口径），以及可引用 / 不可引用表述各一组。
 - **新增 39 个用例**：`tests/test_perception_evidence_pack.py`、`tests/test_score_evidence_review.py`（合计 25）、`tests/test_threshold_sensitivity.py`（14），钉住案例选取顺序与去重、PSNR `inf` 解析、Wilson 区间数学口径、`below`/`above` 严格比较、缺测量不计分母、Markdown 不出现"建议阈值"。
-- **README 同步**：新增"结果可信度：两层复核"节（两层手段对照表、复核数字、为什么感知类不用重算充数）、核心能力表三行、文档导航、已知局限新增"复核范围"、入库边界说明复核产物随 `data/output/` 不入库且可按报告重新生成。
+- **新增 `export-ladder` 子命令，码率阶梯从"一次性脚本"变成可复用命令**：原来 `scripts/run_quality_ladder.py` 是 578 行的独立脚本，逻辑只能整段跑、结果只能整段看。现在测量逻辑搬到包内 `ladder/export.py`，CLI 只负责参数与退出码：`--manifest` / `--reference` / `--output` / `--model` / `--expected-frames` 全部可覆盖默认值。旧脚本名保留为**向后兼容 wrapper**，内部转调同一条命令，参数不变——避免 README、旧笔记和肌肉记忆三方漂移。新增两层输出：`quality_ladder_report.{json,csv}` 保留每档逐帧证据路径，`ladder_summary.json` 只留 target / 实测码率 + 三项指标 + `measurement_status`（`MEASURED` / `PARTIAL`），供下游播放与选档模拟直接消费。**仍然不发明阈值**：summary 里没有任何 pass / fail / verdict / acceptable 字段，失败档保留并标 `PARTIAL` 而不是删掉。退出码分三档：`0` 全成功、`1` 有档失败、`2` 请求无法执行（不写任何文件、不覆盖任何文件）。
+- **新增 `tests/test_cli_export_ladder.py`（16 个用例）**：钉住命令契约而不是滤镜数学——母版 / 清单缺失、清单为空、输出目录非空都必须退 `2` 且不写盘；全成功 `0`、一档失败仍 `1`；`format_ladder()` 必须把 target 码率与实测码率分开显示、缺失指标落 `n/a`、失败档不消失；`build_ladder_summary()` 断言 **不存在** `pass` / `fail` / `verdict` / `acceptable` / `threshold_met` 之类判定字段。
+- **README 同步**：新增"结果可信度：两层复核"节（两层手段对照表、复核数字、为什么感知类不用重算充数）与"重跑码率阶梯实验（`export-ladder`）"节（会真解码、默认路径、产出、退出码、旧入口说明）；核心能力表补复核三行与 `ladder_summary.json`；目录结构补 `export-ladder`；文档导航与入库边界同步（复核产物随 `data/output/` 不入库且可按报告重新生成）。
 
 ### 2. 验证数据
 
@@ -57,6 +59,11 @@ scripts/build_perception_evidence_pack.py                  →  18 案例（事�
 scripts/score_evidence_review.py                           →  18 例全部未复核，明确输出"无法计算确认率"
 scripts/threshold_sensitivity.py                           →  8/8 阈值可扫，200 条资产，输出 21 点影响面
 pytest（含本阶段新增 39 个用例）                            →  476 passed in 20.87s
+pytest（追加 export-ladder 的 16 个契约用例后）            →  492 passed in 21.73s
+pytest -q tests/test_cli_export_ladder.py                  →  16 passed
+media-quality-lab --help                                   →  列出 profile / inspect / export-ladder，exit 0
+export-ladder 四档真跑                                     →  未执行（本机 data/reference/ 缺 FFV1 母版，不入库）；
+                                                              guard rails 全部由单元测试与手工调用验证，未被伪造为"已跑通"
 ruff check src tests scripts examples conftest.py main.py →  All checks passed!
 scripts/check_publication_metadata.py                     →  21 Markdown file(s) clean, exit 0
 ```

@@ -61,7 +61,7 @@
 | 指标滤镜 | `shortest=1:repeatlast=0`，先 `settb=AVTB,setpts=N*TB*T` 对齐时间基 |
 | 校验 | 每点要求三指标逐帧数与源帧数**完全相等**，否则该点记为 `FAILED_VALIDATION` |
 
-时间基对齐方式与既有 `run_quality_ladder.py` 一致：两侧都先归一到 `AVTB` 再按帧序号重铺时间戳，
+时间基对齐方式与既有 `export-ladder`（`ladder/export.py`，旧名 `run_quality_ladder.py`）一致：两侧都先归一到 `AVTB` 再按帧序号重铺时间戳，
 避免因容器时间基差异导致 `shortest=1` 截帧、把"少比了几帧"误当成"质量更好"。
 
 ## 5. 运行方式

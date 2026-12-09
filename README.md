@@ -4,7 +4,7 @@
 
 对一批待上传视频做自动体检：解析媒体元数据、按**显式指定的 Profile** 判定每条规则、检出黑屏与冻结片段，产出可回溯的 JSON 运行报告；并对报告里的元数据类判定做**换路径独立复核**（独立 ffprobe 重算，逐值 / 逐判定比对）。实验侧以同一份无损母版为基准，量化 1000 → 180 kbps 四档码率下的 PSNR / SSIM / VMAF 变化；再以 6 段真实短视频做 H.264 / H.265 双编码器对照，给出等质量下的 BD-rate。
 
-Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另需 matplotlib）· `pytest` 476 passed
+Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另需 matplotlib）· `pytest` 492 passed
 
 ## 核心能力
 
@@ -14,7 +14,7 @@ Python 3.10+ · MIT License · 依赖仅 FFmpeg/FFprobe 与标准库（绘图另
 | Profile 质检 | `profiles/default.yaml`（或任一份 Profile） | 每条规则的测量值、判定条件、severity 与 findings |
 | 异常检测 | 两遍 FFmpeg 滤镜（全帧率 + 1 fps 抽样） | 黑屏/冻结事件明细、模糊分值、亮度与色度统计 |
 | 运行报告 | 上述三者 | `data/output/<run_id>/run_report.json`：本次运行的唯一权威结果 |
-| 码率梯度实验 | 一份 969 帧 FFV1 母版 | 四档 HEVC 样本、逐帧指标日志、`quality_ladder_report.{csv,json}`、三张质量曲线 |
+| 码率梯度实验 | 一份 969 帧 FFV1 母版 | 四档 HEVC 样本、逐帧指标日志、`quality_ladder_report.{csv,json}`、`ladder_summary.json`、三张质量曲线 |
 | 编码 RD 基准 | 6 段真实短视频 × 4 档码率 × 2 编码器 | 48 点结果、`codec_rd_points.csv`、`bdrate.json`、四张 RD / BD-rate 图 |
 | 独立复核（元数据类） | 一份 `run_report.json` + 原素材 | `recheck.json` / `recheck.md`：换 ffprobe 路径重算的值级与判定级一致率、分歧清单 |
 | 感知类证据包 | 一份 `run_report.json` + 原素材 | 截图 / 波形、`cases.csv` 人工工作单、`evidence.md` 逐案例页 |
@@ -139,6 +139,18 @@ Copy-Item config\toolchain.example.json config\toolchain.local.json
 .\.venv\Scripts\python.exe main.py profile validate profiles\default.yaml
 ```
 
+### 重跑码率阶梯实验（`export-ladder`）
+
+`export-ladder` 是实验命令，不是体检命令：它**会真解码**，四档跑几分钟，输出目录非空即拒绝覆盖。
+
+```powershell
+.\.venv\Scripts\python.exe -m media_quality_lab export-ladder
+# 可编辑安装后：media-quality-lab export-ladder
+# 默认读 data\experiments\hevc_ladder_manifest.json，写 data\experiments\quality_metrics\hevc_ladder_v1\
+```
+
+产出 `quality_ladder_report.csv` / `quality_ladder_report.json`（每档带逐帧证据路径）与 `ladder_summary.json`（每档 target / 实测码率、PSNR / SSIM / VMAF、`measurement_status`，失败档保留并标 `PARTIAL`）。无任何质量阈值，只测量。退出码：`0` 全部档位测量成功、`1` 完成但有档位失败、`2` 请求无法执行（未写任何文件）。旧入口 `scripts\run_quality_ladder.py` 保留原名，内部转调同一条命令，参数不变。
+
 想先确认 FFmpeg 能力是否够用（`libx265` / `libvmaf` / `psnr` / `ssim`）：
 
 ```powershell
@@ -169,7 +181,7 @@ print(outcome.report.quality_verdict, outcome.exit_code)
 MediaQualityLab/
 ├── main.py                     # 轻量启动器：注入 src/ 后转调 media_quality_lab.cli（子命令透传）
 ├── src/media_quality_lab/      # 包本体（src 布局）
-│   ├── cli.py                  # 命令行入口：inspect / profile validate，无子命令即用法错误
+│   ├── cli.py                  # 命令行入口：inspect / profile validate / export-ladder，无子命令即用法错误
 │   ├── paths.py                # 仓库级路径常量
 │   ├── commands/               # inspect 与 profile validate 的命令实现
 │   ├── checks/                 # 每条规则的执行器（probe 检查 / 事件检查）与运行时能力探测
@@ -210,7 +222,7 @@ MediaQualityLab/
 ## 开发与测试
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest            # 476 passed（integration 用例缺 FFmpeg 时 skip）
+.\.venv\Scripts\python.exe -m pytest            # 492 passed（integration 用例缺 FFmpeg 时 skip）
 .\.venv\Scripts\python.exe -m ruff check src tests scripts examples conftest.py main.py
 ```
 

@@ -50,7 +50,7 @@ python -m venv .venv
 ### 新增一种视频扩展名或实验指标
 
 - 扩展名：`core/scanner.VIDEO_EXTENSIONS`（能被扫描枚举）与 Profile 的 `allowed_extensions`（能否通过质检）语义不同，按需分别修改。
-- 实验指标：在 `scripts/run_quality_ladder.py` 增加调用与校验分支，并在 `scripts/plot_quality_ladder.py` 的强校验中登记新的 `*_status` 与帧数要求，否则绘图会把不完整数据当有效结果。
+- 实验指标：在 `src/media_quality_lab/ladder/export.py` 的 `run_metric` / `evaluate_sample` 增加调用与校验分支（`scripts/run_quality_ladder.py` 只是转调 CLI 的向后兼容入口），并在 `scripts/plot_quality_ladder.py` 的强校验中登记新的 `*_status` 与帧数要求，否则绘图会把不完整数据当有效结果。
 
 ## 4. 分支与提交信息
 
