@@ -1,0 +1,72 @@
+{
+  "experiment": "HEVC bitrate ladder on real KoNViD sources",
+  "reference": "5419510404_ffv1.mkv",
+  "source_sequence": "5419510404.mp4",
+  "encoder": "libx265",
+  "preset": "medium",
+  "pixel_format": "yuv420p",
+  "expected_frames": 200,
+  "expected_fps": "25/1",
+  "samples": [
+    {
+      "filename": "hevc_1500k_5419510404.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 1500,
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "25/1",
+      "frames": 200,
+      "duration_seconds": 8.0,
+      "size_bytes": 1399049,
+      "stream_bit_rate_bps": 1393239,
+      "container_bit_rate_bps": 1399049,
+      "estimated_container_bitrate_bps": 1399049
+    },
+    {
+      "filename": "hevc_1000k_5419510404.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 1000,
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "25/1",
+      "frames": 200,
+      "duration_seconds": 8.0,
+      "size_bytes": 941641,
+      "stream_bit_rate_bps": 935847,
+      "container_bit_rate_bps": 941641,
+      "estimated_container_bitrate_bps": 941641
+    },
+    {
+      "filename": "hevc_600k_5419510404.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 600,
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "25/1",
+      "frames": 200,
+      "duration_seconds": 8.0,
+      "size_bytes": 575392,
+      "stream_bit_rate_bps": 569599,
+      "container_bit_rate_bps": 575392,
+      "estimated_container_bitrate_bps": 575392
+    },
+    {
+      "filename": "hevc_300k_5419510404.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 300,
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "25/1",
+      "frames": 200,
+      "duration_seconds": 8.0,
+      "size_bytes": 294873,
+      "stream_bit_rate_bps": 289080,
+      "container_bit_rate_bps": 294873,
+      "estimated_container_bitrate_bps": 294873
+    }
+  ]
+}

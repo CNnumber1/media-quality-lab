@@ -1,0 +1,5 @@
+﻿filename,codec,target_video_bitrate_kbps,actual_container_bitrate_kbps,video_stream_bitrate_kbps,file_size_bytes,file_size_mb,duration_seconds,frames,psnr_status,psnr_average_db,psnr_frames,ssim_status,ssim_all,ssim_frames,vmaf_status,vmaf_model,vmaf_mean,vmaf_min,vmaf_max,vmaf_frames,sample_status
+hevc_1500k_6469679863.mp4,hevc,1500,1384.688,1378.304,1386073,1.386,8.008,240,SUCCESS,44.147219,240,SUCCESS,0.991253,240,SUCCESS,version=vmaf_v0.6.1,97.693561,92.740814,100.0,240,SUCCESS
+hevc_1000k_6469679863.mp4,hevc,1000,930.698,924.33,931629,0.932,8.008,240,SUCCESS,42.152147,240,SUCCESS,0.988222,240,SUCCESS,version=vmaf_v0.6.1,94.48607,87.249339,100.0,240,SUCCESS
+hevc_600k_6469679863.mp4,hevc,600,559.715,553.348,560275,0.56,8.008,240,SUCCESS,39.855352,240,SUCCESS,0.983082,240,SUCCESS,version=vmaf_v0.6.1,88.354421,79.845034,100.0,240,SUCCESS
+hevc_300k_6469679863.mp4,hevc,300,280.211,273.844,280491,0.28,8.008,240,SUCCESS,36.728357,240,SUCCESS,0.972825,240,SUCCESS,version=vmaf_v0.6.1,75.181216,63.829447,91.464413,240,SUCCESS

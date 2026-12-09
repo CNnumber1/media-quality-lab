@@ -1,0 +1,72 @@
+{
+  "experiment": "HEVC bitrate ladder on real KoNViD sources",
+  "reference": "6469679863_ffv1.mkv",
+  "source_sequence": "6469679863.mp4",
+  "encoder": "libx265",
+  "preset": "medium",
+  "pixel_format": "yuv420p",
+  "expected_frames": 240,
+  "expected_fps": "30000/1001",
+  "samples": [
+    {
+      "filename": "hevc_1500k_6469679863.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 1500,
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "30000/1001",
+      "frames": 240,
+      "duration_seconds": 8.008,
+      "size_bytes": 1386073,
+      "stream_bit_rate_bps": 1378304,
+      "container_bit_rate_bps": 1384688,
+      "estimated_container_bitrate_bps": 1384688
+    },
+    {
+      "filename": "hevc_1000k_6469679863.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 1000,
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "30000/1001",
+      "frames": 240,
+      "duration_seconds": 8.008,
+      "size_bytes": 931629,
+      "stream_bit_rate_bps": 924330,
+      "container_bit_rate_bps": 930698,
+      "estimated_container_bitrate_bps": 930698
+    },
+    {
+      "filename": "hevc_600k_6469679863.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 600,
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "30000/1001",
+      "frames": 240,
+      "duration_seconds": 8.008,
+      "size_bytes": 560275,
+      "stream_bit_rate_bps": 553348,
+      "container_bit_rate_bps": 559715,
+      "estimated_container_bitrate_bps": 559715
+    },
+    {
+      "filename": "hevc_300k_6469679863.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 300,
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "30000/1001",
+      "frames": 240,
+      "duration_seconds": 8.008,
+      "size_bytes": 280491,
+      "stream_bit_rate_bps": 273844,
+      "container_bit_rate_bps": 280210,
+      "estimated_container_bitrate_bps": 280211
+    }
+  ]
+}

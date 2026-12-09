@@ -1,0 +1,43 @@
+
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'data/experiments/konvid_ladder_v1/hevc_300k_10008004183.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2mp41
+    encoder         : Lavf62.0.102
+  Duration: 00:00:08.00, start: 0.000000, bitrate: 284 kb/s
+  Stream #0:0[0x1](eng): Video: hevc (Main) (hvc1 / 0x31637668), yuv420p(tv, progressive), 960x540 [SAR 1:1 DAR 16:9], 278 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      vendor_id       : [0][0][0][0]
+      encoder         : Lavc62.3.101 libx265
+Input #1, matroska,webm, from 'data/reference/konvid_ladder_v1/10008004183_ffv1.mkv':
+  Metadata:
+    COMPATIBLE_BRANDS: isomiso2avc1mp41
+    MAJOR_BRAND     : isom
+    MINOR_VERSION   : 512
+    ENCODER         : Lavf62.0.102
+  Duration: 00:00:08.00, start: 0.000000, bitrate: 41162 kb/s
+  Stream #1:0(eng): Video: ffv1 (FFV1 / 0x31564646), yuv420p(tv, progressive), 960x540, SAR 1:1 DAR 16:9, 25 fps, 25 tbr, 1k tbn (default)
+    Metadata:
+      ENCODER         : Lavc62.3.101 ffv1
+      HANDLER_NAME    : VideoHandler
+      VENDOR_ID       : [0][0][0][0]
+      DURATION        : 00:00:08.000000000
+Stream mapping:
+  Stream #0:0 (hevc) -> settb:default
+  Stream #1:0 (ffv1) -> settb:default
+  ssim:default -> Stream #0:0 (wrapped_avframe)
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2mp41
+    encoder         : Lavf62.0.102
+  Stream #0:0: Video: wrapped_avframe, yuv420p(tv, progressive), 960x540 [SAR 1:1 DAR 16:9], q=2-31, 200 kb/s, 25 fps, 25 tbn
+    Metadata:
+      encoder         : Lavc62.3.101 wrapped_avframe
+[Parsed_ssim_4 @ 00000182d4adce00] SSIM Y:0.887711 (9.496612) U:0.932784 (11.725282) V:0.938623 (12.119950) All:0.903708 (10.164110)
+[out#0/null @ 00000182d2dd4bc0] video:81KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  200 fps=0.0 q=-0.0 Lsize=N/A time=00:00:08.00 bitrate=N/A speed=23.8x elapsed=0:00:00.33    

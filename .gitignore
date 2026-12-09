@@ -36,6 +36,9 @@ data/experiments/passlogs/
 # 编码 RD 基准：失真有损样本（含实际画面）与两遍编码统计文件
 data/experiments/codec_rd_v1/points/*/*/dist.mp4
 data/experiments/codec_rd_v1/passlogs/
+# 真实序列阶梯：四档 HEVC 样本（含实际画面）与编码过程日志
+data/experiments/konvid_ladder_v1/*.mp4
+data/experiments/konvid_ladder_v1/logs/
 # 早期试点实验输出
 data/experiments/quality_metrics/pilot_hevc_500k/
 data/experiments/quality_metrics/pilot_hevc_500k_v2/

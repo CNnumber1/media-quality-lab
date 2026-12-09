@@ -1,0 +1,72 @@
+{
+  "experiment": "HEVC bitrate ladder quality assessment",
+  "source_report": "data/experiments/quality_metrics/konvid_ladder_v1/5419510404/quality_ladder_report.json",
+  "vmaf_model": "version=vmaf_v0.6.1",
+  "expected_frames": 200,
+  "reference": {
+    "codec": "ffv1",
+    "width": 960,
+    "height": 540,
+    "fps": "25/1",
+    "frames": 200
+  },
+  "measurement_status": "MEASURED",
+  "rungs": [
+    {
+      "level": 1,
+      "filename": "hevc_1500k_5419510404.mp4",
+      "target_video_bitrate_kbps": 1500,
+      "measured_video_bitrate_kbps": 1393.239,
+      "measured_container_bitrate_kbps": 1399.049,
+      "duration_seconds": 8.0,
+      "frames": 200,
+      "psnr_average_db": 43.551454,
+      "ssim_all": 0.985401,
+      "vmaf_mean": 95.980867,
+      "vmaf_min": 90.440661,
+      "sample_status": "SUCCESS"
+    },
+    {
+      "level": 2,
+      "filename": "hevc_1000k_5419510404.mp4",
+      "target_video_bitrate_kbps": 1000,
+      "measured_video_bitrate_kbps": 935.847,
+      "measured_container_bitrate_kbps": 941.641,
+      "duration_seconds": 8.0,
+      "frames": 200,
+      "psnr_average_db": 41.563621,
+      "ssim_all": 0.981,
+      "vmaf_mean": 93.080071,
+      "vmaf_min": 85.720935,
+      "sample_status": "SUCCESS"
+    },
+    {
+      "level": 3,
+      "filename": "hevc_600k_5419510404.mp4",
+      "target_video_bitrate_kbps": 600,
+      "measured_video_bitrate_kbps": 569.599,
+      "measured_container_bitrate_kbps": 575.392,
+      "duration_seconds": 8.0,
+      "frames": 200,
+      "psnr_average_db": 39.355523,
+      "ssim_all": 0.974767,
+      "vmaf_mean": 88.66871,
+      "vmaf_min": 75.367486,
+      "sample_status": "SUCCESS"
+    },
+    {
+      "level": 4,
+      "filename": "hevc_300k_5419510404.mp4",
+      "target_video_bitrate_kbps": 300,
+      "measured_video_bitrate_kbps": 289.08,
+      "measured_container_bitrate_kbps": 294.873,
+      "duration_seconds": 8.0,
+      "frames": 200,
+      "psnr_average_db": 36.91457,
+      "ssim_all": 0.965595,
+      "vmaf_mean": 81.186301,
+      "vmaf_min": 62.945432,
+      "sample_status": "SUCCESS"
+    }
+  ]
+}

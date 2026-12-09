@@ -1,0 +1,43 @@
+
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'data/experiments/konvid_ladder_v1/hevc_600k_6469679863.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2mp41
+    encoder         : Lavf62.0.102
+  Duration: 00:00:08.01, start: 0.000000, bitrate: 559 kb/s
+  Stream #0:0[0x1](eng): Video: hevc (Main) (hvc1 / 0x31637668), yuv420p(tv, progressive), 960x540 [SAR 1:1 DAR 16:9], 553 kb/s, 29.97 fps, 29.97 tbr, 30k tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      vendor_id       : [0][0][0][0]
+      encoder         : Lavc62.3.101 libx265
+Input #1, matroska,webm, from 'data/reference/konvid_ladder_v1/6469679863_ffv1.mkv':
+  Metadata:
+    COMPATIBLE_BRANDS: isomiso2avc1mp41
+    MAJOR_BRAND     : isom
+    MINOR_VERSION   : 512
+    ENCODER         : Lavf62.0.102
+  Duration: 00:00:08.01, start: 0.000000, bitrate: 20531 kb/s
+  Stream #1:0(eng): Video: ffv1 (FFV1 / 0x31564646), yuv420p(tv, progressive), 960x540, SAR 1:1 DAR 16:9, 29.97 fps, 29.97 tbr, 1k tbn (default)
+    Metadata:
+      ENCODER         : Lavc62.3.101 ffv1
+      HANDLER_NAME    : VideoHandler
+      VENDOR_ID       : [0][0][0][0]
+      DURATION        : 00:00:08.008000000
+Stream mapping:
+  Stream #0:0 (hevc) -> settb:default
+  Stream #1:0 (ffv1) -> settb:default
+  psnr:default -> Stream #0:0 (wrapped_avframe)
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2mp41
+    encoder         : Lavf62.0.102
+  Stream #0:0: Video: wrapped_avframe, yuv420p(tv, progressive), 960x540 [SAR 1:1 DAR 16:9], q=2-31, 200 kb/s, 29.97 fps, 29.97 tbn
+    Metadata:
+      encoder         : Lavc62.3.101 wrapped_avframe
+[Parsed_psnr_4 @ 0000012954f71bc0] PSNR y:38.579160 u:45.389348 v:44.365229 average:39.855352 min:38.371553 max:41.732661
+[out#0/null @ 000001295282ea40] video:98KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  240 fps=0.0 q=-0.0 Lsize=N/A time=00:00:08.00 bitrate=N/A speed=31.5x elapsed=0:00:00.25    

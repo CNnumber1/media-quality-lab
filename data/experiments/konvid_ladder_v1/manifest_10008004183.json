@@ -1,0 +1,72 @@
+{
+  "experiment": "HEVC bitrate ladder on real KoNViD sources",
+  "reference": "10008004183_ffv1.mkv",
+  "source_sequence": "10008004183.mp4",
+  "encoder": "libx265",
+  "preset": "medium",
+  "pixel_format": "yuv420p",
+  "expected_frames": 200,
+  "expected_fps": "25/1",
+  "samples": [
+    {
+      "filename": "hevc_1500k_10008004183.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 1500,
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "25/1",
+      "frames": 200,
+      "duration_seconds": 8.0,
+      "size_bytes": 1381295,
+      "stream_bit_rate_bps": 1375349,
+      "container_bit_rate_bps": 1381295,
+      "estimated_container_bitrate_bps": 1381295
+    },
+    {
+      "filename": "hevc_1000k_10008004183.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 1000,
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "25/1",
+      "frames": 200,
+      "duration_seconds": 8.0,
+      "size_bytes": 929824,
+      "stream_bit_rate_bps": 923894,
+      "container_bit_rate_bps": 929824,
+      "estimated_container_bitrate_bps": 929824
+    },
+    {
+      "filename": "hevc_600k_10008004183.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 600,
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "25/1",
+      "frames": 200,
+      "duration_seconds": 8.0,
+      "size_bytes": 559310,
+      "stream_bit_rate_bps": 553381,
+      "container_bit_rate_bps": 559310,
+      "estimated_container_bitrate_bps": 559310
+    },
+    {
+      "filename": "hevc_300k_10008004183.mp4",
+      "codec": "hevc",
+      "target_video_bitrate_kbps": 300,
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "25/1",
+      "frames": 200,
+      "duration_seconds": 8.0,
+      "size_bytes": 284506,
+      "stream_bit_rate_bps": 278577,
+      "container_bit_rate_bps": 284506,
+      "estimated_container_bitrate_bps": 284506
+    }
+  ]
+}

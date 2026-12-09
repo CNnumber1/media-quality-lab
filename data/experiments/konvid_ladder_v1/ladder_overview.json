@@ -1,0 +1,109 @@
+{
+  "experiment": "konvid_ladder_v1",
+  "description": "HEVC bitrate ladder measured on six real KoNViD-1k sources, each against its own FFV1 lossless master",
+  "encoder": "libx265",
+  "preset": "medium",
+  "pix_fmt": "yuv420p",
+  "vmaf_model": "version=vmaf_v0.6.1",
+  "target_bitrates_kbps": [
+    1500,
+    1000,
+    600,
+    300
+  ],
+  "thresholds": "none (measurement only)",
+  "source": "codec_rd_v1",
+  "totals": {
+    "sequences": 6,
+    "rungs": 24,
+    "success": 24
+  },
+  "sequences": [
+    {
+      "sequence": "10008004183.mp4",
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "frames": 200,
+      "duration_seconds": 8.0
+    },
+    {
+      "sequence": "4265466447.mp4",
+      "width": 960,
+      "height": 540,
+      "fps": "24/1",
+      "frames": 192,
+      "duration_seconds": 8.0
+    },
+    {
+      "sequence": "5419510404.mp4",
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "frames": 200,
+      "duration_seconds": 8.0
+    },
+    {
+      "sequence": "6469679863.mp4",
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "frames": 240,
+      "duration_seconds": 8.008
+    },
+    {
+      "sequence": "8152764264.mp4",
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "frames": 240,
+      "duration_seconds": 8.008
+    },
+    {
+      "sequence": "9812351333.mp4",
+      "width": 960,
+      "height": 540,
+      "fps": "2997/100",
+      "frames": 240,
+      "duration_seconds": 8.008008
+    }
+  ],
+  "by_target_bitrate": {
+    "1500": {
+      "sequences": 6,
+      "container_bitrate_kbps_mean": 1383.483,
+      "psnr_db_mean": 42.4533,
+      "ssim_mean": 0.978455,
+      "vmaf_mean": 95.0488,
+      "vmaf_min": 86.601,
+      "vmaf_max": 99.087
+    },
+    "1000": {
+      "sequences": 6,
+      "container_bitrate_kbps_mean": 927.991,
+      "psnr_db_mean": 40.6284,
+      "ssim_mean": 0.970174,
+      "vmaf_mean": 90.5199,
+      "vmaf_min": 80.2699,
+      "vmaf_max": 97.3237
+    },
+    "600": {
+      "sequences": 6,
+      "container_bitrate_kbps_mean": 560.317,
+      "psnr_db_mean": 38.439,
+      "ssim_mean": 0.95601,
+      "vmaf_mean": 82.3155,
+      "vmaf_min": 69.5668,
+      "vmaf_max": 91.9137
+    },
+    "300": {
+      "sequences": 6,
+      "container_bitrate_kbps_mean": 284.089,
+      "psnr_db_mean": 35.6327,
+      "ssim_mean": 0.929834,
+      "vmaf_mean": 66.9814,
+      "vmaf_min": 49.7893,
+      "vmaf_max": 81.1863
+    }
+  }
+}
