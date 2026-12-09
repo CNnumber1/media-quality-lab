@@ -1,0 +1,59 @@
+{
+  "per_sequence": {
+    "10008004183.mp4": {
+      "vmaf": -18.8156,
+      "psnr": -10.7891,
+      "ssim": -8.5319
+    },
+    "4265466447.mp4": {
+      "vmaf": -17.9068,
+      "psnr": -10.4894,
+      "ssim": -1.6476
+    },
+    "5419510404.mp4": {
+      "vmaf": 0.2956,
+      "psnr": -18.4166,
+      "ssim": 76.3372
+    },
+    "6469679863.mp4": {
+      "vmaf": -13.8225,
+      "psnr": -18.0946,
+      "ssim": 10.4614
+    },
+    "8152764264.mp4": {
+      "vmaf": -28.0572,
+      "psnr": -33.7167,
+      "ssim": -27.528
+    },
+    "9812351333.mp4": {
+      "vmaf": -14.7898,
+      "psnr": -13.7806,
+      "ssim": -6.6213
+    }
+  },
+  "summary": {
+    "vmaf": {
+      "sequences": 6,
+      "mean_bdrate_percent": -15.516,
+      "median_bdrate_percent": -16.3483,
+      "min_bdrate_percent": -28.0572,
+      "max_bdrate_percent": 0.2956
+    },
+    "psnr": {
+      "sequences": 6,
+      "mean_bdrate_percent": -17.5478,
+      "median_bdrate_percent": -15.9376,
+      "min_bdrate_percent": -33.7167,
+      "max_bdrate_percent": -10.4894
+    },
+    "ssim": {
+      "sequences": 6,
+      "mean_bdrate_percent": 7.0783,
+      "median_bdrate_percent": -4.1345,
+      "min_bdrate_percent": -27.528,
+      "max_bdrate_percent": 76.3372
+    }
+  },
+  "comparison": "libx265 vs libx264",
+  "negative_means_test_uses_less_bitrate": true
+}

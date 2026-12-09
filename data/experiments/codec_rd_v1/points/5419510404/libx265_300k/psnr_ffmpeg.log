@@ -1,0 +1,41 @@
+
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'D:\proj\7.实习项目\1.项目\1.MediaQualityLab\data\experiments\codec_rd_v1\points\5419510404\libx265_300k\dist.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2mp41
+    encoder         : Lavf62.0.102
+  Duration: 00:00:08.00, start: 0.000000, bitrate: 294 kb/s
+  Stream #0:0[0x1](eng): Video: hevc (Main) (hvc1 / 0x31637668), yuv420p(tv, progressive), 960x540 [SAR 1:1 DAR 16:9], 289 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      vendor_id       : [0][0][0][0]
+      encoder         : Lavc62.3.101 libx265
+Input #1, mov,mp4,m4a,3gp,3g2,mj2, from 'D:\proj\7.实习项目\1.项目\1.MediaQualityLab\data\input\datasets\konvid-1k\5419510404.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf56.25.101
+  Duration: 00:00:08.00, start: 0.000000, bitrate: 1569 kb/s
+  Stream #1:0[0x1](eng): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 960x540 [SAR 1:1 DAR 16:9], 1566 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      vendor_id       : [0][0][0][0]
+Stream mapping:
+  Stream #0:0 (hevc) -> settb:default
+  Stream #1:0 (h264) -> settb:default
+  psnr:default -> Stream #0:0 (wrapped_avframe)
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2mp41
+    encoder         : Lavf62.0.102
+  Stream #0:0: Video: wrapped_avframe, yuv420p(tv, progressive), 960x540 [SAR 1:1 DAR 16:9], q=2-31, 200 kb/s, 25 fps, 25 tbn
+    Metadata:
+      encoder         : Lavc62.3.101 wrapped_avframe
+[Parsed_psnr_4 @ 000001eff1bd4cc0] PSNR y:36.314109 u:39.901647 v:37.351845 average:36.914570 min:35.359779 max:41.443516
+[out#0/null @ 000001efeff76800] video:81KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  200 fps=0.0 q=-0.0 Lsize=N/A time=00:00:00.04 bitrate=N/A speed=0.355x elapsed=0:00:00.11    

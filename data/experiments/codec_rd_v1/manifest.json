@@ -1,0 +1,100 @@
+{
+  "experiment": "codec RD benchmark (x264 vs x265)",
+  "dataset": "data/input/datasets/konvid-1k",
+  "reference_policy": "konvid-1k 源文件本身作为参考（已压缩件，非无损母版）",
+  "selection_rule": "按相对路径排序后等距抽样，见 selection",
+  "selection_count": 6,
+  "selection": [
+    {
+      "filename": "10008004183.mp4",
+      "path": "data/input/datasets/konvid-1k/10008004183.mp4",
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "25/1",
+      "frames": 200,
+      "duration_seconds": 8.0,
+      "source_bitrate_kbps": 2057.36
+    },
+    {
+      "filename": "4265466447.mp4",
+      "path": "data/input/datasets/konvid-1k/4265466447.mp4",
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "24/1",
+      "frames": 192,
+      "duration_seconds": 8.0,
+      "source_bitrate_kbps": 1884.298
+    },
+    {
+      "filename": "5419510404.mp4",
+      "path": "data/input/datasets/konvid-1k/5419510404.mp4",
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "25/1",
+      "frames": 200,
+      "duration_seconds": 8.0,
+      "source_bitrate_kbps": 1566.33
+    },
+    {
+      "filename": "6469679863.mp4",
+      "path": "data/input/datasets/konvid-1k/6469679863.mp4",
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "30000/1001",
+      "frames": 240,
+      "duration_seconds": 8.008,
+      "source_bitrate_kbps": 1507.646
+    },
+    {
+      "filename": "8152764264.mp4",
+      "path": "data/input/datasets/konvid-1k/8152764264.mp4",
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "30000/1001",
+      "frames": 240,
+      "duration_seconds": 8.008,
+      "source_bitrate_kbps": 1562.561
+    },
+    {
+      "filename": "9812351333.mp4",
+      "path": "data/input/datasets/konvid-1k/9812351333.mp4",
+      "width": 960,
+      "height": 540,
+      "pixel_format": "yuv420p",
+      "fps": "2997/100",
+      "frames": 240,
+      "duration_seconds": 8.008,
+      "source_bitrate_kbps": 2939.207
+    }
+  ],
+  "codecs": [
+    "libx264",
+    "libx265"
+  ],
+  "bitrates_kbps": [
+    1500,
+    1000,
+    600,
+    300
+  ],
+  "preset": "medium",
+  "pixel_format": "yuv420p",
+  "vmaf_model": "version=vmaf_v0.6.1",
+  "two_pass": true,
+  "toolchain": {
+    "ffmpeg": {
+      "path": "D:\\test\\ffmpeg-2025-05-15-git-12b853530a-essentials_build\\ffmpeg-2025-05-15-git-12b853530a-essentials_build\\bin\\ffmpeg.exe",
+      "version": "ffmpeg version 2025-05-15-git-12b853530a-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers"
+    },
+    "ffprobe": {
+      "path": "D:\\test\\ffmpeg-2025-05-15-git-12b853530a-essentials_build\\ffmpeg-2025-05-15-git-12b853530a-essentials_build\\bin\\ffprobe.exe",
+      "version": "ffprobe version 2025-05-15-git-12b853530a-essentials_build-www.gyan.dev Copyright (c) 2007-2025 the FFmpeg developers"
+    }
+  },
+  "points": []
+}

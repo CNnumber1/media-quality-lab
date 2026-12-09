@@ -1,0 +1,38 @@
+{
+  "key": "10008004183__libx265__1500k",
+  "sequence": "10008004183.mp4",
+  "codec": "libx265",
+  "target_bitrate_kbps": 1500,
+  "status": "SUCCESS",
+  "actual_container_bitrate_kbps": 1381.295,
+  "video_stream_bitrate_kbps": 1375.349,
+  "file_size_bytes": 1381295,
+  "file_size_mb": 1.317,
+  "frames": 200,
+  "width": 960,
+  "height": 540,
+  "fps": "25/1",
+  "encode_seconds": 5.585,
+  "encode_seconds_pass1": 2.707,
+  "encode_seconds_pass2": 2.878,
+  "metrics": {
+    "psnr": {
+      "status": "SUCCESS",
+      "average_db": 41.536015,
+      "frames": 200
+    },
+    "ssim": {
+      "status": "SUCCESS",
+      "all": 0.970594,
+      "frames": 200
+    },
+    "vmaf": {
+      "status": "SUCCESS",
+      "mean": 86.600961,
+      "min": 78.32208,
+      "max": 94.35977,
+      "frames": 200,
+      "model": "version=vmaf_v0.6.1"
+    }
+  }
+}

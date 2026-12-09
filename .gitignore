@@ -33,6 +33,9 @@ venv/
 data/experiments/*.mp4
 # x265 两遍编码的统计文件
 data/experiments/passlogs/
+# 编码 RD 基准：失真有损样本（含实际画面）与两遍编码统计文件
+data/experiments/codec_rd_v1/points/*/*/dist.mp4
+data/experiments/codec_rd_v1/passlogs/
 # 早期试点实验输出
 data/experiments/quality_metrics/pilot_hevc_500k/
 data/experiments/quality_metrics/pilot_hevc_500k_v2/

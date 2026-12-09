@@ -1,0 +1,1832 @@
+{
+  "points_total": 48,
+  "points_success": 48,
+  "points_failed": 0,
+  "failed_keys": [],
+  "points": [
+    {
+      "key": "10008004183__libx264__1500k",
+      "sequence": "10008004183.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 1500,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1512.254,
+      "video_stream_bitrate_kbps": 1509.164,
+      "file_size_bytes": 1512254,
+      "file_size_mb": 1.442,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 1.082,
+      "encode_seconds_pass1": 0.443,
+      "encode_seconds_pass2": 0.639,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 42.774636,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.978943,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 89.16767,
+          "min": 84.353797,
+          "max": 94.634581,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "10008004183__libx264__1000k",
+      "sequence": "10008004183.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 1000,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1013.13,
+      "video_stream_bitrate_kbps": 1010.055,
+      "file_size_bytes": 1013130,
+      "file_size_mb": 0.966,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 0.965,
+      "encode_seconds_pass1": 0.398,
+      "encode_seconds_pass2": 0.567,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 40.207756,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.964353,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 80.710354,
+          "min": 74.27866,
+          "max": 90.420214,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "10008004183__libx264__600k",
+      "sequence": "10008004183.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 600,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 617.59,
+      "video_stream_bitrate_kbps": 614.515,
+      "file_size_bytes": 617590,
+      "file_size_mb": 0.589,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 0.889,
+      "encode_seconds_pass1": 0.412,
+      "encode_seconds_pass2": 0.477,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 37.626996,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.939785,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 65.938309,
+          "min": 53.682718,
+          "max": 81.420058,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "10008004183__libx264__300k",
+      "sequence": "10008004183.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 300,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 317.091,
+      "video_stream_bitrate_kbps": 314.016,
+      "file_size_bytes": 317091,
+      "file_size_mb": 0.302,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 0.778,
+      "encode_seconds_pass1": 0.402,
+      "encode_seconds_pass2": 0.376,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 34.519111,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.892799,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 39.172167,
+          "min": 22.12446,
+          "max": 66.363828,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "10008004183__libx265__1500k",
+      "sequence": "10008004183.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 1500,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1381.295,
+      "video_stream_bitrate_kbps": 1375.349,
+      "file_size_bytes": 1381295,
+      "file_size_mb": 1.317,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 5.585,
+      "encode_seconds_pass1": 2.707,
+      "encode_seconds_pass2": 2.878,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 41.536015,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.970594,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 86.600961,
+          "min": 78.32208,
+          "max": 94.35977,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "10008004183__libx265__1000k",
+      "sequence": "10008004183.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 1000,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 929.824,
+      "video_stream_bitrate_kbps": 923.894,
+      "file_size_bytes": 929824,
+      "file_size_mb": 0.887,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 4.711,
+      "encode_seconds_pass1": 2.282,
+      "encode_seconds_pass2": 2.429,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 39.876908,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.959158,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 80.269863,
+          "min": 70.748542,
+          "max": 92.336266,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "10008004183__libx265__600k",
+      "sequence": "10008004183.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 600,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 559.31,
+      "video_stream_bitrate_kbps": 553.381,
+      "file_size_bytes": 559310,
+      "file_size_mb": 0.533,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 3.902,
+      "encode_seconds_pass1": 1.906,
+      "encode_seconds_pass2": 1.996,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 37.849231,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.939126,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 69.566849,
+          "min": 55.276819,
+          "max": 86.696818,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "10008004183__libx265__300k",
+      "sequence": "10008004183.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 300,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 284.506,
+      "video_stream_bitrate_kbps": 278.577,
+      "file_size_bytes": 284506,
+      "file_size_mb": 0.271,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 3.073,
+      "encode_seconds_pass1": 1.515,
+      "encode_seconds_pass2": 1.558,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 35.411237,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.903708,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 51.230589,
+          "min": 33.327415,
+          "max": 76.883989,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "4265466447__libx264__1500k",
+      "sequence": "4265466447.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 1500,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1509.367,
+      "video_stream_bitrate_kbps": 1506.661,
+      "file_size_bytes": 1509367,
+      "file_size_mb": 1.439,
+      "frames": 192,
+      "width": 960,
+      "height": 540,
+      "fps": "24/1",
+      "encode_seconds": 1.06,
+      "encode_seconds_pass1": 0.402,
+      "encode_seconds_pass2": 0.657,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 43.744822,
+          "frames": 192
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.982633,
+          "frames": 192
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 97.987914,
+          "min": 91.588231,
+          "max": 100.0,
+          "frames": 192,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "4265466447__libx264__1000k",
+      "sequence": "4265466447.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 1000,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1009.09,
+      "video_stream_bitrate_kbps": 1006.399,
+      "file_size_bytes": 1009090,
+      "file_size_mb": 0.962,
+      "frames": 192,
+      "width": 960,
+      "height": 540,
+      "fps": "24/1",
+      "encode_seconds": 1.007,
+      "encode_seconds_pass1": 0.417,
+      "encode_seconds_pass2": 0.59,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 41.205311,
+          "frames": 192
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.970812,
+          "frames": 192
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 92.272032,
+          "min": 86.665537,
+          "max": 100.0,
+          "frames": 192,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "4265466447__libx264__600k",
+      "sequence": "4265466447.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 600,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 612.778,
+      "video_stream_bitrate_kbps": 610.087,
+      "file_size_bytes": 612778,
+      "file_size_mb": 0.584,
+      "frames": 192,
+      "width": 960,
+      "height": 540,
+      "fps": "24/1",
+      "encode_seconds": 0.943,
+      "encode_seconds_pass1": 0.421,
+      "encode_seconds_pass2": 0.522,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 38.764555,
+          "frames": 192
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.951057,
+          "frames": 192
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 81.633585,
+          "min": 74.410712,
+          "max": 91.355666,
+          "frames": 192,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "4265466447__libx264__300k",
+      "sequence": "4265466447.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 300,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 312.271,
+      "video_stream_bitrate_kbps": 309.58,
+      "file_size_bytes": 312271,
+      "file_size_mb": 0.298,
+      "frames": 192,
+      "width": 960,
+      "height": 540,
+      "fps": "24/1",
+      "encode_seconds": 0.766,
+      "encode_seconds_pass1": 0.388,
+      "encode_seconds_pass2": 0.377,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 35.303285,
+          "frames": 192
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.902768,
+          "frames": 192
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 58.150272,
+          "min": 44.002434,
+          "max": 72.867895,
+          "frames": 192,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "4265466447__libx265__1500k",
+      "sequence": "4265466447.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 1500,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1366.726,
+      "video_stream_bitrate_kbps": 1360.98,
+      "file_size_bytes": 1366726,
+      "file_size_mb": 1.303,
+      "frames": 192,
+      "width": 960,
+      "height": 540,
+      "fps": "24/1",
+      "encode_seconds": 5.235,
+      "encode_seconds_pass1": 2.519,
+      "encode_seconds_pass2": 2.716,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 42.538866,
+          "frames": 192
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.973634,
+          "frames": 192
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 96.496374,
+          "min": 88.423963,
+          "max": 100.0,
+          "frames": 192,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "4265466447__libx265__1000k",
+      "sequence": "4265466447.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 1000,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 912.42,
+      "video_stream_bitrate_kbps": 906.69,
+      "file_size_bytes": 912420,
+      "file_size_mb": 0.87,
+      "frames": 192,
+      "width": 960,
+      "height": 540,
+      "fps": "24/1",
+      "encode_seconds": 4.569,
+      "encode_seconds_pass1": 2.189,
+      "encode_seconds_pass2": 2.379,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 40.849711,
+          "frames": 192
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.963133,
+          "frames": 192
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 91.949497,
+          "min": 83.66671,
+          "max": 100.0,
+          "frames": 192,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "4265466447__libx265__600k",
+      "sequence": "4265466447.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 600,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 550.911,
+      "video_stream_bitrate_kbps": 545.182,
+      "file_size_bytes": 550911,
+      "file_size_mb": 0.525,
+      "frames": 192,
+      "width": 960,
+      "height": 540,
+      "fps": "24/1",
+      "encode_seconds": 3.994,
+      "encode_seconds_pass1": 1.952,
+      "encode_seconds_pass2": 2.042,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 38.862079,
+          "frames": 192
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.945569,
+          "frames": 192
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 83.526185,
+          "min": 72.196092,
+          "max": 100.0,
+          "frames": 192,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "4265466447__libx265__300k",
+      "sequence": "4265466447.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 300,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 277.537,
+      "video_stream_bitrate_kbps": 271.808,
+      "file_size_bytes": 277537,
+      "file_size_mb": 0.265,
+      "frames": 192,
+      "width": 960,
+      "height": 540,
+      "fps": "24/1",
+      "encode_seconds": 3.353,
+      "encode_seconds_pass1": 1.685,
+      "encode_seconds_pass2": 1.668,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 36.382103,
+          "frames": 192
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.913164,
+          "frames": 192
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 68.421802,
+          "min": 57.495058,
+          "max": 90.894118,
+          "frames": 192,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "5419510404__libx264__1500k",
+      "sequence": "5419510404.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 1500,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1513.266,
+      "video_stream_bitrate_kbps": 1510.011,
+      "file_size_bytes": 1513266,
+      "file_size_mb": 1.443,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 0.969,
+      "encode_seconds_pass1": 0.371,
+      "encode_seconds_pass2": 0.597,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 43.890874,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.990553,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 96.898714,
+          "min": 93.135488,
+          "max": 100.0,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "5419510404__libx264__1000k",
+      "sequence": "5419510404.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 1000,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1007.269,
+      "video_stream_bitrate_kbps": 1004.031,
+      "file_size_bytes": 1007269,
+      "file_size_mb": 0.961,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 0.881,
+      "encode_seconds_pass1": 0.36,
+      "encode_seconds_pass2": 0.521,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 41.031944,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.987068,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 93.823149,
+          "min": 89.66873,
+          "max": 99.682777,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "5419510404__libx264__600k",
+      "sequence": "5419510404.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 600,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 601.789,
+      "video_stream_bitrate_kbps": 598.55,
+      "file_size_bytes": 601789,
+      "file_size_mb": 0.574,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 0.819,
+      "encode_seconds_pass1": 0.356,
+      "encode_seconds_pass2": 0.463,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 38.492098,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.982135,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 89.193874,
+          "min": 81.530035,
+          "max": 96.691481,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "5419510404__libx264__300k",
+      "sequence": "5419510404.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 300,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 306.829,
+      "video_stream_bitrate_kbps": 303.59,
+      "file_size_bytes": 306829,
+      "file_size_mb": 0.293,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 0.7,
+      "encode_seconds_pass1": 0.342,
+      "encode_seconds_pass2": 0.357,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 35.937986,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.974677,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 81.291474,
+          "min": 67.843875,
+          "max": 89.735947,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "5419510404__libx265__1500k",
+      "sequence": "5419510404.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 1500,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1399.049,
+      "video_stream_bitrate_kbps": 1393.239,
+      "file_size_bytes": 1399049,
+      "file_size_mb": 1.334,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 5.345,
+      "encode_seconds_pass1": 2.636,
+      "encode_seconds_pass2": 2.708,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 43.551454,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.985401,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 95.980867,
+          "min": 90.440661,
+          "max": 100.0,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "5419510404__libx265__1000k",
+      "sequence": "5419510404.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 1000,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 941.641,
+      "video_stream_bitrate_kbps": 935.847,
+      "file_size_bytes": 941641,
+      "file_size_mb": 0.898,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 4.431,
+      "encode_seconds_pass1": 2.198,
+      "encode_seconds_pass2": 2.232,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 41.563621,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.981,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 93.080071,
+          "min": 85.720935,
+          "max": 98.509219,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "5419510404__libx265__600k",
+      "sequence": "5419510404.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 600,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 575.392,
+      "video_stream_bitrate_kbps": 569.599,
+      "file_size_bytes": 575392,
+      "file_size_mb": 0.549,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 3.583,
+      "encode_seconds_pass1": 1.778,
+      "encode_seconds_pass2": 1.805,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 39.355523,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.974767,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 88.66871,
+          "min": 75.367486,
+          "max": 95.590699,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "5419510404__libx265__300k",
+      "sequence": "5419510404.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 300,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 294.873,
+      "video_stream_bitrate_kbps": 289.08,
+      "file_size_bytes": 294873,
+      "file_size_mb": 0.281,
+      "frames": 200,
+      "width": 960,
+      "height": 540,
+      "fps": "25/1",
+      "encode_seconds": 2.894,
+      "encode_seconds_pass1": 1.429,
+      "encode_seconds_pass2": 1.465,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 36.91457,
+          "frames": 200
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.965595,
+          "frames": 200
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 81.186301,
+          "min": 62.945432,
+          "max": 89.529026,
+          "frames": 200,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "6469679863__libx264__1500k",
+      "sequence": "6469679863.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 1500,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1504.303,
+      "video_stream_bitrate_kbps": 1500.665,
+      "file_size_bytes": 1505808,
+      "file_size_mb": 1.436,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 1.042,
+      "encode_seconds_pass1": 0.46,
+      "encode_seconds_pass2": 0.582,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 44.60597,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.994015,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 98.295013,
+          "min": 93.119098,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "6469679863__libx264__1000k",
+      "sequence": "6469679863.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 1000,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1009.381,
+      "video_stream_bitrate_kbps": 1005.76,
+      "file_size_bytes": 1010391,
+      "file_size_mb": 0.964,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 0.951,
+      "encode_seconds_pass1": 0.413,
+      "encode_seconds_pass2": 0.538,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 41.838262,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.990763,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 94.55688,
+          "min": 88.992877,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "6469679863__libx264__600k",
+      "sequence": "6469679863.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 600,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 612.809,
+      "video_stream_bitrate_kbps": 609.186,
+      "file_size_bytes": 613422,
+      "file_size_mb": 0.585,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 0.894,
+      "encode_seconds_pass1": 0.42,
+      "encode_seconds_pass2": 0.475,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 39.176017,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.985644,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 87.603284,
+          "min": 81.479366,
+          "max": 99.584846,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "6469679863__libx264__300k",
+      "sequence": "6469679863.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 300,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 314.406,
+      "video_stream_bitrate_kbps": 310.784,
+      "file_size_bytes": 314721,
+      "file_size_mb": 0.3,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 0.752,
+      "encode_seconds_pass1": 0.396,
+      "encode_seconds_pass2": 0.356,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 35.503645,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.974041,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 71.599337,
+          "min": 63.676779,
+          "max": 82.857202,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "6469679863__libx265__1500k",
+      "sequence": "6469679863.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 1500,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1384.688,
+      "video_stream_bitrate_kbps": 1378.304,
+      "file_size_bytes": 1386073,
+      "file_size_mb": 1.322,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 5.177,
+      "encode_seconds_pass1": 2.656,
+      "encode_seconds_pass2": 2.521,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 44.147219,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.991253,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 97.693561,
+          "min": 92.740814,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "6469679863__libx265__1000k",
+      "sequence": "6469679863.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 1000,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 930.698,
+      "video_stream_bitrate_kbps": 924.33,
+      "file_size_bytes": 931629,
+      "file_size_mb": 0.888,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 4.661,
+      "encode_seconds_pass1": 2.369,
+      "encode_seconds_pass2": 2.292,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 42.152147,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.988222,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 94.48607,
+          "min": 87.249339,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "6469679863__libx265__600k",
+      "sequence": "6469679863.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 600,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 559.715,
+      "video_stream_bitrate_kbps": 553.348,
+      "file_size_bytes": 560275,
+      "file_size_mb": 0.534,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 3.923,
+      "encode_seconds_pass1": 1.998,
+      "encode_seconds_pass2": 1.926,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 39.855352,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.983082,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 88.354421,
+          "min": 79.845034,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "6469679863__libx265__300k",
+      "sequence": "6469679863.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 300,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 280.21,
+      "video_stream_bitrate_kbps": 273.844,
+      "file_size_bytes": 280491,
+      "file_size_mb": 0.267,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 3.153,
+      "encode_seconds_pass1": 1.599,
+      "encode_seconds_pass2": 1.554,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 36.728357,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.972825,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 75.181216,
+          "min": 63.829447,
+          "max": 91.464413,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "8152764264__libx264__1500k",
+      "sequence": "8152764264.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 1500,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1505.572,
+      "video_stream_bitrate_kbps": 1502.185,
+      "file_size_bytes": 1507078,
+      "file_size_mb": 1.437,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 1.288,
+      "encode_seconds_pass1": 0.513,
+      "encode_seconds_pass2": 0.774,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 47.601705,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.992641,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 98.520614,
+          "min": 90.800811,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "8152764264__libx264__1000k",
+      "sequence": "8152764264.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 1000,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1015.776,
+      "video_stream_bitrate_kbps": 1012.406,
+      "file_size_bytes": 1016792,
+      "file_size_mb": 0.97,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 1.189,
+      "encode_seconds_pass1": 0.502,
+      "encode_seconds_pass2": 0.687,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 44.773819,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.988143,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 93.999208,
+          "min": 83.351102,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "8152764264__libx264__600k",
+      "sequence": "8152764264.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 600,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 623.858,
+      "video_stream_bitrate_kbps": 620.487,
+      "file_size_bytes": 624482,
+      "file_size_mb": 0.596,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 1.041,
+      "encode_seconds_pass1": 0.49,
+      "encode_seconds_pass2": 0.551,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 41.660326,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.980511,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 82.157528,
+          "min": 68.632823,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "8152764264__libx264__300k",
+      "sequence": "8152764264.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 300,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 324.153,
+      "video_stream_bitrate_kbps": 320.783,
+      "file_size_bytes": 324478,
+      "file_size_mb": 0.309,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 0.91,
+      "encode_seconds_pass1": 0.477,
+      "encode_seconds_pass2": 0.433,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 36.356916,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.957148,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 52.557817,
+          "min": 33.985627,
+          "max": 79.024992,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "8152764264__libx265__1500k",
+      "sequence": "8152764264.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 1500,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1366.273,
+      "video_stream_bitrate_kbps": 1359.966,
+      "file_size_bytes": 1367640,
+      "file_size_mb": 1.304,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 10.515,
+      "encode_seconds_pass1": 5.236,
+      "encode_seconds_pass2": 5.279,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 47.54117,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.991229,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 99.087035,
+          "min": 91.716172,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "8152764264__libx265__1000k",
+      "sequence": "8152764264.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 1000,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 913.265,
+      "video_stream_bitrate_kbps": 906.974,
+      "file_size_bytes": 914179,
+      "file_size_mb": 0.872,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 8.674,
+      "encode_seconds_pass1": 4.458,
+      "encode_seconds_pass2": 4.216,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 45.892768,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.988592,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 97.323677,
+          "min": 89.394926,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "8152764264__libx265__600k",
+      "sequence": "8152764264.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 600,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 545.744,
+      "video_stream_bitrate_kbps": 539.453,
+      "file_size_bytes": 546290,
+      "file_size_mb": 0.521,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 6.714,
+      "encode_seconds_pass1": 3.339,
+      "encode_seconds_pass2": 3.375,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 43.646079,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.983791,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 91.913715,
+          "min": 81.607474,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "8152764264__libx265__300k",
+      "sequence": "8152764264.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 300,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 274.423,
+      "video_stream_bitrate_kbps": 268.132,
+      "file_size_bytes": 274698,
+      "file_size_mb": 0.262,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "30000/1001",
+      "encode_seconds": 5.025,
+      "encode_seconds_pass1": 2.605,
+      "encode_seconds_pass2": 2.419,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 40.141596,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.972859,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 76.079002,
+          "min": 59.344122,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "9812351333__libx264__1500k",
+      "sequence": "9812351333.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 1500,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1495.56,
+      "video_stream_bitrate_kbps": 1492.139,
+      "file_size_bytes": 1497058,
+      "file_size_mb": 1.428,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "2997/100",
+      "encode_seconds": 1.2,
+      "encode_seconds_pass1": 0.474,
+      "encode_seconds_pass2": 0.726,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 35.788551,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.967712,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 96.323302,
+          "min": 90.433449,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "9812351333__libx264__1000k",
+      "sequence": "9812351333.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 1000,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1009.283,
+      "video_stream_bitrate_kbps": 1005.878,
+      "file_size_bytes": 1010294,
+      "file_size_mb": 0.963,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "2997/100",
+      "encode_seconds": 1.119,
+      "encode_seconds_pass1": 0.471,
+      "encode_seconds_pass2": 0.648,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 33.42582,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.949769,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 86.582904,
+          "min": 80.897053,
+          "max": 91.79211,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "9812351333__libx264__600k",
+      "sequence": "9812351333.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 600,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 618.331,
+      "video_stream_bitrate_kbps": 614.925,
+      "file_size_bytes": 618950,
+      "file_size_mb": 0.59,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "2997/100",
+      "encode_seconds": 0.992,
+      "encode_seconds_pass1": 0.46,
+      "encode_seconds_pass2": 0.532,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 30.606408,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.914231,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 68.99469,
+          "min": 55.736671,
+          "max": 78.23361,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "9812351333__libx264__300k",
+      "sequence": "9812351333.mp4",
+      "codec": "libx264",
+      "target_bitrate_kbps": 300,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 318.606,
+      "video_stream_bitrate_kbps": 315.2,
+      "file_size_bytes": 318925,
+      "file_size_mb": 0.304,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "2997/100",
+      "encode_seconds": 0.923,
+      "encode_seconds_pass1": 0.474,
+      "encode_seconds_pass2": 0.449,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 26.758714,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.827688,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 36.699668,
+          "min": 23.659617,
+          "max": 51.198089,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "9812351333__libx265__1500k",
+      "sequence": "9812351333.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 1500,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 1402.863,
+      "video_stream_bitrate_kbps": 1396.402,
+      "file_size_bytes": 1404268,
+      "file_size_mb": 1.339,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "2997/100",
+      "encode_seconds": 5.735,
+      "encode_seconds_pass1": 2.8,
+      "encode_seconds_pass2": 2.934,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 35.405125,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.95862,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 94.43394,
+          "min": 81.144141,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "9812351333__libx265__1000k",
+      "sequence": "9812351333.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 1000,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 940.096,
+      "video_stream_bitrate_kbps": 933.651,
+      "file_size_bytes": 941038,
+      "file_size_mb": 0.897,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "2997/100",
+      "encode_seconds": 5.014,
+      "encode_seconds_pass1": 2.485,
+      "encode_seconds_pass2": 2.529,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 33.435474,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.940937,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 86.010012,
+          "min": 73.238124,
+          "max": 100.0,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "9812351333__libx265__600k",
+      "sequence": "9812351333.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 600,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 570.831,
+      "video_stream_bitrate_kbps": 564.387,
+      "file_size_bytes": 571403,
+      "file_size_mb": 0.545,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "2997/100",
+      "encode_seconds": 4.36,
+      "encode_seconds_pass1": 2.194,
+      "encode_seconds_pass2": 2.166,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 31.065848,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.909727,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 71.862871,
+          "min": 58.442279,
+          "max": 94.272463,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    },
+    {
+      "key": "9812351333__libx265__300k",
+      "sequence": "9812351333.mp4",
+      "codec": "libx265",
+      "target_bitrate_kbps": 300,
+      "status": "SUCCESS",
+      "actual_container_bitrate_kbps": 292.98,
+      "video_stream_bitrate_kbps": 286.536,
+      "file_size_bytes": 293274,
+      "file_size_mb": 0.28,
+      "frames": 240,
+      "width": 960,
+      "height": 540,
+      "fps": "2997/100",
+      "encode_seconds": 3.809,
+      "encode_seconds_pass1": 1.922,
+      "encode_seconds_pass2": 1.887,
+      "metrics": {
+        "psnr": {
+          "status": "SUCCESS",
+          "average_db": 28.218063,
+          "frames": 240
+        },
+        "ssim": {
+          "status": "SUCCESS",
+          "all": 0.850852,
+          "frames": 240
+        },
+        "vmaf": {
+          "status": "SUCCESS",
+          "mean": 49.789334,
+          "min": 36.905794,
+          "max": 76.759195,
+          "frames": 240,
+          "model": "version=vmaf_v0.6.1"
+        }
+      }
+    }
+  ]
+}
