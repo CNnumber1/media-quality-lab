@@ -247,7 +247,14 @@ def evaluate(
     truth_pairs: dict[str, list[tuple[float, float]]],
     truth_curves: dict[str, SourceCurve],
     targets: list[float],
+    require_coverage: bool = False,
 ) -> dict:
+    """``require_coverage=True`` 时只统计真值网格严格覆盖目标质量的源。
+
+    默认 False，保持 W5 原口径不变（目标落在网格下方时按端点截断）。
+    跨编码器/跨 preset 外推时，不同网格覆盖的质量区间不同，截断源会让
+    「总码率偏差」变成网格几何的产物，因此 W6 用 True 复核。
+    """
     per_target = []
     total_losses: list[float] = []
     devs_all: list[float] = []
@@ -262,6 +269,10 @@ def evaluate(
         devs: list[float] = []
         shortfalls: list[float] = []
         for sid, curve in curves.items():
+            if require_coverage:
+                truth_quality = [point[1] for point in truth_pairs[sid]]
+                if not (min(truth_quality) <= target <= max(truth_quality)):
+                    continue
             truth_hit = truth_curves[sid].min_rate_for_quality(target)
             if truth_hit is None:
                 continue
