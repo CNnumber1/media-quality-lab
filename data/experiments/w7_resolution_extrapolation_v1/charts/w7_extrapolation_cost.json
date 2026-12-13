@@ -1,0 +1,25 @@
+{
+  "note": "只读各实验报告，不重算；percentages are median total bitrate cost of the same quality target.",
+  "cases": [
+    {
+      "case": "medium 同 preset (W5)",
+      "guided_3pt_pct": 8.32,
+      "fixed_3pt_pct": 28.54
+    },
+    {
+      "case": "medium→slow 跨 preset (W5-G)",
+      "guided_3pt_pct": 9.86,
+      "fixed_3pt_pct": 30.13
+    },
+    {
+      "case": "540p→1080p 跨分辨率 (W7)",
+      "guided_3pt_pct": 7.34,
+      "fixed_3pt_pct": 28.74
+    },
+    {
+      "case": "x265→AV1 跨编码器 (W6)",
+      "guided_3pt_pct": 20.13,
+      "fixed_3pt_pct": 61.41
+    }
+  ]
+}

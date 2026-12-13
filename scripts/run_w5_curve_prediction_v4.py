@@ -98,9 +98,9 @@ def load_grid() -> dict[str, dict[int, tuple[float, float]]]:
     return {sid: pts for sid, pts in per_source.items() if len(pts) == len(CRF_POINTS)}
 
 
-def load_features() -> dict[str, dict[str, float]]:
+def load_features(csv_path: Path | None = None) -> dict[str, dict[str, float]]:
     features: dict[str, dict[str, float]] = {}
-    with FEATURE_CSV.open(encoding="utf-8", newline="") as handle:
+    with (csv_path or FEATURE_CSV).open(encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle):
             record: dict[str, float] = {}
             for key, value in row.items():

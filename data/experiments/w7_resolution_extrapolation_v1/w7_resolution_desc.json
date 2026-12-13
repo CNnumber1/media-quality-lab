@@ -1,0 +1,75 @@
+{
+  "note": "1080p 内容由 960x540 源经 bicubic 上采样得到，不是真实采集的 1080p 素材；本表只描述放大后的码率抬升，不作为分辨率选型或编码参数建议。",
+  "source_config": "g250_medium",
+  "target_config": "x265_medium_1080p_g250",
+  "source_count_540p": 31,
+  "source_count_1080p": 38,
+  "common_sources": 31,
+  "per_crf": [
+    {
+      "crf": 18,
+      "n": 31,
+      "bitrate_ratio_median": 2.206,
+      "bitrate_ratio_p25": 2.085,
+      "bitrate_ratio_p75": 2.389,
+      "vmaf_delta_median": 0.088
+    },
+    {
+      "crf": 23,
+      "n": 31,
+      "bitrate_ratio_median": 2.255,
+      "bitrate_ratio_p25": 2.178,
+      "bitrate_ratio_p75": 2.575,
+      "vmaf_delta_median": 0.62
+    },
+    {
+      "crf": 28,
+      "n": 31,
+      "bitrate_ratio_median": 2.54,
+      "bitrate_ratio_p25": 2.391,
+      "bitrate_ratio_p75": 2.769,
+      "vmaf_delta_median": 1.195
+    },
+    {
+      "crf": 33,
+      "n": 31,
+      "bitrate_ratio_median": 2.7,
+      "bitrate_ratio_p25": 2.538,
+      "bitrate_ratio_p75": 2.905,
+      "vmaf_delta_median": 1.951
+    },
+    {
+      "crf": 36,
+      "n": 31,
+      "bitrate_ratio_median": 2.715,
+      "bitrate_ratio_p25": 2.584,
+      "bitrate_ratio_p75": 2.875,
+      "vmaf_delta_median": 2.584
+    },
+    {
+      "crf": 40,
+      "n": 31,
+      "bitrate_ratio_median": 2.682,
+      "bitrate_ratio_p25": 2.577,
+      "bitrate_ratio_p75": 2.906,
+      "vmaf_delta_median": 4.237
+    }
+  ],
+  "same_quality": [
+    {
+      "target_vmaf": 75.0,
+      "n": 26,
+      "bitrate_ratio_median": 2.481
+    },
+    {
+      "target_vmaf": 80.0,
+      "n": 30,
+      "bitrate_ratio_median": 2.392
+    },
+    {
+      "target_vmaf": 85.0,
+      "n": 30,
+      "bitrate_ratio_median": 2.297
+    }
+  ]
+}

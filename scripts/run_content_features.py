@@ -151,7 +151,7 @@ def _entropy(frame_u8: np.ndarray) -> float:
     return float(-(p * np.log2(p)).sum())
 
 
-def extract(ffmpeg: str, ffprobe: str, path: Path) -> dict:
+def extract(ffmpeg: str, ffprobe: str, path: Path, id_split: str = "") -> dict:
     meta = _probe(ffprobe, path)
     frames = _decode_gray(ffmpeg, path)
 
@@ -183,7 +183,7 @@ def extract(ffmpeg: str, ffprobe: str, path: Path) -> dict:
     ti_arr = np.array(ti_values[1:], dtype=np.float64)  # 首帧的 TI 无前一帧，不参与统计
 
     row = {
-        "source_id": path.stem,
+        "source_id": path.stem.split(id_split)[0] if id_split else path.stem,
         "frames": int(frames.shape[0]),
         **meta,
         "si_max": round(float(si_arr.max()), 6),
@@ -208,12 +208,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ffprobe", required=True)
     parser.add_argument("--sources", default="", help="逗号分隔的源 ID，留空表示全目录")
     parser.add_argument("--limit", type=int, default=0, help="仅处理前 N 个源（0 表示不限制）")
+    parser.add_argument("--source-dir", default="", help="源目录，留空用默认 KonViD 源目录")
+    parser.add_argument("--out-dir", default="", help="输出目录，留空用默认 content_features_v1")
+    parser.add_argument("--suffix", default="", help="源文件扩展名，默认按目录里第一个匹配的文件推断")
+    parser.add_argument("--id-split", default="", help="源 ID 取文件名去扩展名后按该分隔符切分的第一段，留空用整个文件名")
     args = parser.parse_args(argv)
 
+    global SRC_DIR, EXP_DIR  # noqa: PLW0603 - CLI 覆盖默认路径，保持旧调用方式不变
+    if args.source_dir.strip():
+        SRC_DIR = Path(args.source_dir).resolve()
+    if args.out_dir.strip():
+        EXP_DIR = Path(args.out_dir).resolve()
+    pattern = f"*{args.suffix}" if args.suffix.strip() else "*.mp4"
+
     if args.sources.strip():
-        targets = [SRC_DIR / f"{sid.strip()}.mp4" for sid in args.sources.split(",") if sid.strip()]
+        targets = [SRC_DIR / f"{sid.strip()}{pattern[1:]}" for sid in args.sources.split(",") if sid.strip()]
     else:
-        targets = sorted(SRC_DIR.glob("*.mp4"))
+        targets = sorted(SRC_DIR.glob(pattern))
     if args.limit and args.limit > 0:
         targets = targets[: args.limit]
     if not targets:
@@ -223,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
     EXP_DIR.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
     for index, path in enumerate(targets, start=1):
-        row = extract(args.ffmpeg, args.ffprobe, path)
+        row = extract(args.ffmpeg, args.ffprobe, path, args.id_split)
         rows.append(row)
         print(
             f"[{index}/{len(targets)}] {row['source_id']} "
