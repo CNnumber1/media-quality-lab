@@ -15,6 +15,12 @@ The output is deliberately two-layered:
 
 No threshold is invented here. A rung that fails measurement is marked failed
 and keeps its number; nothing is dropped, interpolated or silently repaired.
+
+Since W3 the package also answers the next question: under a quality target or a
+bitrate budget, *which* rung should each clip get. ``solver`` holds that decision
+layer - exact per-clip minimum rate, max-min quality under a budget, and the
+fixed-ladder baselines it is compared against. Same rule applies: constraints come
+from the caller, and nothing is extrapolated past the measured points.
 """
 
 from __future__ import annotations
@@ -28,13 +34,41 @@ from .export import (
     build_ladder_summary,
     export_ladder,
 )
+from .solver import (
+    FixedLadder,
+    LadderSolveError,
+    QualityPoint,
+    RateHit,
+    Rung,
+    Solution,
+    SourceCurve,
+    bitrate_saving_pct,
+    fixed_ladder_best_mixed_min_quality,
+    fixed_ladder_max_min_quality,
+    fixed_ladder_min_rate,
+    solve_max_min_quality,
+    solve_min_rate,
+)
 
 __all__ = [
     "DEFAULT_MANIFEST",
     "DEFAULT_MODEL",
     "DEFAULT_OUTPUT_DIR",
     "DEFAULT_REFERENCE",
+    "FixedLadder",
     "LadderError",
+    "LadderSolveError",
+    "QualityPoint",
+    "RateHit",
+    "Rung",
+    "Solution",
+    "SourceCurve",
+    "bitrate_saving_pct",
     "build_ladder_summary",
     "export_ladder",
+    "fixed_ladder_best_mixed_min_quality",
+    "fixed_ladder_max_min_quality",
+    "fixed_ladder_min_rate",
+    "solve_max_min_quality",
+    "solve_min_rate",
 ]
