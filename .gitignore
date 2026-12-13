@@ -70,3 +70,11 @@ backups/
 # ---------- CI 固定工具链（下载缓存与解压目录，可按 config/ffmpeg-baseline.json 重建）----------
 /.ffmpeg-cache/
 /.ffmpeg-pinned/
+
+# ---------- W2-W5 逐点明细（可由 scripts 重跑，体积大，不入库）----------
+data/experiments/**/points/
+data/experiments/**/*.mp4
+data/experiments/**/*.log
+
+# ---------- W5 本地临时备份 ----------
+/temp_w5_backup/
