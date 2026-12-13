@@ -1,0 +1,1835 @@
+{
+  "schema": "ladder_opt_v1",
+  "stage": "W3",
+  "metric": "vmaf_v1.0.16_3d0h@yuv420p10le",
+  "sources": [
+    "10008004183",
+    "4265466447",
+    "5419510404",
+    "6469679863",
+    "8152764264",
+    "9812351333"
+  ],
+  "rung_targets_kbps": [
+    1500,
+    1000,
+    600,
+    300
+  ],
+  "codec": {
+    "codec": "libx265",
+    "preset": "medium",
+    "input": "yuv420p"
+  },
+  "note": "质量目标与预算均为外部约束，脚本不内置任何阈值",
+  "curve_monotone": {
+    "10008004183": true,
+    "4265466447": true,
+    "5419510404": true,
+    "6469679863": true,
+    "8152764264": true,
+    "9812351333": true
+  },
+  "fixed_ladder_rungs": {
+    "1500": {
+      "rates_kbps": {
+        "10008004183": 1375.349,
+        "4265466447": 1360.98,
+        "5419510404": 1393.239,
+        "6469679863": 1378.304,
+        "8152764264": 1359.966,
+        "9812351333": 1396.402
+      },
+      "qualities": {
+        "10008004183": 87.399389,
+        "4265466447": 96.576106,
+        "5419510404": 92.78949,
+        "6469679863": 93.423634,
+        "8152764264": 90.010482,
+        "9812351333": 91.140182
+      },
+      "quality_span": 9.176716999999996
+    },
+    "1000": {
+      "rates_kbps": {
+        "10008004183": 923.894,
+        "4265466447": 906.69,
+        "5419510404": 935.847,
+        "6469679863": 924.33,
+        "8152764264": 906.974,
+        "9812351333": 933.651
+      },
+      "qualities": {
+        "10008004183": 82.5308,
+        "4265466447": 93.602554,
+        "5419510404": 90.914765,
+        "6469679863": 91.161775,
+        "8152764264": 86.716463,
+        "9812351333": 85.522148
+      },
+      "quality_span": 11.071753999999999
+    },
+    "600": {
+      "rates_kbps": {
+        "10008004183": 553.381,
+        "4265466447": 545.182,
+        "5419510404": 569.599,
+        "6469679863": 553.348,
+        "8152764264": 539.453,
+        "9812351333": 564.387
+      },
+      "qualities": {
+        "10008004183": 74.677749,
+        "4265466447": 88.582976,
+        "5419510404": 88.041926,
+        "6469679863": 87.141912,
+        "8152764264": 80.963327,
+        "9812351333": 74.851109
+      },
+      "quality_span": 13.905226999999996
+    },
+    "300": {
+      "rates_kbps": {
+        "10008004183": 278.577,
+        "4265466447": 271.808,
+        "5419510404": 289.08,
+        "6469679863": 273.844,
+        "8152764264": 268.132,
+        "9812351333": 286.536
+      },
+      "qualities": {
+        "10008004183": 59.373781,
+        "4265466447": 79.613126,
+        "5419510404": 83.475396,
+        "6469679863": 79.013522,
+        "8152764264": 67.599389,
+        "9812351333": 55.17369
+      },
+      "quality_span": 28.301706000000003
+    }
+  },
+  "e1_quality_sweep": [
+    {
+      "target_quality": 60.0,
+      "baseline_total_kbps": 2220.632,
+      "per_title_total_kbps": 1210.9537029995436,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 45.46806030897765,
+      "conservative_saving_pct": 42.14806030897765,
+      "baseline_min_quality": 67.599389,
+      "per_title_min_quality": 60.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 553.381,
+          "per_title_rate_kbps": 260.2662476846342,
+          "saving_pct": 52.96798269462916,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 132.992,
+          "saving_pct": 51.07134447845538,
+          "interpolated": false
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 106.047,
+          "saving_pct": 63.31569115815691,
+          "interpolated": false
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 175.551,
+          "saving_pct": 35.89379354669082,
+          "interpolated": false
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 268.132,
+          "per_title_rate_kbps": 206.91545531490934,
+          "saving_pct": 22.830749289562853,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 564.387,
+          "per_title_rate_kbps": 329.182,
+          "saving_pct": 41.674418439829395,
+          "interpolated": false
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 553.381,
+          "per_title_rate_kbps": 260.2662476846342,
+          "saving_pct": 49.64798269462916,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 132.992,
+          "saving_pct": 47.75134447845538,
+          "interpolated": false
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 106.047,
+          "saving_pct": 59.99569115815691,
+          "interpolated": false
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 175.551,
+          "saving_pct": 32.57379354669082,
+          "interpolated": false
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 268.132,
+          "per_title_rate_kbps": 206.91545531490934,
+          "saving_pct": 19.510749289562852,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 564.387,
+          "per_title_rate_kbps": 329.182,
+          "saving_pct": 38.354418439829395,
+          "interpolated": false
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.028100002964492887,
+      "per_title_elapsed_ms": 0.029099999665049836,
+      "per_title_discrete_total_kbps": 1259.012,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": 43.3038882624406,
+      "discrete_conservative_saving_pct": 39.9838882624406,
+      "interpolation_credit_pct": -2.164172046537047,
+      "crf4_total_kbps": 2700.129,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": -21.59281681971618,
+      "crf4_conservative_saving_pct": -24.91281681971618
+    },
+    {
+      "target_quality": 64.0,
+      "baseline_total_kbps": 2220.632,
+      "per_title_total_kbps": 1287.619488597173,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 42.01562939752409,
+      "conservative_saving_pct": 38.69562939752409,
+      "baseline_min_quality": 67.599389,
+      "per_title_min_quality": 64.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 553.381,
+          "per_title_rate_kbps": 310.08874472256815,
+          "saving_pct": 43.96469254951504,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 134.13756822835654,
+          "saving_pct": 50.649882185823614,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 106.047,
+          "saving_pct": 63.31569115815691,
+          "interpolated": false
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 175.551,
+          "saving_pct": 35.89379354669082,
+          "interpolated": false
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 268.132,
+          "per_title_rate_kbps": 232.61317564624827,
+          "saving_pct": 13.24676814171816,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 564.387,
+          "per_title_rate_kbps": 329.182,
+          "saving_pct": 41.674418439829395,
+          "interpolated": false
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 553.381,
+          "per_title_rate_kbps": 310.08874472256815,
+          "saving_pct": 40.64469254951504,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 134.13756822835654,
+          "saving_pct": 47.329882185823614,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 106.047,
+          "saving_pct": 59.99569115815691,
+          "interpolated": false
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 175.551,
+          "saving_pct": 32.57379354669082,
+          "interpolated": false
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 268.132,
+          "per_title_rate_kbps": 232.61317564624827,
+          "saving_pct": 9.92676814171816,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 564.387,
+          "per_title_rate_kbps": 329.182,
+          "saving_pct": 38.354418439829395,
+          "interpolated": false
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.014099998224992305,
+      "per_title_elapsed_ms": 0.018799997633323073,
+      "per_title_discrete_total_kbps": 1503.672,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": 32.28630407919908,
+      "discrete_conservative_saving_pct": 28.966304079199077,
+      "interpolation_credit_pct": -9.72932531832501,
+      "crf4_total_kbps": 2700.129,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": -21.59281681971618,
+      "crf4_conservative_saving_pct": -24.91281681971618
+    },
+    {
+      "target_quality": 68.0,
+      "baseline_total_kbps": 2491.953,
+      "per_title_total_kbps": 1466.82546849643,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 41.13751469243481,
+      "conservative_saving_pct": 37.81751469243481,
+      "baseline_min_quality": 74.677749,
+      "per_title_min_quality": 68.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 553.381,
+          "per_title_rate_kbps": 374.062444137072,
+          "saving_pct": 32.40417648291646,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 166.27334757927008,
+          "saving_pct": 38.82691179830245,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 106.047,
+          "saving_pct": 63.31569115815691,
+          "interpolated": false
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 175.551,
+          "saving_pct": 35.89379354669082,
+          "interpolated": false
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 271.21415667234197,
+          "saving_pct": 49.72422867750444,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 564.387,
+          "per_title_rate_kbps": 373.677520107746,
+          "saving_pct": 33.79055149963659,
+          "interpolated": true
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 553.381,
+          "per_title_rate_kbps": 374.062444137072,
+          "saving_pct": 29.08417648291646,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 166.27334757927008,
+          "saving_pct": 35.50691179830245,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 106.047,
+          "saving_pct": 59.99569115815691,
+          "interpolated": false
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 175.551,
+          "saving_pct": 32.57379354669082,
+          "interpolated": false
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 271.21415667234197,
+          "saving_pct": 46.40422867750444,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 564.387,
+          "per_title_rate_kbps": 373.677520107746,
+          "saving_pct": 30.470551499636592,
+          "interpolated": true
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.012500000593718141,
+      "per_title_elapsed_ms": 0.018399998225504532,
+      "per_title_discrete_total_kbps": 1834.028,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": 26.40198270192094,
+      "discrete_conservative_saving_pct": 23.08198270192094,
+      "interpolation_credit_pct": -14.735531990513874,
+      "crf4_total_kbps": 2700.129,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": -8.353929628688821,
+      "crf4_conservative_saving_pct": -11.673929628688821
+    },
+    {
+      "target_quality": 70.0,
+      "baseline_total_kbps": 2491.953,
+      "per_title_total_kbps": 1576.4702008768293,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 36.73756283217102,
+      "conservative_saving_pct": 33.41756283217102,
+      "baseline_min_quality": 74.677749,
+      "per_title_min_quality": 70.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 553.381,
+          "per_title_rate_kbps": 406.049293844324,
+          "saving_pct": 26.62391844961717,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 182.34123725472685,
+          "saving_pct": 32.915426604541864,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 106.047,
+          "saving_pct": 63.31569115815691,
+          "interpolated": false
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 175.551,
+          "saving_pct": 35.89379354669082,
+          "interpolated": false
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 295.14323771212713,
+          "saving_pct": 45.28842406806021,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 564.387,
+          "per_title_rate_kbps": 411.33843206565126,
+          "saving_pct": 27.11766357735892,
+          "interpolated": true
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 553.381,
+          "per_title_rate_kbps": 406.049293844324,
+          "saving_pct": 23.30391844961717,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 182.34123725472685,
+          "saving_pct": 29.595426604541863,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 106.047,
+          "saving_pct": 59.99569115815691,
+          "interpolated": false
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 175.551,
+          "saving_pct": 32.57379354669082,
+          "interpolated": false
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 295.14323771212713,
+          "saving_pct": 41.96842406806021,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 564.387,
+          "per_title_rate_kbps": 411.33843206565126,
+          "saving_pct": 23.797663577358918,
+          "interpolated": true
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.012299999070819467,
+      "per_title_elapsed_ms": 0.017700000171316788,
+      "per_title_discrete_total_kbps": 1834.028,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": 26.40198270192094,
+      "discrete_conservative_saving_pct": 23.08198270192094,
+      "interpolation_credit_pct": -10.335580130250083,
+      "crf4_total_kbps": 2700.129,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": -8.353929628688821,
+      "crf4_conservative_saving_pct": -11.673929628688821
+    },
+    {
+      "target_quality": 72.0,
+      "baseline_total_kbps": 2491.953,
+      "per_title_total_kbps": 1716.8860598800852,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 31.102791269334322,
+      "conservative_saving_pct": 27.78279126933432,
+      "baseline_min_quality": 74.677749,
+      "per_title_min_quality": 72.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 553.381,
+          "per_title_rate_kbps": 468.1172046781057,
+          "saving_pct": 15.407792338713163,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 198.40912693018362,
+          "saving_pct": 27.00394141078128,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 106.047,
+          "saving_pct": 63.31569115815691,
+          "interpolated": false
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 176.2410654963272,
+          "saving_pct": 35.641801355396794,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 319.0723187519123,
+          "saving_pct": 40.85261945861598,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 564.387,
+          "per_title_rate_kbps": 448.9993440235565,
+          "saving_pct": 20.44477565508126,
+          "interpolated": true
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 553.381,
+          "per_title_rate_kbps": 468.1172046781057,
+          "saving_pct": 12.087792338713163,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 198.40912693018362,
+          "saving_pct": 23.68394141078128,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 106.047,
+          "saving_pct": 59.99569115815691,
+          "interpolated": false
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 176.2410654963272,
+          "saving_pct": 32.321801355396794,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 319.0723187519123,
+          "saving_pct": 37.53261945861598,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 564.387,
+          "per_title_rate_kbps": 448.9993440235565,
+          "saving_pct": 17.124775655081258,
+          "interpolated": true
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.012299999070819467,
+      "per_title_elapsed_ms": 0.018599999748403206,
+      "per_title_discrete_total_kbps": 2368.219,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": 4.96534244425958,
+      "discrete_conservative_saving_pct": 1.64534244425958,
+      "interpolation_credit_pct": -26.137448825074742,
+      "crf4_total_kbps": 3128.462,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": -25.542576445061364,
+      "crf4_conservative_saving_pct": -28.862576445061364
+    },
+    {
+      "target_quality": 74.0,
+      "baseline_total_kbps": 2491.953,
+      "per_title_total_kbps": 1912.7841988031228,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 23.24156198760078,
+      "conservative_saving_pct": 19.92156198760078,
+      "baseline_min_quality": 74.677749,
+      "per_title_min_quality": 74.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 553.381,
+          "per_title_rate_kbps": 543.0245745022575,
+          "saving_pct": 1.8714819442197186,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 214.47701660564042,
+          "saving_pct": 21.092456217020683,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 106.047,
+          "saving_pct": 63.31569115815691,
+          "interpolated": false
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 201.05508575297642,
+          "saving_pct": 26.580430554265778,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 361.5202659607868,
+          "saving_pct": 32.983917790653344,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 564.387,
+          "per_title_rate_kbps": 486.6602559814617,
+          "saving_pct": 13.771887732803597,
+          "interpolated": true
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 553.381,
+          "per_title_rate_kbps": 543.0245745022575,
+          "saving_pct": -1.4485180557802813,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 214.47701660564042,
+          "saving_pct": 17.772456217020682,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 106.047,
+          "saving_pct": 59.99569115815691,
+          "interpolated": false
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 201.05508575297642,
+          "saving_pct": 23.260430554265778,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 361.5202659607868,
+          "saving_pct": 29.663917790653343,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 564.387,
+          "per_title_rate_kbps": 486.6602559814617,
+          "saving_pct": 10.451887732803597,
+          "interpolated": true
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.012500000593718141,
+      "per_title_elapsed_ms": 0.018200000340584666,
+      "per_title_discrete_total_kbps": 2598.975,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": -4.294703792567513,
+      "discrete_conservative_saving_pct": -7.6147037925675125,
+      "interpolation_credit_pct": -27.536265780168293,
+      "crf4_total_kbps": 3359.218,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": -34.80262268188846,
+      "crf4_conservative_saving_pct": -38.12262268188846
+    },
+    {
+      "target_quality": 76.0,
+      "baseline_total_kbps": 3231.73,
+      "per_title_total_kbps": 2134.1185442940546,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 33.96358779062438,
+      "conservative_saving_pct": 30.64358779062438,
+      "baseline_min_quality": 79.013522,
+      "per_title_min_quality": 76.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 923.894,
+          "per_title_rate_kbps": 617.9319443264093,
+          "saving_pct": 33.116575675736684,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 230.54490628109716,
+          "saving_pct": 15.18097102326011,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 121.33920144674344,
+          "saving_pct": 58.02573631979263,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 225.86910600962568,
+          "saving_pct": 17.519059753134748,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 414.1122182908118,
+          "saving_pct": 23.23479185567383,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 933.651,
+          "per_title_rate_kbps": 524.321167939367,
+          "saving_pct": 43.841845835395986,
+          "interpolated": true
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 923.894,
+          "per_title_rate_kbps": 617.9319443264093,
+          "saving_pct": 29.796575675736683,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 230.54490628109716,
+          "saving_pct": 11.86097102326011,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 121.33920144674344,
+          "saving_pct": 54.70573631979263,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 225.86910600962568,
+          "saving_pct": 14.199059753134748,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 414.1122182908118,
+          "saving_pct": 19.91479185567383,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 933.651,
+          "per_title_rate_kbps": 524.321167939367,
+          "saving_pct": 40.521845835395986,
+          "interpolated": true
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.012200001947348937,
+      "per_title_elapsed_ms": 0.01849999898695387,
+      "per_title_discrete_total_kbps": 2698.167,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": 16.51013543829466,
+      "discrete_conservative_saving_pct": 13.19013543829466,
+      "interpolation_credit_pct": -17.45345235232972,
+      "crf4_total_kbps": 3359.218,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": -3.944884009493362,
+      "crf4_conservative_saving_pct": -7.264884009493362
+    },
+    {
+      "target_quality": 78.0,
+      "baseline_total_kbps": 3231.73,
+      "per_title_total_kbps": 2387.6109090678588,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 26.119728162072363,
+      "conservative_saving_pct": 22.799728162072363,
+      "baseline_min_quality": 79.013522,
+      "per_title_min_quality": 78.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 923.894,
+          "per_title_rate_kbps": 692.8393141505611,
+          "saving_pct": 25.008787355415112,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 262.236587389376,
+          "saving_pct": 3.5213873802919746,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 153.1656307435376,
+          "saving_pct": 47.01617865520354,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 250.6831262662749,
+          "saving_pct": 8.457688952003727,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 466.70417062083686,
+          "saving_pct": 13.485665920694318,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 933.651,
+          "per_title_rate_kbps": 561.9820798972722,
+          "saving_pct": 39.808121032669355,
+          "interpolated": true
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 923.894,
+          "per_title_rate_kbps": 692.8393141505611,
+          "saving_pct": 21.688787355415112,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 271.808,
+          "per_title_rate_kbps": 262.236587389376,
+          "saving_pct": 0.20138738029197478,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 153.1656307435376,
+          "saving_pct": 43.69617865520354,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 273.844,
+          "per_title_rate_kbps": 250.6831262662749,
+          "saving_pct": 5.137688952003726,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 466.70417062083686,
+          "saving_pct": 10.165665920694318,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 933.651,
+          "per_title_rate_kbps": 561.9820798972722,
+          "saving_pct": 36.488121032669355,
+          "interpolated": true
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.012000000424450263,
+      "per_title_elapsed_ms": 0.018399998225504532,
+      "per_title_discrete_total_kbps": 2825.127,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": 12.581589427334588,
+      "discrete_conservative_saving_pct": 9.261589427334588,
+      "interpolation_credit_pct": -13.538138734737775,
+      "crf4_total_kbps": 3359.218,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": -3.944884009493362,
+      "crf4_conservative_saving_pct": -7.264884009493362
+    },
+    {
+      "target_quality": 80.0,
+      "baseline_total_kbps": 3784.6079999999997,
+      "per_title_total_kbps": 2677.226770167989,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 29.260130238904818,
+      "conservative_saving_pct": 25.940130238904818,
+      "baseline_min_quality": 80.963327,
+      "per_title_min_quality": 80.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 923.894,
+          "per_title_rate_kbps": 767.7466839747128,
+          "saving_pct": 16.900999035093548,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 545.182,
+          "per_title_rate_kbps": 298.0920860020794,
+          "saving_pct": 45.32246369064287,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 184.99206004033175,
+          "saving_pct": 36.006620990614444,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 553.348,
+          "per_title_rate_kbps": 275.49714652292414,
+          "saving_pct": 50.21267872605952,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 519.2961229508619,
+          "saving_pct": 3.7365399857148027,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 933.651,
+          "per_title_rate_kbps": 631.6026706770789,
+          "saving_pct": 32.351309999445306,
+          "interpolated": true
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 923.894,
+          "per_title_rate_kbps": 767.7466839747128,
+          "saving_pct": 13.580999035093548,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 545.182,
+          "per_title_rate_kbps": 298.0920860020794,
+          "saving_pct": 42.00246369064287,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 184.99206004033175,
+          "saving_pct": 32.68662099061444,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 553.348,
+          "per_title_rate_kbps": 275.49714652292414,
+          "saving_pct": 46.89267872605952,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 539.453,
+          "per_title_rate_kbps": 519.2961229508619,
+          "saving_pct": 0.4165399857148029,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 933.651,
+          "per_title_rate_kbps": 631.6026706770789,
+          "saving_pct": 29.031309999445305,
+          "interpolated": true
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.01170000177808106,
+      "per_title_elapsed_ms": 0.018599999748403206,
+      "per_title_discrete_total_kbps": 3114.591,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": 17.703735763386852,
+      "discrete_conservative_saving_pct": 14.383735763386852,
+      "interpolation_credit_pct": -11.556394475517966,
+      "crf4_total_kbps": 3359.218,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": 11.240001606507196,
+      "crf4_conservative_saving_pct": 7.920001606507196
+    },
+    {
+      "target_quality": 82.0,
+      "baseline_total_kbps": 4152.129,
+      "per_title_total_kbps": 3046.7990118133507,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 26.620800755146316,
+      "conservative_saving_pct": 23.300800755146316,
+      "baseline_min_quality": 82.5308,
+      "per_title_min_quality": 82.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 923.894,
+          "per_title_rate_kbps": 842.6540537988648,
+          "saving_pct": 8.793210714771957,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 545.182,
+          "per_title_rate_kbps": 333.94758461478284,
+          "saving_pct": 38.74566940677006,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 230.99261032239136,
+          "saving_pct": 20.09388047516557,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 553.348,
+          "per_title_rate_kbps": 325.1836587493673,
+          "saving_pct": 41.23342656892818,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 906.974,
+          "per_title_rate_kbps": 595.2213025070901,
+          "saving_pct": 34.37283731318759,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 933.651,
+          "per_title_rate_kbps": 718.7998018208543,
+          "saving_pct": 23.01193895568533,
+          "interpolated": true
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 923.894,
+          "per_title_rate_kbps": 842.6540537988648,
+          "saving_pct": 5.473210714771957,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 545.182,
+          "per_title_rate_kbps": 333.94758461478284,
+          "saving_pct": 35.42566940677006,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 289.08,
+          "per_title_rate_kbps": 230.99261032239136,
+          "saving_pct": 16.77388047516557,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 553.348,
+          "per_title_rate_kbps": 325.1836587493673,
+          "saving_pct": 37.91342656892818,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 906.974,
+          "per_title_rate_kbps": 595.2213025070901,
+          "saving_pct": 31.052837313187588,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 933.651,
+          "per_title_rate_kbps": 718.7998018208543,
+          "saving_pct": 19.69193895568533,
+          "interpolated": true
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.011599997378652915,
+      "per_title_elapsed_ms": 0.018999999156221747,
+      "per_title_discrete_total_kbps": 3802.792,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": 8.413442838601593,
+      "discrete_conservative_saving_pct": 5.093442838601593,
+      "interpolation_credit_pct": -18.207357916544723,
+      "crf4_total_kbps": 3802.792,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": 8.413442838601593,
+      "crf4_conservative_saving_pct": 5.093442838601593
+    },
+    {
+      "target_quality": 84.0,
+      "baseline_total_kbps": 4884.103,
+      "per_title_total_kbps": 3675.9034307961533,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 24.737389223852297,
+      "conservative_saving_pct": 21.417389223852297,
+      "baseline_min_quality": 85.522148,
+      "per_title_min_quality": 84.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 1375.349,
+          "per_title_rate_kbps": 1062.8529919500538,
+          "saving_pct": 22.721215346064607,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 545.182,
+          "per_title_rate_kbps": 384.52395303072115,
+          "saving_pct": 29.46869980470354,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 569.599,
+          "per_title_rate_kbps": 301.7768594545917,
+          "saving_pct": 47.019419020294684,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 553.348,
+          "per_title_rate_kbps": 382.6493070849081,
+          "saving_pct": 30.848343703255793,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 906.974,
+          "per_title_rate_kbps": 738.1033863112488,
+          "saving_pct": 18.61912399790416,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 933.651,
+          "per_title_rate_kbps": 805.9969329646299,
+          "saving_pct": 13.672567911925343,
+          "interpolated": true
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 1375.349,
+          "per_title_rate_kbps": 1062.8529919500538,
+          "saving_pct": 19.401215346064607,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 545.182,
+          "per_title_rate_kbps": 384.52395303072115,
+          "saving_pct": 26.14869980470354,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 569.599,
+          "per_title_rate_kbps": 301.7768594545917,
+          "saving_pct": 43.699419020294684,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 553.348,
+          "per_title_rate_kbps": 382.6493070849081,
+          "saving_pct": 27.528343703255793,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 906.974,
+          "per_title_rate_kbps": 738.1033863112488,
+          "saving_pct": 15.29912399790416,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 933.651,
+          "per_title_rate_kbps": 805.9969329646299,
+          "saving_pct": 10.352567911925343,
+          "interpolated": true
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.01170000177808106,
+      "per_title_elapsed_ms": 0.019600000086938962,
+      "per_title_discrete_total_kbps": 5038.793,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": -3.1672141230436703,
+      "discrete_conservative_saving_pct": -6.48721412304367,
+      "interpolation_credit_pct": -27.904603346895968,
+      "crf4_total_kbps": 5038.793,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": -3.1672141230436703,
+      "crf4_conservative_saving_pct": -6.48721412304367
+    },
+    {
+      "target_quality": 85.0,
+      "baseline_total_kbps": 4884.103,
+      "per_title_total_kbps": 4036.169025045011,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 17.361099365737967,
+      "conservative_saving_pct": 14.041099365737967,
+      "baseline_min_quality": 85.522148,
+      "per_title_min_quality": 85.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 1375.349,
+          "per_title_rate_kbps": 1174.2324111897974,
+          "saving_pct": 14.622949433940224,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 545.182,
+          "per_title_rate_kbps": 432.04793427425506,
+          "saving_pct": 20.751614272984977,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 569.599,
+          "per_title_rate_kbps": 348.2378453170791,
+          "saving_pct": 38.86263049670398,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 553.348,
+          "per_title_rate_kbps": 422.51090751403376,
+          "saving_pct": 23.644630953028873,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 906.974,
+          "per_title_rate_kbps": 809.544428213328,
+          "saving_pct": 10.742267340262455,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 933.651,
+          "per_title_rate_kbps": 849.5954985365175,
+          "saving_pct": 9.002882390045363,
+          "interpolated": true
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 1375.349,
+          "per_title_rate_kbps": 1174.2324111897974,
+          "saving_pct": 11.302949433940224,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 545.182,
+          "per_title_rate_kbps": 432.04793427425506,
+          "saving_pct": 17.431614272984977,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 569.599,
+          "per_title_rate_kbps": 348.2378453170791,
+          "saving_pct": 35.54263049670398,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 553.348,
+          "per_title_rate_kbps": 422.51090751403376,
+          "saving_pct": 20.324630953028873,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 906.974,
+          "per_title_rate_kbps": 809.544428213328,
+          "saving_pct": 7.422267340262454,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 933.651,
+          "per_title_rate_kbps": 849.5954985365175,
+          "saving_pct": 5.682882390045362,
+          "interpolated": true
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.011399999493733048,
+      "per_title_elapsed_ms": 0.019800001609837636,
+      "per_title_discrete_total_kbps": 5793.241,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": -18.61422660414819,
+      "discrete_conservative_saving_pct": -21.93422660414819,
+      "interpolation_credit_pct": -35.97532596988616,
+      "crf4_total_kbps": 5793.241,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": -18.61422660414819,
+      "crf4_conservative_saving_pct": -21.93422660414819
+    },
+    {
+      "target_quality": 86.0,
+      "baseline_total_kbps": 5346.854,
+      "per_title_total_kbps": 4493.312719110166,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 15.963429726897992,
+      "conservative_saving_pct": 12.643429726897992,
+      "baseline_min_quality": 86.716463,
+      "per_title_min_quality": 86.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 1375.349,
+          "per_title_rate_kbps": 1285.611830429541,
+          "saving_pct": 6.524683521815841,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 545.182,
+          "per_title_rate_kbps": 479.57191551778897,
+          "saving_pct": 12.034528741266412,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 569.599,
+          "per_title_rate_kbps": 427.5679712184735,
+          "saving_pct": 24.935266526367947,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 553.348,
+          "per_title_rate_kbps": 489.4920751414274,
+          "saving_pct": 11.539921506641855,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 906.974,
+          "per_title_rate_kbps": 880.9854701154073,
+          "saving_pct": 2.865410682620748,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 1396.402,
+          "per_title_rate_kbps": 930.0834566875274,
+          "saving_pct": 33.39429070657824,
+          "interpolated": true
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 1375.349,
+          "per_title_rate_kbps": 1285.611830429541,
+          "saving_pct": 3.204683521815841,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 545.182,
+          "per_title_rate_kbps": 479.57191551778897,
+          "saving_pct": 8.714528741266411,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 569.599,
+          "per_title_rate_kbps": 427.5679712184735,
+          "saving_pct": 21.615266526367947,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 553.348,
+          "per_title_rate_kbps": 489.4920751414274,
+          "saving_pct": 8.219921506641855,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 906.974,
+          "per_title_rate_kbps": 880.9854701154073,
+          "saving_pct": -0.4545893173792517,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 1396.402,
+          "per_title_rate_kbps": 930.0834566875274,
+          "saving_pct": 30.07429070657824,
+          "interpolated": true
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.011399999493733048,
+      "per_title_elapsed_ms": 0.02019999737967737,
+      "per_title_discrete_total_kbps": 6593.541,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": -23.31627158699302,
+      "discrete_conservative_saving_pct": -26.636271586993022,
+      "interpolation_credit_pct": -39.27970131389101,
+      "crf4_total_kbps": 6593.541,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": -23.31627158699302,
+      "crf4_conservative_saving_pct": -26.636271586993022
+    },
+    {
+      "target_quality": 87.0,
+      "baseline_total_kbps": 5799.846,
+      "per_title_total_kbps": 4970.227967181543,
+      "baseline_feasible": true,
+      "per_title_feasible": true,
+      "baseline_unmet_sources": [],
+      "per_title_unmet_sources": [],
+      "comparable": true,
+      "saving_pct": 14.3041389860775,
+      "conservative_saving_pct": 10.9841389860775,
+      "baseline_min_quality": 87.141912,
+      "per_title_min_quality": 87.0,
+      "per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 1375.349,
+          "per_title_rate_kbps": 1396.9912496692846,
+          "saving_pct": -1.5735823903085426,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 545.182,
+          "per_title_rate_kbps": 527.0958967613228,
+          "saving_pct": 3.3174432095478568,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 569.599,
+          "per_title_rate_kbps": 506.89809711986777,
+          "saving_pct": 11.007902556031922,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 553.348,
+          "per_title_rate_kbps": 556.473242768821,
+          "saving_pct": -0.5647879397451636,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 1359.966,
+          "per_title_rate_kbps": 952.4265120174866,
+          "saving_pct": 29.966887994443486,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 1396.402,
+          "per_title_rate_kbps": 1030.3429688447604,
+          "saving_pct": 26.21444477702263,
+          "interpolated": true
+        }
+      ],
+      "conservative_per_source": [
+        {
+          "source_id": "10008004183",
+          "baseline_rate_kbps": 1375.349,
+          "per_title_rate_kbps": 1396.9912496692846,
+          "saving_pct": -4.893582390308542,
+          "interpolated": true
+        },
+        {
+          "source_id": "4265466447",
+          "baseline_rate_kbps": 545.182,
+          "per_title_rate_kbps": 527.0958967613228,
+          "saving_pct": -0.002556790452143076,
+          "interpolated": true
+        },
+        {
+          "source_id": "5419510404",
+          "baseline_rate_kbps": 569.599,
+          "per_title_rate_kbps": 506.89809711986777,
+          "saving_pct": 7.687902556031922,
+          "interpolated": true
+        },
+        {
+          "source_id": "6469679863",
+          "baseline_rate_kbps": 553.348,
+          "per_title_rate_kbps": 556.473242768821,
+          "saving_pct": -3.8847879397451637,
+          "interpolated": true
+        },
+        {
+          "source_id": "8152764264",
+          "baseline_rate_kbps": 1359.966,
+          "per_title_rate_kbps": 952.4265120174866,
+          "saving_pct": 26.646887994443485,
+          "interpolated": true
+        },
+        {
+          "source_id": "9812351333",
+          "baseline_rate_kbps": 1396.402,
+          "per_title_rate_kbps": 1030.3429688447604,
+          "saving_pct": 22.89444477702263,
+          "interpolated": true
+        }
+      ],
+      "baseline_iterations": 0,
+      "per_title_iterations": 0,
+      "baseline_elapsed_ms": 0.011399999493733048,
+      "per_title_elapsed_ms": 0.01979999797185883,
+      "per_title_discrete_total_kbps": 6593.541,
+      "per_title_discrete_feasible": true,
+      "discrete_comparable": true,
+      "discrete_saving_pct": -13.68475990569406,
+      "discrete_conservative_saving_pct": -17.00475990569406,
+      "interpolation_credit_pct": -27.988898891771562,
+      "crf4_total_kbps": 6593.541,
+      "crf4_feasible": true,
+      "crf4_comparable": true,
+      "crf4_saving_pct": -13.68475990569406,
+      "crf4_conservative_saving_pct": -17.00475990569406
+    }
+  ],
+  "e1_summary": {
+    "comparable_points": 14,
+    "saving_median_pct": 27.940465497025567,
+    "saving_min_pct": 14.3041389860775,
+    "saving_min_at_quality": 87.0,
+    "saving_max_pct": 45.46806030897765,
+    "saving_max_at_quality": 60.0,
+    "conservative_saving_median_pct": 24.620465497025567,
+    "conservative_saving_min_pct": 10.9841389860775,
+    "conservative_saving_max_pct": 42.14806030897765,
+    "discrete_saving_median_pct": 10.49751613296809,
+    "discrete_saving_min_pct": -23.31627158699302,
+    "discrete_saving_max_pct": 43.3038882624406,
+    "interpolation_credit_median_pct": -17.442949364057476,
+    "crf4_saving_median_pct": -11.019344767191441,
+    "crf4_saving_min_pct": -34.80262268188846,
+    "crf4_saving_max_pct": 11.240001606507196,
+    "crf4_conservative_saving_median_pct": -14.339344767191442
+  },
+  "e2_budget": {
+    "budget_kbps": 4152.129,
+    "fixed_ladder_uniform": {
+      "feasible": true,
+      "min_quality": 74.677749,
+      "total_rate_kbps": 3325.35,
+      "elapsed_ms": 0.024099997972371057,
+      "rungs": {
+        "10008004183": "rung600k",
+        "4265466447": "rung600k",
+        "5419510404": "rung600k",
+        "6469679863": "rung600k",
+        "8152764264": "rung600k",
+        "9812351333": "rung600k"
+      }
+    },
+    "fixed_ladder_mixed": {
+      "feasible": true,
+      "min_quality": 82.5308,
+      "total_rate_kbps": 4152.129,
+      "elapsed_ms": 5.438200001663063,
+      "rungs": {
+        "10008004183": "rung1000k",
+        "4265466447": "rung600k",
+        "5419510404": "rung300k",
+        "6469679863": "rung600k",
+        "8152764264": "rung1000k",
+        "9812351333": "rung1000k"
+      }
+    },
+    "per_title": {
+      "feasible": true,
+      "min_quality": 85.27524152769469,
+      "total_rate_kbps": 4151.840461006291,
+      "iterations": 16,
+      "elapsed_ms": 0.32389999978477135,
+      "interpolated_count": 6
+    },
+    "per_title_discrete": {
+      "feasible": true,
+      "min_quality": 82.034628,
+      "total_rate_kbps": 3802.792,
+      "iterations": 16,
+      "elapsed_ms": 0.10919999840552919,
+      "rungs": {
+        "10008004183": "crf28",
+        "4265466447": "crf33",
+        "5419510404": "crf33",
+        "6469679863": "crf33",
+        "8152764264": "crf23",
+        "9812351333": "crf33"
+      }
+    },
+    "min_quality_gain_vs_uniform": 10.597492527694683,
+    "min_quality_gain_vs_mixed": 2.74444152769469,
+    "discrete_min_quality_gain_vs_uniform": 7.356878999999992,
+    "discrete_min_quality_gain_vs_mixed": -0.4961720000000014
+  },
+  "limitations": [
+    "6 条 960×540 短片、8-bit 编码输入，不足以外推到线上码率规模",
+    "固定阶梯 GOP 为 x265 默认值，与 CRF 网格 keyint=250 按同 GOP 处理，属工程假设",
+    "CRF 网格原为 18/23/28/33，低质量端不足；已补跑 CRF36/40 使扫描区间覆盖 60~87",
+    "两边分别来自 ABR 与 CRF 两条码控曲线，差异已在 W2 量化为中位 −3.32% 并做保守折算",
+    "全部为客观指标离线计算，不涉及主观质量、真实用户 QoE 或线上验收"
+  ]
+}

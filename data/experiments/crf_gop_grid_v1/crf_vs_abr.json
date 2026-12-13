@@ -1,0 +1,63 @@
+{
+  "schema": "crf_vs_abr_v1",
+  "baseline": "ABR ladder (konvid_ladder_v1, libx265 medium, target 1500/1000/600/300 kbps)",
+  "note": "BD-rate negative = CRF curve needs less bitrate at equal VMAF",
+  "sources": [
+    "10008004183",
+    "4265466447",
+    "5419510404",
+    "6469679863",
+    "8152764264",
+    "9812351333"
+  ],
+  "configs": {
+    "g250_medium": {
+      "bd_rate_median_pct": -3.3205,
+      "bd_rate_min_pct": -4.3548,
+      "bd_rate_max_pct": 2.3872,
+      "n_sources": 6,
+      "per_source": {
+        "10008004183": -4.3548,
+        "4265466447": 2.3872,
+        "5419510404": -3.289,
+        "6469679863": -4.3495,
+        "8152764264": -1.7804,
+        "9812351333": -3.3519
+      },
+      "equal_quality_median_pct": 2.7781,
+      "equal_quality_anchors": 17
+    },
+    "g250_slow": {
+      "bd_rate_median_pct": -17.717,
+      "bd_rate_min_pct": -20.3189,
+      "bd_rate_max_pct": -10.7559,
+      "n_sources": 6,
+      "per_source": {
+        "10008004183": -19.6651,
+        "4265466447": -16.1182,
+        "5419510404": -14.7727,
+        "6469679863": -19.3157,
+        "8152764264": -10.7559,
+        "9812351333": -20.3189
+      },
+      "equal_quality_median_pct": -13.1355,
+      "equal_quality_anchors": 14
+    },
+    "g50_medium": {
+      "bd_rate_median_pct": -0.819,
+      "bd_rate_min_pct": -2.4476,
+      "bd_rate_max_pct": 6.8592,
+      "n_sources": 6,
+      "per_source": {
+        "10008004183": -2.4476,
+        "4265466447": 6.8592,
+        "5419510404": 0.5774,
+        "6469679863": -2.4051,
+        "8152764264": -1.4251,
+        "9812351333": -0.2129
+      },
+      "equal_quality_median_pct": 5.1127,
+      "equal_quality_anchors": 16
+    }
+  }
+}

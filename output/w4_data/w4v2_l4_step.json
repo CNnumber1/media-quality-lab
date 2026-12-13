@@ -1,0 +1,703 @@
+{
+  "tol": 1.0,
+  "samples": [
+    {
+      "label": "L4_throughput_r1",
+      "ok": true,
+      "strategy": "throughput",
+      "link": "L4",
+      "offset_s": 1.02,
+      "align_score": 1.0,
+      "ladder_kbps": [
+        402,
+        803,
+        1605,
+        3009
+      ],
+      "segments": [
+        {
+          "t_from": -1.02,
+          "t_to": 10.98,
+          "safe_index": 2,
+          "first_safe_s": 1.23,
+          "overshoot_ms": 2600.1,
+          "mean_kbps": 1919.1,
+          "mean_kbps_playing": 1942.0,
+          "covered_s": 10.6,
+          "limit_kbps": 2500.0
+        },
+        {
+          "t_from": 10.98,
+          "t_to": 24.98,
+          "safe_index": 1,
+          "first_safe_s": 4.43,
+          "overshoot_ms": 4200.0,
+          "mean_kbps": 1000.6,
+          "mean_kbps_playing": 1000.6,
+          "covered_s": 13.8,
+          "limit_kbps": 900.0
+        },
+        {
+          "t_from": 24.98,
+          "t_to": 43.98,
+          "safe_index": 2,
+          "first_safe_s": 0.03,
+          "overshoot_ms": 0.0,
+          "mean_kbps": 466.0,
+          "mean_kbps_playing": 466.0,
+          "covered_s": 18.8,
+          "limit_kbps": 2500.0
+        }
+      ],
+      "stall_total_ms": 1229.1,
+      "avg_bitrate_kbps": 981.1,
+      "stall_censored": 0
+    },
+    {
+      "label": "L4_throughput_r2",
+      "ok": true,
+      "strategy": "throughput",
+      "link": "L4",
+      "offset_s": 1.0,
+      "align_score": 1.0,
+      "ladder_kbps": [
+        402,
+        803,
+        1605,
+        3009
+      ],
+      "segments": [
+        {
+          "t_from": -1.0,
+          "t_to": 11.0,
+          "safe_index": 2,
+          "first_safe_s": 1.21,
+          "overshoot_ms": 2600.0,
+          "mean_kbps": 1919.1,
+          "mean_kbps_playing": 1941.9,
+          "covered_s": 10.6,
+          "limit_kbps": 2500.0
+        },
+        {
+          "t_from": 11.0,
+          "t_to": 25.0,
+          "safe_index": 1,
+          "first_safe_s": 4.41,
+          "overshoot_ms": 4199.9,
+          "mean_kbps": 1000.6,
+          "mean_kbps_playing": 1000.6,
+          "covered_s": 13.8,
+          "limit_kbps": 900.0
+        },
+        {
+          "t_from": 25.0,
+          "t_to": 44.0,
+          "safe_index": 2,
+          "first_safe_s": 0.01,
+          "overshoot_ms": 0.0,
+          "mean_kbps": 457.5,
+          "mean_kbps_playing": 457.5,
+          "covered_s": 18.8,
+          "limit_kbps": 2500.0
+        }
+      ],
+      "stall_total_ms": 1228.0,
+      "avg_bitrate_kbps": 977.6,
+      "stall_censored": 0
+    },
+    {
+      "label": "L4_throughput_r3",
+      "ok": true,
+      "strategy": "throughput",
+      "link": "L4",
+      "offset_s": 0.96,
+      "align_score": 1.0,
+      "ladder_kbps": [
+        402,
+        803,
+        1605,
+        3009
+      ],
+      "segments": [
+        {
+          "t_from": -0.96,
+          "t_to": 11.04,
+          "safe_index": 2,
+          "first_safe_s": 1.17,
+          "overshoot_ms": 2600.1,
+          "mean_kbps": 1913.3,
+          "mean_kbps_playing": 1935.3,
+          "covered_s": 10.8,
+          "limit_kbps": 2500.0
+        },
+        {
+          "t_from": 11.04,
+          "t_to": 25.04,
+          "safe_index": 1,
+          "first_safe_s": 4.37,
+          "overshoot_ms": 4000.1,
+          "mean_kbps": 989.0,
+          "mean_kbps_playing": 989.0,
+          "covered_s": 13.8,
+          "limit_kbps": 900.0
+        },
+        {
+          "t_from": 25.04,
+          "t_to": 44.04,
+          "safe_index": 2,
+          "first_safe_s": 0.17,
+          "overshoot_ms": 0.0,
+          "mean_kbps": 453.2,
+          "mean_kbps_playing": 453.2,
+          "covered_s": 18.8,
+          "limit_kbps": 2500.0
+        }
+      ],
+      "stall_total_ms": 1222.2,
+      "avg_bitrate_kbps": 977.6,
+      "stall_censored": 0
+    },
+    {
+      "label": "L4_throughput_r4",
+      "ok": true,
+      "strategy": "throughput",
+      "link": "L4",
+      "offset_s": 0.98,
+      "align_score": 1.0,
+      "ladder_kbps": [
+        402,
+        803,
+        1605,
+        3009
+      ],
+      "segments": [
+        {
+          "t_from": -0.98,
+          "t_to": 11.02,
+          "safe_index": 2,
+          "first_safe_s": 1.19,
+          "overshoot_ms": 2600.2,
+          "mean_kbps": 1913.4,
+          "mean_kbps_playing": 1935.2,
+          "covered_s": 10.8,
+          "limit_kbps": 2500.0
+        },
+        {
+          "t_from": 11.02,
+          "t_to": 25.02,
+          "safe_index": 1,
+          "first_safe_s": 4.39,
+          "overshoot_ms": 4000.0,
+          "mean_kbps": 994.8,
+          "mean_kbps_playing": 994.8,
+          "covered_s": 13.8,
+          "limit_kbps": 900.0
+        },
+        {
+          "t_from": 25.02,
+          "t_to": 44.02,
+          "safe_index": 2,
+          "first_safe_s": 0.19,
+          "overshoot_ms": 0.0,
+          "mean_kbps": 453.2,
+          "mean_kbps_playing": 453.2,
+          "covered_s": 18.8,
+          "limit_kbps": 2500.0
+        }
+      ],
+      "stall_total_ms": 1191.9,
+      "avg_bitrate_kbps": 979.3,
+      "stall_censored": 0
+    },
+    {
+      "label": "L4_bola_r1",
+      "ok": true,
+      "strategy": "bola",
+      "link": "L4",
+      "offset_s": 0.98,
+      "align_score": 1.0,
+      "ladder_kbps": [
+        402,
+        803,
+        1605,
+        3009
+      ],
+      "segments": [
+        {
+          "t_from": -0.98,
+          "t_to": 11.02,
+          "safe_index": 2,
+          "first_safe_s": 1.19,
+          "overshoot_ms": 2399.8,
+          "mean_kbps": 1813.0,
+          "mean_kbps_playing": 1849.7,
+          "covered_s": 10.8,
+          "limit_kbps": 2500.0
+        },
+        {
+          "t_from": 11.02,
+          "t_to": 25.02,
+          "safe_index": 1,
+          "first_safe_s": 4.59,
+          "overshoot_ms": 4200.1,
+          "mean_kbps": 768.1,
+          "mean_kbps_playing": 768.1,
+          "covered_s": 13.8,
+          "limit_kbps": 900.0
+        },
+        {
+          "t_from": 25.02,
+          "t_to": 44.02,
+          "safe_index": 2,
+          "first_safe_s": 0.19,
+          "overshoot_ms": 0.0,
+          "mean_kbps": 1174.1,
+          "mean_kbps_playing": 1174.1,
+          "covered_s": 18.8,
+          "limit_kbps": 2500.0
+        }
+      ],
+      "stall_total_ms": 1441.6,
+      "avg_bitrate_kbps": 1207.6,
+      "stall_censored": 0
+    },
+    {
+      "label": "L4_bola_r2",
+      "ok": true,
+      "strategy": "bola",
+      "link": "L4",
+      "offset_s": 1.0,
+      "align_score": 1.0,
+      "ladder_kbps": [
+        402,
+        803,
+        1605,
+        3009
+      ],
+      "segments": [
+        {
+          "t_from": -1.0,
+          "t_to": 11.0,
+          "safe_index": 2,
+          "first_safe_s": 1.21,
+          "overshoot_ms": 2599.8,
+          "mean_kbps": 1919.1,
+          "mean_kbps_playing": 1941.9,
+          "covered_s": 10.6,
+          "limit_kbps": 2500.0
+        },
+        {
+          "t_from": 11.0,
+          "t_to": 25.0,
+          "safe_index": 1,
+          "first_safe_s": 5.01,
+          "overshoot_ms": 4799.9,
+          "mean_kbps": 820.4,
+          "mean_kbps_playing": 820.4,
+          "covered_s": 13.8,
+          "limit_kbps": 900.0
+        },
+        {
+          "t_from": 25.0,
+          "t_to": 44.0,
+          "safe_index": 2,
+          "first_safe_s": 0.01,
+          "overshoot_ms": 0.0,
+          "mean_kbps": 1233.9,
+          "mean_kbps_playing": 1233.9,
+          "covered_s": 18.8,
+          "limit_kbps": 2500.0
+        }
+      ],
+      "stall_total_ms": 1783.8,
+      "avg_bitrate_kbps": 1273.0,
+      "stall_censored": 0
+    },
+    {
+      "label": "L4_bola_r3",
+      "ok": true,
+      "strategy": "bola",
+      "link": "L4",
+      "offset_s": 1.02,
+      "align_score": 1.0,
+      "ladder_kbps": [
+        402,
+        803,
+        1605,
+        3009
+      ],
+      "segments": [
+        {
+          "t_from": -1.02,
+          "t_to": 10.98,
+          "safe_index": 2,
+          "first_safe_s": 1.23,
+          "overshoot_ms": 2593.4,
+          "mean_kbps": 1917.8,
+          "mean_kbps_playing": 1941.9,
+          "covered_s": 10.6,
+          "limit_kbps": 2500.0
+        },
+        {
+          "t_from": 10.98,
+          "t_to": 24.98,
+          "safe_index": 1,
+          "first_safe_s": 4.43,
+          "overshoot_ms": 4199.8,
+          "mean_kbps": 768.1,
+          "mean_kbps_playing": 768.1,
+          "covered_s": 13.8,
+          "limit_kbps": 900.0
+        },
+        {
+          "t_from": 24.98,
+          "t_to": 43.98,
+          "safe_index": 2,
+          "first_safe_s": 0.03,
+          "overshoot_ms": 0.0,
+          "mean_kbps": 1212.5,
+          "mean_kbps_playing": 1212.5,
+          "covered_s": 18.8,
+          "limit_kbps": 2500.0
+        }
+      ],
+      "stall_total_ms": 1234.8,
+      "avg_bitrate_kbps": 1247.9,
+      "stall_censored": 0
+    },
+    {
+      "label": "L4_bola_r4",
+      "ok": true,
+      "strategy": "bola",
+      "link": "L4",
+      "offset_s": 0.98,
+      "align_score": 1.0,
+      "ladder_kbps": [
+        402,
+        803,
+        1605,
+        3009
+      ],
+      "segments": [
+        {
+          "t_from": -0.98,
+          "t_to": 11.02,
+          "safe_index": 2,
+          "first_safe_s": 1.19,
+          "overshoot_ms": 2600.0,
+          "mean_kbps": 1913.3,
+          "mean_kbps_playing": 1935.4,
+          "covered_s": 10.8,
+          "limit_kbps": 2500.0
+        },
+        {
+          "t_from": 11.02,
+          "t_to": 25.02,
+          "safe_index": 1,
+          "first_safe_s": 4.39,
+          "overshoot_ms": 4000.0,
+          "mean_kbps": 750.7,
+          "mean_kbps_playing": 750.7,
+          "covered_s": 13.8,
+          "limit_kbps": 900.0
+        },
+        {
+          "t_from": 25.02,
+          "t_to": 44.02,
+          "safe_index": 2,
+          "first_safe_s": 0.19,
+          "overshoot_ms": 0.0,
+          "mean_kbps": 1178.4,
+          "mean_kbps_playing": 1178.4,
+          "covered_s": 18.8,
+          "limit_kbps": 2500.0
+        }
+      ],
+      "stall_total_ms": 1182.4,
+      "avg_bitrate_kbps": 1228.2,
+      "stall_censored": 0
+    },
+    {
+      "label": "L4_dynamic_r1",
+      "ok": true,
+      "strategy": "dynamic",
+      "link": "L4",
+      "offset_s": 1.0,
+      "align_score": 1.0,
+      "ladder_kbps": [
+        402,
+        803,
+        1605,
+        3009
+      ],
+      "segments": [
+        {
+          "t_from": -1.0,
+          "t_to": 11.0,
+          "safe_index": 2,
+          "first_safe_s": 1.21,
+          "overshoot_ms": 2599.9,
+          "mean_kbps": 1919.1,
+          "mean_kbps_playing": 1942.0,
+          "covered_s": 10.6,
+          "limit_kbps": 2500.0
+        },
+        {
+          "t_from": 11.0,
+          "t_to": 25.0,
+          "safe_index": 1,
+          "first_safe_s": 4.41,
+          "overshoot_ms": 4200.0,
+          "mean_kbps": 913.4,
+          "mean_kbps_playing": 913.4,
+          "covered_s": 13.8,
+          "limit_kbps": 900.0
+        },
+        {
+          "t_from": 25.0,
+          "t_to": 44.0,
+          "safe_index": 2,
+          "first_safe_s": 0.01,
+          "overshoot_ms": 2000.0,
+          "mean_kbps": 935.3,
+          "mean_kbps_playing": 935.3,
+          "covered_s": 18.8,
+          "limit_kbps": 2500.0
+        }
+      ],
+      "stall_total_ms": 1211.4,
+      "avg_bitrate_kbps": 1207.7,
+      "stall_censored": 0
+    },
+    {
+      "label": "L4_dynamic_r2",
+      "ok": true,
+      "strategy": "dynamic",
+      "link": "L4",
+      "offset_s": 1.06,
+      "align_score": 1.0,
+      "ladder_kbps": [
+        402,
+        803,
+        1605,
+        3009
+      ],
+      "segments": [
+        {
+          "t_from": -1.06,
+          "t_to": 10.94,
+          "safe_index": 2,
+          "first_safe_s": 1.27,
+          "overshoot_ms": 2600.0,
+          "mean_kbps": 1919.1,
+          "mean_kbps_playing": 1941.9,
+          "covered_s": 10.6,
+          "limit_kbps": 2500.0
+        },
+        {
+          "t_from": 10.94,
+          "t_to": 24.94,
+          "safe_index": 1,
+          "first_safe_s": 4.67,
+          "overshoot_ms": 4400.0,
+          "mean_kbps": 930.9,
+          "mean_kbps_playing": 930.9,
+          "covered_s": 13.8,
+          "limit_kbps": 900.0
+        },
+        {
+          "t_from": 24.94,
+          "t_to": 43.94,
+          "safe_index": 2,
+          "first_safe_s": 0.07,
+          "overshoot_ms": 1800.1,
+          "mean_kbps": 907.6,
+          "mean_kbps_playing": 907.6,
+          "covered_s": 18.8,
+          "limit_kbps": 2500.0
+        }
+      ],
+      "stall_total_ms": 1369.2,
+      "avg_bitrate_kbps": 1201.3,
+      "stall_censored": 0
+    },
+    {
+      "label": "L4_dynamic_r3",
+      "ok": true,
+      "strategy": "dynamic",
+      "link": "L4",
+      "offset_s": 1.02,
+      "align_score": 1.0,
+      "ladder_kbps": [
+        402,
+        803,
+        1605,
+        3009
+      ],
+      "segments": [
+        {
+          "t_from": -1.02,
+          "t_to": 10.98,
+          "safe_index": 2,
+          "first_safe_s": 1.23,
+          "overshoot_ms": 2599.9,
+          "mean_kbps": 1919.1,
+          "mean_kbps_playing": 1941.8,
+          "covered_s": 10.6,
+          "limit_kbps": 2500.0
+        },
+        {
+          "t_from": 10.98,
+          "t_to": 24.98,
+          "safe_index": 1,
+          "first_safe_s": 4.43,
+          "overshoot_ms": 4200.2,
+          "mean_kbps": 913.4,
+          "mean_kbps_playing": 913.4,
+          "covered_s": 13.8,
+          "limit_kbps": 900.0
+        },
+        {
+          "t_from": 24.98,
+          "t_to": 43.98,
+          "safe_index": 2,
+          "first_safe_s": 0.03,
+          "overshoot_ms": 2000.1,
+          "mean_kbps": 935.3,
+          "mean_kbps_playing": 935.3,
+          "covered_s": 18.8,
+          "limit_kbps": 2500.0
+        }
+      ],
+      "stall_total_ms": 1232.5,
+      "avg_bitrate_kbps": 1207.6,
+      "stall_censored": 0
+    },
+    {
+      "label": "L4_dynamic_r4",
+      "ok": true,
+      "strategy": "dynamic",
+      "link": "L4",
+      "offset_s": 1.0,
+      "align_score": 1.0,
+      "ladder_kbps": [
+        402,
+        803,
+        1605,
+        3009
+      ],
+      "segments": [
+        {
+          "t_from": -1.0,
+          "t_to": 11.0,
+          "safe_index": 2,
+          "first_safe_s": 1.21,
+          "overshoot_ms": 2600.1,
+          "mean_kbps": 1919.1,
+          "mean_kbps_playing": 1942.0,
+          "covered_s": 10.6,
+          "limit_kbps": 2500.0
+        },
+        {
+          "t_from": 11.0,
+          "t_to": 25.0,
+          "safe_index": 1,
+          "first_safe_s": 4.41,
+          "overshoot_ms": 4199.9,
+          "mean_kbps": 913.4,
+          "mean_kbps_playing": 913.4,
+          "covered_s": 13.8,
+          "limit_kbps": 900.0
+        },
+        {
+          "t_from": 25.0,
+          "t_to": 44.0,
+          "safe_index": 2,
+          "first_safe_s": 0.01,
+          "overshoot_ms": 2000.0,
+          "mean_kbps": 935.3,
+          "mean_kbps_playing": 935.3,
+          "covered_s": 18.8,
+          "limit_kbps": 2500.0
+        }
+      ],
+      "stall_total_ms": 1246.7,
+      "avg_bitrate_kbps": 1207.7,
+      "stall_censored": 0
+    }
+  ],
+  "agg": {
+    "L4_seg0": {
+      "limit_kbps": 2500.0,
+      "throughput": {
+        "n": 4,
+        "overshoot_ms_mean": 2600.1,
+        "first_safe_s_mean": 1.2,
+        "mean_kbps_mean": 1916.2,
+        "mean_kbps_playing_mean": 1938.6
+      },
+      "bola": {
+        "n": 4,
+        "overshoot_ms_mean": 2548.2,
+        "first_safe_s_mean": 1.2,
+        "mean_kbps_mean": 1890.8,
+        "mean_kbps_playing_mean": 1917.2
+      },
+      "dynamic": {
+        "n": 4,
+        "overshoot_ms_mean": 2600.0,
+        "first_safe_s_mean": 1.2,
+        "mean_kbps_mean": 1919.1,
+        "mean_kbps_playing_mean": 1941.9
+      }
+    },
+    "L4_seg1": {
+      "limit_kbps": 900.0,
+      "throughput": {
+        "n": 4,
+        "overshoot_ms_mean": 4100.0,
+        "first_safe_s_mean": 4.4,
+        "mean_kbps_mean": 996.2,
+        "mean_kbps_playing_mean": 996.2
+      },
+      "bola": {
+        "n": 4,
+        "overshoot_ms_mean": 4299.9,
+        "first_safe_s_mean": 4.6,
+        "mean_kbps_mean": 776.8,
+        "mean_kbps_playing_mean": 776.8
+      },
+      "dynamic": {
+        "n": 4,
+        "overshoot_ms_mean": 4250.0,
+        "first_safe_s_mean": 4.5,
+        "mean_kbps_mean": 917.8,
+        "mean_kbps_playing_mean": 917.8
+      }
+    },
+    "L4_seg2": {
+      "limit_kbps": 2500.0,
+      "throughput": {
+        "n": 4,
+        "overshoot_ms_mean": 0.0,
+        "first_safe_s_mean": 0.1,
+        "mean_kbps_mean": 457.5,
+        "mean_kbps_playing_mean": 457.5
+      },
+      "bola": {
+        "n": 4,
+        "overshoot_ms_mean": 0.0,
+        "first_safe_s_mean": 0.1,
+        "mean_kbps_mean": 1199.7,
+        "mean_kbps_playing_mean": 1199.7
+      },
+      "dynamic": {
+        "n": 4,
+        "overshoot_ms_mean": 1950.0,
+        "first_safe_s_mean": 0.0,
+        "mean_kbps_mean": 928.4,
+        "mean_kbps_playing_mean": 928.4
+      }
+    }
+  }
+}

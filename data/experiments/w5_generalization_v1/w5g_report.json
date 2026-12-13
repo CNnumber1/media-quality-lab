@@ -1,0 +1,482 @@
+{
+  "experiment": "W5-G：medium 训练的 SI/TI -> RD 曲线模型在 slow preset 上的外推",
+  "train_config": "g250_medium",
+  "eval_config": "g250_slow",
+  "note": "训练与评估使用不同编码器 preset，源与特征相同；因此本实验检验的是「特征到曲线的映射」能否跨 preset 迁移，而不是跨内容泛化（后者由 v4 的 LOSO 覆盖）。所有预测源的码率与质量真值均来自 slow 实测网格。",
+  "train_source_count": 31,
+  "eval_source_count": 31,
+  "eval_sources": [
+    "10008004183",
+    "10500520233",
+    "11403577283",
+    "12276570315",
+    "12923454185",
+    "3459410764",
+    "3819966572",
+    "4206970561",
+    "4265466447",
+    "4453069241",
+    "4713503488",
+    "4864754515",
+    "4996677282",
+    "5115193359",
+    "5245445672",
+    "5391431291",
+    "5419510404",
+    "5559135240",
+    "5669052182",
+    "5865474554",
+    "6008700446",
+    "6149591212",
+    "6293871635",
+    "6469679863",
+    "6775766604",
+    "6874423527",
+    "7074513729",
+    "7395710342",
+    "7622034108",
+    "8152764264",
+    "9812351333"
+  ],
+  "crf_points": [
+    18,
+    23,
+    28,
+    33,
+    36,
+    40
+  ],
+  "ridge_alpha": 1.0,
+  "schemes": [
+    {
+      "arm": "S1b_fixed_3pt",
+      "label": "固定只扫 CRF18/28/40（3/6，不用模型）",
+      "feature_group": "-",
+      "encode_cost_per_source": 0.5,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 30.1291,
+      "rate_loss_total_mean_pct": 29.3417,
+      "rate_loss_total_worst_pct": 39.9768,
+      "source_dev_median_pct": 25.7449,
+      "source_dev_abs_median_pct": 25.7449,
+      "source_dev_abs_p90_pct": 69.5305,
+      "source_dev_worst_pct": 163.2766,
+      "source_dev_best_pct": 0.0,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 0.0,
+      "quality_shortfall_p50": -4.2107,
+      "quality_shortfall_p90": -0.7497,
+      "quality_shortfall_max": -0.0365,
+      "extrapolated_points_total": 0
+    },
+    {
+      "arm": "S2_ridge_0pt",
+      "label": "零扫描 Ridge 预测（G0_min）",
+      "feature_group": "G0_min",
+      "encode_cost_per_source": 0.0,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 5.0862,
+      "rate_loss_total_mean_pct": 3.1151,
+      "rate_loss_total_worst_pct": 10.5763,
+      "source_dev_median_pct": 18.6794,
+      "source_dev_abs_median_pct": 32.0372,
+      "source_dev_abs_p90_pct": 87.0577,
+      "source_dev_worst_pct": 195.3191,
+      "source_dev_best_pct": -67.9584,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 32.258,
+      "quality_shortfall_p50": -3.9221,
+      "quality_shortfall_p90": 5.9157,
+      "quality_shortfall_max": 16.4396,
+      "extrapolated_points_total": 0
+    },
+    {
+      "arm": "S3_ridge_1pt",
+      "label": "预测 + CRF28 单点校准（G0_min）",
+      "feature_group": "G0_min",
+      "encode_cost_per_source": 0.1667,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 3.3084,
+      "rate_loss_total_mean_pct": 3.9598,
+      "rate_loss_total_worst_pct": 8.7241,
+      "source_dev_median_pct": 5.8468,
+      "source_dev_abs_median_pct": 12.1202,
+      "source_dev_abs_p90_pct": 53.4886,
+      "source_dev_worst_pct": 131.3483,
+      "source_dev_best_pct": -44.5301,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 22.957,
+      "quality_shortfall_p50": -1.5004,
+      "quality_shortfall_p90": 0.8167,
+      "quality_shortfall_max": 12.9538,
+      "extrapolated_points_total": 0
+    },
+    {
+      "arm": "S4_ridge_2pt",
+      "label": "预测 + CRF23/33 双点校准（G0_min）",
+      "feature_group": "G0_min",
+      "encode_cost_per_source": 0.3333,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 1.7785,
+      "rate_loss_total_mean_pct": 1.1686,
+      "rate_loss_total_worst_pct": 3.5773,
+      "source_dev_median_pct": 1.0099,
+      "source_dev_abs_median_pct": 4.5688,
+      "source_dev_abs_p90_pct": 29.8796,
+      "source_dev_worst_pct": 72.4772,
+      "source_dev_best_pct": -33.0536,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 25.806,
+      "quality_shortfall_p50": -0.5117,
+      "quality_shortfall_p90": 0.317,
+      "quality_shortfall_max": 7.7303,
+      "extrapolated_points_total": 0
+    },
+    {
+      "arm": "S1d_guided_3pt",
+      "label": "预测引导选 3 点（G0_min）",
+      "feature_group": "G0_min",
+      "encode_cost_per_source": 0.5,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 10.2504,
+      "rate_loss_total_mean_pct": 10.8545,
+      "rate_loss_total_worst_pct": 20.588,
+      "source_dev_median_pct": 6.8256,
+      "source_dev_abs_median_pct": 6.8256,
+      "source_dev_abs_p90_pct": 31.3464,
+      "source_dev_worst_pct": 105.3168,
+      "source_dev_best_pct": 0.0,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 0.0,
+      "quality_shortfall_p50": -1.7266,
+      "quality_shortfall_p90": 0.0,
+      "quality_shortfall_max": 0.0,
+      "extrapolated_points_total": 0
+    },
+    {
+      "arm": "S2_ridge_0pt",
+      "label": "零扫描 Ridge 预测（G1_content）",
+      "feature_group": "G1_content",
+      "encode_cost_per_source": 0.0,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 11.4507,
+      "rate_loss_total_mean_pct": 8.8394,
+      "rate_loss_total_worst_pct": 15.8268,
+      "source_dev_median_pct": 20.9692,
+      "source_dev_abs_median_pct": 37.9717,
+      "source_dev_abs_p90_pct": 105.115,
+      "source_dev_worst_pct": 252.7902,
+      "source_dev_best_pct": -74.9016,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 27.127,
+      "quality_shortfall_p50": -3.7334,
+      "quality_shortfall_p90": 5.0179,
+      "quality_shortfall_max": 18.7081,
+      "extrapolated_points_total": 1
+    },
+    {
+      "arm": "S3_ridge_1pt",
+      "label": "预测 + CRF28 单点校准（G1_content）",
+      "feature_group": "G1_content",
+      "encode_cost_per_source": 0.1667,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 6.4428,
+      "rate_loss_total_mean_pct": 6.1378,
+      "rate_loss_total_worst_pct": 10.7998,
+      "source_dev_median_pct": 4.3293,
+      "source_dev_abs_median_pct": 11.315,
+      "source_dev_abs_p90_pct": 43.9325,
+      "source_dev_worst_pct": 125.0467,
+      "source_dev_best_pct": -33.9468,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 20.968,
+      "quality_shortfall_p50": -1.4815,
+      "quality_shortfall_p90": 1.0491,
+      "quality_shortfall_max": 8.7489,
+      "extrapolated_points_total": 0
+    },
+    {
+      "arm": "S4_ridge_2pt",
+      "label": "预测 + CRF23/33 双点校准（G1_content）",
+      "feature_group": "G1_content",
+      "encode_cost_per_source": 0.3333,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 2.5197,
+      "rate_loss_total_mean_pct": 2.2586,
+      "rate_loss_total_worst_pct": 4.8273,
+      "source_dev_median_pct": 0.6835,
+      "source_dev_abs_median_pct": 4.4489,
+      "source_dev_abs_p90_pct": 22.9667,
+      "source_dev_worst_pct": 70.7113,
+      "source_dev_best_pct": -28.9288,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 33.871,
+      "quality_shortfall_p50": -0.4589,
+      "quality_shortfall_p90": 0.4739,
+      "quality_shortfall_max": 6.9538,
+      "extrapolated_points_total": 0
+    },
+    {
+      "arm": "S1d_guided_3pt",
+      "label": "预测引导选 3 点（G1_content）",
+      "feature_group": "G1_content",
+      "encode_cost_per_source": 0.5,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 11.3067,
+      "rate_loss_total_mean_pct": 12.2485,
+      "rate_loss_total_worst_pct": 23.3031,
+      "source_dev_median_pct": 7.0357,
+      "source_dev_abs_median_pct": 7.0357,
+      "source_dev_abs_p90_pct": 38.8813,
+      "source_dev_worst_pct": 105.3168,
+      "source_dev_best_pct": 0.0,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 0.0,
+      "quality_shortfall_p50": -1.6588,
+      "quality_shortfall_p90": 0.0,
+      "quality_shortfall_max": 0.0,
+      "extrapolated_points_total": 0
+    },
+    {
+      "arm": "S2_ridge_0pt",
+      "label": "零扫描 Ridge 预测（G2_content_meta）",
+      "feature_group": "G2_content_meta",
+      "encode_cost_per_source": 0.0,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 12.7947,
+      "rate_loss_total_mean_pct": 9.6977,
+      "rate_loss_total_worst_pct": 16.8549,
+      "source_dev_median_pct": 11.9577,
+      "source_dev_abs_median_pct": 23.1221,
+      "source_dev_abs_p90_pct": 72.5016,
+      "source_dev_worst_pct": 187.4256,
+      "source_dev_best_pct": -52.4253,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 27.127,
+      "quality_shortfall_p50": -2.4867,
+      "quality_shortfall_p90": 1.7332,
+      "quality_shortfall_max": 10.6726,
+      "extrapolated_points_total": 0
+    },
+    {
+      "arm": "S3_ridge_1pt",
+      "label": "预测 + CRF28 单点校准（G2_content_meta）",
+      "feature_group": "G2_content_meta",
+      "encode_cost_per_source": 0.1667,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 5.6851,
+      "rate_loss_total_mean_pct": 5.5285,
+      "rate_loss_total_worst_pct": 10.2683,
+      "source_dev_median_pct": 6.991,
+      "source_dev_abs_median_pct": 11.861,
+      "source_dev_abs_p90_pct": 51.7676,
+      "source_dev_worst_pct": 133.2715,
+      "source_dev_best_pct": -39.6582,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 25.806,
+      "quality_shortfall_p50": -1.4561,
+      "quality_shortfall_p90": 1.2755,
+      "quality_shortfall_max": 9.5778,
+      "extrapolated_points_total": 0
+    },
+    {
+      "arm": "S4_ridge_2pt",
+      "label": "预测 + CRF23/33 双点校准（G2_content_meta）",
+      "feature_group": "G2_content_meta",
+      "encode_cost_per_source": 0.3333,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 1.6565,
+      "rate_loss_total_mean_pct": 1.6056,
+      "rate_loss_total_worst_pct": 4.2887,
+      "source_dev_median_pct": 0.9126,
+      "source_dev_abs_median_pct": 4.989,
+      "source_dev_abs_p90_pct": 25.4889,
+      "source_dev_worst_pct": 65.9665,
+      "source_dev_best_pct": -31.2694,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 37.097,
+      "quality_shortfall_p50": -0.4549,
+      "quality_shortfall_p90": 0.5246,
+      "quality_shortfall_max": 6.9538,
+      "extrapolated_points_total": 0
+    },
+    {
+      "arm": "S1d_guided_3pt",
+      "label": "预测引导选 3 点（G2_content_meta）",
+      "feature_group": "G2_content_meta",
+      "encode_cost_per_source": 0.5,
+      "targets_evaluated": 14,
+      "rate_loss_total_median_pct": 9.8552,
+      "rate_loss_total_mean_pct": 11.6754,
+      "rate_loss_total_worst_pct": 24.7319,
+      "source_dev_median_pct": 6.1977,
+      "source_dev_abs_median_pct": 6.1977,
+      "source_dev_abs_p90_pct": 37.2329,
+      "source_dev_worst_pct": 147.2178,
+      "source_dev_best_pct": 0.0,
+      "default_rate_pct_median": 0.0,
+      "quality_violation_pct_median": 0.0,
+      "quality_shortfall_p50": -1.5957,
+      "quality_shortfall_p90": 0.0,
+      "quality_shortfall_max": 0.0,
+      "extrapolated_points_total": 0
+    }
+  ],
+  "guided_crf_choice": {
+    "10008004183": [
+      23,
+      28,
+      36
+    ],
+    "10500520233": [
+      28,
+      33,
+      40
+    ],
+    "11403577283": [
+      23,
+      33,
+      40
+    ],
+    "12276570315": [
+      28,
+      33,
+      40
+    ],
+    "12923454185": [
+      18,
+      28,
+      33
+    ],
+    "3459410764": [
+      28,
+      33,
+      40
+    ],
+    "3819966572": [
+      28,
+      33,
+      40
+    ],
+    "4206970561": [
+      18,
+      28,
+      36
+    ],
+    "4265466447": [
+      28,
+      33,
+      36
+    ],
+    "4453069241": [
+      18,
+      28,
+      36
+    ],
+    "4713503488": [
+      28,
+      33,
+      36
+    ],
+    "4864754515": [
+      23,
+      28,
+      36
+    ],
+    "4996677282": [
+      28,
+      33,
+      40
+    ],
+    "5115193359": [
+      18,
+      28,
+      33
+    ],
+    "5245445672": [
+      33,
+      36,
+      40
+    ],
+    "5391431291": [
+      23,
+      28,
+      36
+    ],
+    "5419510404": [
+      33,
+      36,
+      40
+    ],
+    "5559135240": [
+      23,
+      28,
+      36
+    ],
+    "5669052182": [
+      23,
+      33,
+      40
+    ],
+    "5865474554": [
+      23,
+      28,
+      36
+    ],
+    "6008700446": [
+      23,
+      28,
+      36
+    ],
+    "6149591212": [
+      18,
+      28,
+      36
+    ],
+    "6293871635": [
+      18,
+      28,
+      36
+    ],
+    "6469679863": [
+      28,
+      33,
+      40
+    ],
+    "6775766604": [
+      28,
+      33,
+      40
+    ],
+    "6874423527": [
+      18,
+      36,
+      40
+    ],
+    "7074513729": [
+      28,
+      36,
+      40
+    ],
+    "7395710342": [
+      23,
+      28,
+      33
+    ],
+    "7622034108": [
+      23,
+      28,
+      36
+    ],
+    "8152764264": [
+      23,
+      28,
+      36
+    ],
+    "9812351333": [
+      28,
+      36,
+      40
+    ]
+  }
+}
